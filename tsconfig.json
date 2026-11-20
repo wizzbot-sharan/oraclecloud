@@ -1,0 +1,16 @@
+{
+  "_status": "DRAFT",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src/**/*.mjs", "scripts/**/*.mjs", "test/**/*.ts"],
+  "exclude": ["scripts/prove-enforcement.mjs", "node_modules"]
+}

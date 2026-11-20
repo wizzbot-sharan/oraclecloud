@@ -1,0 +1,52 @@
+Status: DRAFT
+
+# Enforcement design
+
+This is the Stage 8 inventory of hard rules from AGENTS.md, SECURITY.md, COMPLIANCE.md, and confirmed workflow ADRs. Tiers: 1 database/infrastructure; 2 Git hook/CI; 3 agent-tool hook/permission; 4 automated test/eval; 5 prose/manual. PROVEN requires a recorded negative test that fires. PLANNED means the control does not exist. VERIFY means current tool support or external state has not been demonstrated. Application runtime controls remain PLANNED until application code exists.
+
+| ID | Hard rule | Strongest feasible tier; mechanism/tool | Negative proof or check | Configures | Status |
+| --- | --- | --- | --- | --- | --- |
+| E01 | Keep secrets, client data, OTPs, resumes, and captures out of Git. | 2; Secretlint, path guard, hook, CI. | Fake secret commit is rejected; artifact path unit tests pass. | Agent | PROVEN for known patterns and paths; arbitrary PII OPEN |
+| E02 | Keep real .env files out of Git. | 2; ignore and staged/tracked-path guards. 3; pre-edit agent hook if supported. | Fake .env commit and tracked-path check fail. | Agent | PROVEN for Git paths; pre-edit VERIFY |
+| E03 | Run lint, typecheck, tests, and secret scan before merge. | 2; pnpm verify and GitHub Actions. | Deliberate failure in each check causes nonzero exit. | Agent; owner enables branch protection | Local PROVEN; GitHub CI pending |
+| E04 | Install hook on fresh clone. | 2; package prepare script. | Disposable Git install runs hook and blocks fake secret. | Agent | PROVEN in disposable clone; project Git pending |
+| E05 | Keep docs DRAFT, AGENTS under 120 lines, skills under 80. | 2; document checker. 5; owner alone approves. | Missing status, oversized AGENTS, and oversized skill fail. | Agent; owner approves | PROVEN locally |
+| E06 | Present options, recommendation, exact scope/checks and obtain approval before edits or decisions. | 3; tool permission where supported. 5; task/PR approval record. | Owner checks approval record; human understanding is not automatable. | Owner + agent | PROSE; permission VERIFY |
+| E07 | Start with AGENTS, STATE, log, relevant docs; hand off objective, checks, blockers, next action. | 5; handoff skill/task template. | Fresh-chat audit finds next action and links. | Agent | PROSE |
+| E08 | Preserve stage gates; no application code until owner review; keep changes scoped and ADRs current. | 5; owner review. 2; PR changed-path check where possible. | Owner rejects out-of-scope diff. | Owner + agent | PROSE |
+| E09 | Block dangerous shell commands and .env edits before execution where Codex permits. | 3; Codex hook/permission. | Harmless sandbox destructive-command and .env-write probes denied. | Agent config + owner trust | VERIFY |
+| E10 | CI uses synthetic data and no live service credentials. | 1; GitHub environment separation. 2; workflow inspection. | CI succeeds with no service secrets. | Owner config; agent tests | Workflow configured; GitHub run pending |
+| E11 | Pin tool and Playwright browser-image versions. | 2; lockfile and later image-version check. | Mismatched image version fails once image exists. | Agent | Tool lockfile present; browser image PLANNED |
+| R01 | Process only eligible Oracle links; canonicalize tenant host and requisition ID; prevent duplicates. | 1; DB constraints. 4; input/idempotency tests. | Non-Oracle, unlinked, and duplicate attempts rejected. | Agent SQL; owner applies | PLANNED |
+| R02 | Developer manually triggers sync/scan/resolve for explicit scope; deploy starts no work. | 1; worker scheduling config. 4; trigger tests. | Empty/unauthorized trigger creates no jobs. | Agent; owner release | PLANNED |
+| R03 | Scan never submits; fill needs verified scan, resolved required answers, and Apply approval. | 1; state gate. 4; mocked browser tests. | Scan-submit and unapproved fill blocked. | Agent | PLANNED |
+| R04 | Submission needs both owner global gate and per-application Apply approval. | 1; separate gate/approval records. 4; network-mocked tests. | Either missing condition prevents submit request. | Agent SQL; owner gate | PLANNED |
+| R05 | Recheck live question meaning, type, choices, required state; pause on material difference. | 4; changed-form fixtures and live review. | Changed form pauses only affected attempt. | Agent; owner reviews | PLANNED |
+| R06 | Pause on CAPTCHA/MFA, OTP failure, stall, unsupported login, or unreadable field; continue others. | 4; worker/queue tests. | Affected attempt releases slot; no automatic replay. | Agent | PLANNED |
+| R07 | Keep browser work outside API requests; start with three browsers and one fill globally. | 1; deployment limit. 4; concurrency test. | Fourth browser/second fill cannot start. | Agent; owner release | PLANNED |
+| R08 | Resolve from current client/resume facts, same-client verified bank, then Claude; validate options/evidence and score above 0.80. | 4; source-order and threshold tests. | Wrong-client, 0.80, invalid option, missing reference remain unresolved. | Agent | PLANNED |
+| R09 | Treat Oracle text as untrusted; reject unrelated model output. | 4; prompt-boundary and injection tests. | Injected instruction cannot change task or reveal unrelated data. | Agent | PLANNED |
+| R10 | Initial answer truthfulness and fill placement require human review; confidence is not proof. | 5; dashboard review. | Review record/capture inspection; no automated truth guarantee. | Owner/CA | PROSE |
+| R11 | Use current parsed resume for overlapping facts; use Zoho company email for identity. | 4; source-precedence test. | Conflict picks parsed value; personal email not used for OTP. | Agent | PLANNED |
+| S01 | Scope CA data to mapped clients; developer cross-view is audited. | 1; RLS/server authorization. 4; denial tests. | CA cross-client reads/writes denied. | Agent SQL; owner applies | PLANNED |
+| S02 | Ignore browser-supplied roles/IDs; check active account and mapping per sensitive request. | 1; server/DB checks. 4; forged/stale-role tests. | Forged role and removed account denied. | Agent SQL; owner applies | PLANNED |
+| S03 | Shared CA password proves no human identity; label audit as claimed actor only. | 4; UI/audit test. 5; accepted risk. | UI does not claim verified human actor. | Agent; owner accepts | PLANNED |
+| S04 | Deny anonymous/cross-client access to resume_parsed, question_bank, and profile copies. | 1; grants/RLS/exposed schemas. 4; deny tests. | Anonymous and wrong-client reads/writes fail. | Agent SQL; owner applies | PLANNED; live exposure OPEN |
+| S05 | Sync upstream client and CA APIs server-side; do not claim upstream endpoints are secured. | 1; backend boundary. 4; browser/API tests. 5; upstream owner. | Browser cannot proxy raw roster/details. | Agent + upstream owner | PLANNED; upstream OPEN |
+| S06 | Use mapped Zoho mailbox with bounded polling; never log OTP/token/message body. | 4; mailbox, payload, redaction tests. | Wrong mailbox and leaked OTP fixtures fail. | Agent | PLANNED |
+| S07 | Keep Oracle candidate session ephemeral; do not save login state. | 4; storage/artifact test. | No auth state remains after attempt. | Agent | PLANNED |
+| S08 | Capture every fill page; local artifacts outside repo; production objects private and client-scoped. | 1; bucket policy. 2; repo guard. 4; completeness/denial tests. | Artifact path blocked in Git; capture completeness and cross-client denial later. | Agent SQL; owner bucket | Git path guard PROVEN; runtime/bucket PLANNED |
+| S09 | Keep PII out of logs, queues, excess model input, and fixtures. | 2; scanner. 4; schema/redaction tests. | Synthetic PII in each sink rejected or redacted. | Agent | PLANNED |
+| S10 | Keep secrets out of source and separate runtime config; rotate on exposure. | 1; Railway/Supabase variables. 2; secret scan. 5; rotation. | Fake secret blocked; real scope checked manually. | Owner + agent | Scanner PROVEN; live config PLANNED |
+| S11 | Manual deletion and indefinite retention are owner choices; do not promise complete erasure. | 5; runbook and owner review. 4; future deletion drill. | Checklist covers DB, bucket, laptop, backups. | Owner | PROSE |
+| S12 | Production cannot patch itself; reviewed Git release changes code. | 1; deployment permissions. 2; workflow check. | Worker credential cannot deploy or push. | Owner config; agent tests | PLANNED |
+| C01 | Pause at site restrictions; never bypass CAPTCHA/MFA or infer employer permission from client consent. | 4; blocked-state test. 5; owner/site review. | Challenge fixture pauses; site review recorded. | Agent + owner | PLANNED; terms VERIFY |
+| C02 | Do not claim compliance before jurisdiction, consent scope, vendor and site terms are verified. | 5; manual release checklist. | Owner/qualified review evidence exists; no hook proves legality. | Owner | PROSE; VERIFY |
+
+## Immediate proof boundary
+
+Stage 8 built the local controls above. `corepack pnpm verify` passed (9 tests). `corepack pnpm prove:enforcement` produced ten PASS results: lint, typecheck, test, secret scan, missing document status, AGENTS size, skill size, fresh-clone .env hook, CI tracked-path .env guard, and fresh-clone fake-secret hook. `corepack pnpm install --frozen-lockfile` passed. These proofs use synthetic data and disposable Git; the project itself has no Git repository. GitHub CI and branch protection cannot be proven until the owner initializes and pushes the repo. The generated pnpm lockfile needs its parser-required YAML format and has no DRAFT marker.
+
+E09 remains VERIFY. No agent pre-edit or pre-command hook was installed, so an `.env` edit attempt or destructive shell command cannot be claimed blocked before execution. The Git hook only acts at commit time. Answer truthfulness (R10) is human review in this phase; a confidence score and Secretlint cannot enforce it. R/S/C controls needing application code or owner infrastructure remain PLANNED.
+
+Supabase MCP stays project-scoped and read-only, and is disabled until a harmless call proves the owner's requested per-action confirmation in this Codex runtime. Railway MCP is for owner-authorized project/service debugging. Playwright MCP must use an isolated browser before client data is entered; the current profile setting is unverified. Scan and submission gates still apply. See [Supabase MCP security guidance](https://supabase.com/docs/guides/ai-tools/mcp), [Railway MCP security guidance](https://docs.railway.com/ai/mcp-server), and [Playwright MCP](https://playwright.dev/docs/getting-started-mcp).

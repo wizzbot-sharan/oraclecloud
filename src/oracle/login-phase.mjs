@@ -1,0 +1,318 @@
+// Status: DRAFT
+
+const MAIL_BASE = 'https://zoho-mail-reader.onrender.com/api/zoho/ui';
+const STEP_MS = 10_000;
+const POLL_MS = 10_000;
+const MAIL_LIMIT_MS = 180_000;
+/** @typedef {import('playwright').Page} Page */
+/** @typedef {{messageId:string, folderId:string, from:string, to:string, receivedTime:string, subject:string}} MailMessage */
+/** @typedef {{accountId:string, messages:MailMessage[]}} Inbox */
+
+/** @param {string} url */
+export function isApplicationSection(url) {
+  return new globalThis.URL(url).pathname.endsWith('/apply/section/1');
+}
+
+/** @param {string} url */
+export function isEmailPage(url) {
+  return new globalThis.URL(url).pathname.endsWith('/apply/email');
+}
+
+/** @param {number} singleCount @param {number} digitCount */
+export function otpLayout(singleCount, digitCount) {
+  if (singleCount === 1 && digitCount === 0) return 'single';
+  if (singleCount === 0 && digitCount === 6) return 'segmented';
+  throw new Error('unknown_otp_layout');
+}
+
+/** @param {MailMessage[]} messages @param {Set<string>} baselineIds @param {number} requestedAt @param {string} email @param {string} [senderDomain] @param {string} [jobUrl] */
+export function selectNewOtpMessage(messages, baselineIds, requestedAt, email, senderDomain, jobUrl) {
+  if (!senderDomain && !jobUrl) throw new Error('unknown_sender');
+  let host = '';
+  if (jobUrl) {
+    try {
+      host = new globalThis.URL(jobUrl).hostname.toLowerCase();
+    } catch {
+      host = '';
+    }
+  }
+  const matches = messages.filter(message => {
+    const recipient = (message.to || '').replace(/&(?:lt|gt);/gi, '').replace(/[<>\s]/g, '').toLowerCase();
+    const sender = (message.from || '').match(/@([\w.-]+)/)?.[1]?.toLowerCase() || '';
+    const subject = message.subject || '';
+
+    if (baselineIds.has(message.messageId)) return false;
+    if (Number(message.receivedTime) < requestedAt) return false;
+    if (recipient !== email.toLowerCase()) return false;
+
+    if (senderDomain && sender === senderDomain.toLowerCase()) return true;
+    if (host && (sender === host || host.endsWith(`.${sender}`) || sender.endsWith('.oraclecloud.com'))) return true;
+    if (!senderDomain && /verification|verify|code|one-time|identity/i.test(subject)) return true;
+
+    return false;
+  });
+  if (matches.length > 1) throw new Error('ambiguous_mail');
+  return matches[0];
+}
+
+/** @param {string|undefined} text @param {string|undefined} html */
+export function extractSixDigitCode(text, html) {
+  const values = [...new Set(`${text || ''} ${html || ''}`.match(/\b\d{6}\b/g) || [])];
+  if (values.length !== 1) throw new Error(values.length ? 'ambiguous_code' : 'missing_code');
+  const code = values[0];
+  if (!code) throw new Error('missing_code');
+  return code;
+}
+
+/** @param {string} path @param {string} email @param {Record<string,string|number>} params @param {typeof fetch} fetchImpl @returns {Promise<unknown>} */
+async function mailboxJson(path, email, params, fetchImpl) {
+  const url = new globalThis.URL(`${MAIL_BASE}/${path}`);
+  url.searchParams.set('email', email);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
+  const response = await fetchImpl(url, { signal: globalThis.AbortSignal.timeout(STEP_MS) });
+  if (!response.ok) throw new Error('mail_api_error');
+  return response.json();
+}
+
+/** @param {string} email @param {typeof fetch} fetchImpl @returns {Promise<Inbox>} */
+async function inbox(email, fetchImpl) {
+  return /** @type {Promise<Inbox>} */ (mailboxJson('inbox', email, { limit: 10, start: 1 }, fetchImpl));
+}
+
+/** @param {string} email @param {string} senderDomain @param {Set<string>} baselineIds @param {number} requestedAt @param {typeof fetch} fetchImpl @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {string} [jobUrl] */
+async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, jobUrl) {
+  const deadline = now() + MAIL_LIMIT_MS;
+  while (now() <= deadline) {
+    const current = await inbox(email, fetchImpl);
+    const match = selectNewOtpMessage(current.messages || [], baselineIds, requestedAt, email, senderDomain, jobUrl);
+    if (match) {
+      const full = /** @type {{message?:{textContent?:string,htmlContent?:string}}} */ (await mailboxJson('message', email, {
+        accountId: current.accountId,
+        folderId: match.folderId,
+        messageId: match.messageId,
+      }, fetchImpl));
+      return extractSixDigitCode(full.message?.textContent, full.message?.htmlContent);
+    }
+    if (now() + POLL_MS > deadline) break;
+    await sleep(POLL_MS);
+  }
+  throw new Error('otp_timeout');
+}
+
+/** @param {Page} page @param {'heading'|'main'|'textbox'} role @param {string|RegExp} name */
+async function visible(page, role, name) {
+  return page.getByRole(role, { name }).isVisible().catch(() => false);
+}
+
+/** @param {Page} page @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep */
+async function waitForState(page, now, sleep) {
+  const deadline = now() + STEP_MS;
+  while (now() <= deadline) {
+    if (isApplicationSection(page.url())) return 'section';
+    if (await visible(page, 'heading', /confirm your identity|verify your identity|enter verification code/i)) return 'otp';
+    if (await visible(page, 'textbox', /Last Name/i) && !page.url().endsWith('/section/1')) return 'last_name';
+    if (await page.getByText(/Enter Email Address in the format/i).isVisible().catch(() => false)) throw new Error('email_validation');
+    if (await page.getByText(/captcha|security challenge/i).first().isVisible().catch(() => false)) throw new Error('challenge');
+    await sleep(250);
+  }
+  throw new Error('unknown_state');
+}
+
+/** @param {Page} page */
+async function dismissCookieBanner(page) {
+  for (const name of [/^Decline( Optional)? Cookies$/i, /^Decline All$/i, /^Dismiss$/i, /^Close$/i, /^Accept All$/i, /^Accept Cookies$/i, /^(x|×)$/i]) {
+    const button = page.getByRole('button', { name }).first();
+    if (await button.isVisible().catch(() => false)) {
+      await button.click({ timeout: STEP_MS });
+      return;
+    }
+  }
+  const icon = page.locator('[role="dialog"] button[aria-label*="close" i], [role="dialog"] button[title*="close" i]').first();
+  if (await icon.isVisible().catch(() => false)) await icon.click({ timeout: STEP_MS });
+}
+
+/** @param {Page} page */
+async function dismissPreEmailModal(page) {
+  const dialogs = await page.getByRole('dialog').all();
+  for (const dialog of dialogs) {
+    if (!await dialog.isVisible()) continue;
+    const text = (await dialog.innerText()).slice(0, 300);
+    if (/cookie|consent/i.test(text)) {
+      await dismissCookieBanner(page);
+      continue;
+    }
+    if (/location|language|region/i.test(text)) {
+      const english = dialog.getByRole('button', { name: /^English$/i }).first();
+      const dismiss = dialog.getByRole('button', { name: /^(Dismiss|Close|Not Now|Skip)$/i }).first();
+      if (await english.isVisible().catch(() => false)) await english.click({ timeout: STEP_MS });
+      else if (await dismiss.isVisible().catch(() => false)) await dismiss.click({ timeout: STEP_MS });
+      else throw new Error('unknown_modal');
+      continue;
+    }
+    throw new Error('unknown_modal');
+  }
+}
+
+/** @param {Page} page */
+async function clickApply(page) {
+  const name = /^(apply( now)?|submit interest)$/i;
+  const button = page.getByRole('button', { name }).first();
+  const link = page.getByRole('link', { name }).first();
+  const target = button.or(link);
+  await target.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  if (await button.isVisible().catch(() => false)) return button.click({ timeout: STEP_MS });
+  await link.click({ timeout: STEP_MS });
+}
+
+/** @param {Page} page */
+async function clickNext(page) {
+  const named = page.getByRole('button', { name: /^(next|continue|forward)$/i }).first();
+  const arrow = page.locator('button.apply-flow-pagination__button').last();
+  const target = named.or(arrow);
+  await target.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  if (await named.isVisible().catch(() => false)) return named.click({ timeout: STEP_MS });
+  await arrow.click({ timeout: STEP_MS });
+}
+
+/** @param {Page} page @param {(ms:number)=>Promise<void>} sleep */
+async function handleConsentCheckbox(page, sleep) {
+  const termsLink = page.getByRole('link', { name: 'terms and conditions' }).first();
+  if (await termsLink.isVisible().catch(() => false)) {
+    await termsLink.click({ timeout: STEP_MS });
+    await sleep(500);
+    const agree = page.getByRole('dialog').getByRole('button', { name: /agree|accept/i }).first();
+    if (await agree.isVisible().catch(() => false)) {
+      await agree.click({ timeout: STEP_MS });
+      await sleep(600);
+      return;
+    }
+  }
+
+  const checkbox = page.getByRole('checkbox').first();
+  if (await checkbox.count() > 0) {
+    if (!await checkbox.isChecked().catch(() => false)) {
+      await checkbox.check({ force: true, timeout: STEP_MS }).catch(async () => {
+        const btn = page.locator('.apply-flow-input-checkbox__button').first();
+        if (await btn.isVisible().catch(() => false)) {
+          await btn.click({ timeout: STEP_MS });
+        } else {
+          const label = page.locator('label').filter({ has: page.locator('input[type="checkbox"]') }).first();
+          await label.click({ timeout: STEP_MS });
+        }
+      });
+      await sleep(600);
+    }
+    return;
+  }
+
+  const consentLabels = page.locator('label').filter({ has: page.locator('input[type="checkbox"]') });
+  if (await consentLabels.count() === 1) {
+    const btn = consentLabels.locator('.apply-flow-input-checkbox__button').first();
+    if (await btn.isVisible().catch(() => false)) {
+      await btn.click({ timeout: STEP_MS });
+    } else {
+      await consentLabels.first().click({ timeout: STEP_MS });
+    }
+    await sleep(600);
+  }
+}
+
+/** @param {Page} page @param {string} code */
+async function fillOtp(page, code) {
+  const namedDigits = page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i });
+  if (await namedDigits.count() === 6) {
+    for (let digit = 0; digit < 6; digit++) {
+      await namedDigits.nth(digit).fill(code[digit] || '', { timeout: STEP_MS });
+    }
+    return;
+  }
+
+  const allTextboxes = await page.getByRole('textbox').all();
+  const visibleBoxes = [];
+  for (const box of allTextboxes) {
+    if (await box.isVisible()) visibleBoxes.push(box);
+  }
+
+  const singleCount = visibleBoxes.length === 1 ? 1 : 0;
+  const digitCount = visibleBoxes.length === 6 ? 6 : (visibleBoxes.length !== 1 ? visibleBoxes.length : 0);
+  const layout = otpLayout(singleCount, digitCount);
+  if (layout === 'single') {
+    await visibleBoxes[0]?.fill(code, { timeout: STEP_MS });
+  } else {
+    for (let digit = 0; digit < 6; digit++) {
+      const input = visibleBoxes[digit];
+      if (!input) throw new Error('unknown_otp_layout');
+      await input.fill(code[digit] || '', { timeout: STEP_MS });
+    }
+  }
+}
+
+/** @param {{page:Page,url:string,email:string,senderDomain?:string,surname?:string,fetchImpl?:typeof fetch,now?:()=>number,sleep?:(ms:number)=>Promise<void>}} options */
+export async function loginPhase({ page, url, email, senderDomain = '', surname, fetchImpl = globalThis.fetch, now = Date.now, sleep = ms => new Promise(resolve => globalThis.setTimeout(resolve, ms)) }) {
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: STEP_MS });
+  await sleep(600);
+  await dismissCookieBanner(page);
+  await dismissPreEmailModal(page);
+  await sleep(400);
+  if (!isEmailPage(page.url())) {
+    await clickApply(page);
+    await sleep(600);
+  }
+  await page.getByRole('textbox', { name: 'Email Address' }).waitFor({ state: 'visible', timeout: STEP_MS });
+  await sleep(400);
+  await dismissCookieBanner(page);
+  await dismissPreEmailModal(page);
+  await sleep(400);
+
+  await handleConsentCheckbox(page, sleep);
+  await sleep(400);
+
+  const emailField = page.getByRole('textbox', { name: 'Email Address' });
+  await emailField.pressSequentially(email, { delay: 100, timeout: STEP_MS });
+  if (await emailField.inputValue() !== email) await emailField.fill(email, { timeout: STEP_MS });
+  await sleep(500);
+
+  const finalCheck = page.getByRole('checkbox').first();
+  if (await finalCheck.count() > 0 && !await finalCheck.isChecked().catch(() => false)) {
+    await finalCheck.check({ force: true, timeout: STEP_MS }).catch(async () => {
+      const btn = page.locator('.apply-flow-input-checkbox__button').first();
+      if (await btn.isVisible().catch(() => false)) await btn.click({ timeout: STEP_MS });
+    });
+    await sleep(500);
+  }
+
+  const baseline = await inbox(email, fetchImpl);
+  const baselineIds = new Set((baseline.messages || []).map(message => message.messageId));
+  const requestedAt = now();
+  await sleep(600);
+  await clickNext(page);
+  await sleep(500);
+
+  let usedOtp = false;
+  let usedSurname = false;
+  for (let step = 0; step < 3; step++) {
+    const state = await waitForState(page, now, sleep);
+    if (state === 'section') return page;
+    if (state === 'otp' && !usedOtp) {
+      usedOtp = true;
+      const code = await pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, url);
+      await fillOtp(page, code);
+      await sleep(500);
+      await page.getByRole('button', { name: /verify|confirm/i }).click({ timeout: STEP_MS });
+      await sleep(500);
+      await page.getByRole('heading', { name: /confirm your identity|verify your identity|enter verification code/i }).waitFor({ state: 'hidden', timeout: STEP_MS }).catch(() => { throw new Error('otp_rejected'); });
+      continue;
+    }
+    if (state === 'last_name' && !usedSurname && surname) {
+      usedSurname = true;
+      await page.getByRole('textbox', { name: /Last Name/i }).fill(surname, { timeout: STEP_MS });
+      await sleep(500);
+      await page.getByRole('button', { name: /next|verify/i }).click({ timeout: STEP_MS });
+      await sleep(500);
+      await page.getByRole('textbox', { name: /Last Name/i }).waitFor({ state: 'hidden', timeout: STEP_MS }).catch(() => { throw new Error('surname_rejected'); });
+      continue;
+    }
+    throw new Error(state === 'last_name' ? 'surname_required' : 'unexpected_state');
+  }
+  throw new Error('unexpected_state');
+}

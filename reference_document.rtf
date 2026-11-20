@@ -1,0 +1,44 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww29200\viewh17100\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 \
+1. The Core Tech & Plugin Stack for Playwright Automations\
+\
+Instead of relying purely on AI vision at runtime\'97which is slow and expensive\'97use your AI agent during development to generate rock-solid, deterministic Playwright code.\
+\'95 Playwright MCP Server (@playwright/mcp). This is your most important development plugin. It connects your AI coding agent directly to a live browser, allowing the agent to inspect the accessibility tree, click elements, test selectors in real time, and write accurate code without guessing HTML structures.\
+\'95 Playwright Skills Pack. Install a dedicated Playwright skill (such as playwright-best-practices or webapp-testing from VoltAgent/awesome-agent-skills). These skills force the agent to use resilient user-facing locators (getByRole, getByLabel, getByText) instead of brittle CSS selectors or XPaths that break on minor UI updates.\
+\'95 Context7 MCP. Connect this plugin so your agent pulls the exact, latest Playwright API documentation and avoids deprecated methods.\
+\'95 Session & Secret Management. Use Playwright's storageState feature to save authenticated cookies and local storage to an encrypted local file (.auth/user.json), keeping credentials out of your codebase.\
+\
+2. The A-to-Z SDLC Workflow for Browser Automations\
+\
+\
+Phase	Goal	Skills & Tools	Exit Gate / Deliverable\
+1. Discovery & Mapping	Map target URLs, auth flows, and edit actions	Playwright MCP, /spec, security-first	AUTOMATION_SPEC.md with exact DOM targets\
+2. Local Prototyping	Build modular Page Object Models (POM)	playwright-best-practices, Context7 MCP	Headed browser run succeeds locally\
+3. Safe Testing	Verify extraction and edits without harming live data	Playwright Trace Viewer, Mock APIs (page.route)	100% pass rate on mocked/staging targets\
+4. Production Hardening	Add retries, rate limits, stealth, and audit logs	security-and-hardening, GitHub Actions / Docker	Headless run passes in isolated container\
+\
+\
+3. Step-by-Step Execution Guide\
+\
+\'95 Step 1: Map the Target Site with Playwright MCP. Start in a fresh session and tell your agent to open the target website using Playwright MCP. Have it navigate the pages, inspect the accessibility snapshots, and document every field it needs to read or edit in AUTOMATION_SPEC.md.\
+\'95 Step 2: Enforce the Page Object Model (POM). Instruct your agent via your CLAUDE.md or .cursorrules file to separate page selectors from automation workflows. If the target website updates a button tomorrow, you only update one Page Object file instead of rewriting the whole trigger logic.\
+\'95 Step 3: Test Destructive Edits Safely. Because your automation edits live information on external pages, never run unverified agent code directly against production data.\
+	\'95 Read-Only Dry Runs: Build a --dry-run flag into every script that logs what would be edited and takes a screenshot before clicking "Save."\
+	\'95 Network Interception (page.route): Have your agent write unit tests that intercept outbound POST/PUT form submissions and return mock 200 OK responses, verifying your script handles success and error states safely.\
+\'95 Step 4: Handle Production Triggers & Infrastructure. Browser automations are heavy on CPU and memory, so deploy them cleanly:\
+	\'95 Triggers: Wrap your Playwright script in a lightweight API endpoint (like FastAPI or Express) to receive webhooks, or trigger it via a job queue (BullMQ, Celery) or scheduled cron job.\
+	\'95 Docker Container: Always deploy using the official Microsoft Playwright Docker image (://microsoft.com), which bundles all required Linux browser binaries and fonts so headless runs match your local machine.\
+\'95 Step 5: Configure Observability & Self-Healing. Websites will eventually change or throw CAPTCHAs. Configure Playwright to automatically save a Trace ZIP, video, and screenshot (trace: 'retain-on-failure') whenever a production run fails. You can feed that failure trace directly back to your AI agent to diagnose what changed on the webpage and patch the selector.\
+\
+4. Critical Security & Compliance Guardrails\
+\
+\'95 Never Hardcode Credentials. Store usernames, passwords, and API keys in environment variables or a secret manager (like AWS Secrets Manager or Doppler), and add .auth/ to your .gitignore.\
+\'95 Add Human-in-the-Loop Approval. If an automation edits financial records, user profiles, or irreversible settings, add a webhook notification (Slack or email) requiring a human click before executing the final submit action.\
+\'95 Respect Rate Limits & Terms. Add randomized human-like delays between page navigations and respect robots.txt and platform terms of service to prevent IP bans or account suspensions.\
+}

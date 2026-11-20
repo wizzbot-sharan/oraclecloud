@@ -1,0 +1,142 @@
+Status: DRAFT
+
+# Interview log
+
+## Plan amendments — 2026-11-19
+
+- **Change:** Stage 8 adds an enforcement-design gate before hook/CI configuration. Inventory hard rules from `AGENTS.md` and security docs; assign tiers 1 database/infrastructure, 2 Git hook/CI, 3 agent-tool hook/permission, 4 automated test/eval, 5 prose only. For each rule, record mechanism, tool, proof test, and who configures it in `docs/ENFORCEMENT.md`.
+- **Verification:** Check current official docs for each agent tool's hooks and permissions; mark unavailable facts `VERIFY` and name tools without equivalents. Demonstrate every hook/check using safe negative tests. Make hooks install on a fresh clone. Give exact manual configuration steps. Explicitly cover truthfulness with tests/evals where hooks cannot enforce it.
+- **Stage 10:** Rerun every enforcement test and report remaining prose-only rules.
+- **Ongoing:** Add rule-implying Stage 1–7 decisions to `docs/ENFORCEMENT.md` as candidate rules with possible mechanisms.
+- **Handoff:** `STATE.md` was created now, under 60 lines; update at every stage end and on `save state`. Stage 6 refines it. Its first line is the requested new-chat instruction, followed by `Status: DRAFT` on line 2.
+- **Record:** [ADR-024](decisions/ADR-024-enforcement-design-and-state-handoff.md). Stage 2 remains confirmed; next stage is still gated on `next`.
+- **Later Stage 3 decision:** The owner chose manual dashboard review instead of a golden answer eval in this phase. Stage 8 must flag answer truthfulness as manual/prose unless the owner changes that decision; other enforceable source and workflow checks remain in scope.
+
+## Plan amendment 3 — 2026-11-20
+
+- **Status:** Owner requested and confirmed the compressed plan; this amendment is recorded immediately. See [ADR-053](decisions/ADR-053-compress-foundation-stages-for-walking-skeleton.md).
+- **Stage 6:** Short interview on proactivity, coding sign-off, and session start/end only. Write `AGENTS.md` under 120 lines, `CLAUDE.md` pointer, refine `STATE.md`, `tasks/_TEMPLATE.md`, and PR template after Stage 6 summary confirmation.
+- **Stage 7:** Write only three skills, each under 80 lines: `session-handoff`, `plan-before-code`, `project-rules`. Other skills are deferred in `docs/BACKLOG.md` with trigger “write it when the agent repeats a mistake.”
+- **Stage 8:** Before hook/CI config, keep the ADR-024 enforcement design: table of hard rules, mechanism/tier, tool, proof test, and config owner, using current official tool docs or `VERIFY`. Build minimal repo skeleton, `pnpm verify` (lint, typecheck, tests, secret scan), auto-installed pre-commit hook, CI, `.env.example`, at most four proposed MCPs, and owner-only manual checklist. Demonstrate every hook/check with a safe negative test.
+- **Stage 9:** `docs/AGENT_ROLES.md` with builder and reviewer prompts only.
+- **Stage 10:** Light contradiction check and top five gaps; supersedes the earlier full enforcement-test rerun. Stage 8 still proves each check when built.
+- **After Stage 10:** With the required between-stage handoff, write small `docs/tasks/` items for a synthetic one-client/one-job/one-form walking skeleton and minimal review queue, each with acceptance criteria and a test plan. Update `STATE.md` and stop for owner review before any application code.
+- **Gates:** Keep stage order; confirm each stage summary before its files and ask before moving to the next stage. All new files stay DRAFT. Time-box target is a couple of working sessions; report if the work exceeds that.
+
+## Stage 1 — Product and scope
+
+- **Status:** Confirmed by user; draft files written for review. Not approved.
+- **Date:** 2026-11-18 (Asia/Kolkata).
+- **Files written:** `docs/PRD.md`, `docs/ASSUMPTIONS.md`, `docs/BACKLOG.md`, `docs/INTERVIEW_LOG.md`, `docs/decisions/ADR-001` through `ADR-012`.
+- **Open items:** Daily volume; existing table schemas; scanner side effects; form-map refresh; answer provenance and confidence; Zoho OTP isolation; artifact handling; submission proof and external duplicates; platform terms and stealth decision. See `docs/ASSUMPTIONS.md`.
+- **Next gate:** Wait for the user to say `next` before Stage 2.
+
+## Stage 2 — Architecture and data
+
+- **Status:** Confirmed by user; draft files written for review. Not approved.
+- **Date:** 2026-11-19 (Asia/Kolkata).
+- **Files written:** `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, updates to `docs/ASSUMPTIONS.md` and this log, `docs/decisions/ADR-013` through `ADR-023`.
+- **Open items:** Exact `jobs`, CA mapping, and question-bank DDL; daily throughput; scan refresh; scanner side effects; artifact controls; submission evidence; Stage 3 answer policy and Stage 4 security controls. See `docs/ASSUMPTIONS.md` and `docs/SECURITY_ISSUES.md`.
+- **Next gate:** Wait for the user to say `next` before Stage 3.
+
+## Stage 3 — Answer resolution
+
+- **Status:** Confirmed by user; draft files written for review. Not approved.
+- **Date:** 2026-11-19 (Asia/Kolkata).
+- **Files written:** `docs/ANSWER_RESOLUTION.md`, `docs/decisions/ADR-025` through `ADR-033`; updates to `docs/DATA_MODEL.md`, `docs/ASSUMPTIONS.md`, `docs/ENFORCEMENT.md`, `STATE.md`, and this log.
+- **Open items:** Claude call/spending limits; approval-state schema; quality criteria for future automatic runs; Stage 4 privacy controls for prompt data and question-bank access. See `docs/ASSUMPTIONS.md` and `docs/SECURITY_ISSUES.md`.
+- **Next gate:** Wait for the user to say `next` before Stage 4.
+
+## Stage 4 — Security and compliance
+
+- **Status:** Confirmed by user (`okay`); draft files written for review. Not approved.
+- **Date:** 2026-11-19 (Asia/Kolkata).
+- **Files written:** `docs/SECURITY.md`, `docs/COMPLIANCE.md`, `docs/decisions/ADR-034` through `ADR-042`; updates to `docs/SECURITY_ISSUES.md`, `docs/ENFORCEMENT.md`, `docs/ASSUMPTIONS.md`, `docs/ARCHITECTURE.md`, `docs/PRD.md`, `STATE.md`, and this log.
+- **Confirmed:** Basic dashboard login; synchronized CA email/role and client mapping; one shared CA password and developer account; no application session expiry; manual account/artifact removal; fresh Oracle OTP flow; no OTP or sensitive logs; capture every fill page locally on laptop or in private production Supabase Storage; headless browser changes and human-paced visible actions; pause at challenges. See the ADRs and security docs for consequences.
+- **Open/VERIFY:** Jurisdictions, consent evidence, employer terms, Zoho API scope, live DB grants/RLS, Supabase bucket policies, deletion completeness, Auth token behavior, local project/schema, video/trace policy, encryption configuration, and a production security review. The shared password prevents reliable human CA attribution. See `docs/ASSUMPTIONS.md` and `docs/SECURITY_ISSUES.md`.
+- **Next gate:** Wait for the user to say `next` before Stage 5. No application implementation or live database change is authorized by this planning record.
+
+## Stage 5 — Engineering workflow
+
+- **Status:** Confirmed by user; draft files written for review. Not approved.
+- **Date:** 2026-11-20 (Asia/Kolkata).
+- **Files written:** `docs/WORKFLOW.md`, `docs/TESTING.md`, `docs/ENVIRONMENTS.md`, `docs/DEPLOYMENT.md`, `docs/RUNBOOK.md`, `docs/ROADMAP.md`, `docs/decisions/ADR-043` through `ADR-052`; updates to `docs/PRD.md`, `docs/ANSWER_RESOLUTION.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/ASSUMPTIONS.md`, `docs/ENFORCEMENT.md`, ADR-010, ADR-029, `STATE.md`, and this log.
+- **Confirmed:** Short branches/PRs and owner merge approval; one owner-maintained Supabase database; restricted test schema; selected real-data local dry runs; versioned SQL manually applied by owner; focused tests and live Oracle review; developer-only initial dashboard; manual developer sync/scan/resolve triggers; later CA/developer Apply immediately approves and queues fill; global submit gate separate; safe per-application pause and developer-only retry; same Git-linked code on Railway with private capture bucket; no deployment-triggered processing; rollback via pause and prior app version if needed.
+- **Open items:** Current workspace has no Git repository; exact database and `jobs`/mapping schema, test-role isolation, backup/restore and SQL application record, Railway configuration, trigger controls, progress timeout, alert thresholds, and live submission proof remain for implementation or Stage 8. One database has no staging safety net.
+- **Next gate:** Wait for the user to say `next` before Stage 6. Stage 6 refines existing `STATE.md` and creates agent rules; no application code in this foundation phase.
+
+## Stage 6 — Agent rules and memory (compressed)
+
+- **Status:** Confirmed by user; draft files written for review. Not approved.
+- **Date:** 2026-11-20 (Asia/Kolkata).
+- **Files written:** `AGENTS.md` (replacing a minimal pre-existing version), `CLAUDE.md`, `tasks/_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `docs/decisions/ADR-054`; updates to `STATE.md`, `docs/ENFORCEMENT.md`, and this log.
+- **Confirmed:** Read-only inspection may proceed. Before edits or a new project decision, an agent shows choices, recommends one, names the exact change set/checks, and waits for owner approval; new scope needs new approval. Session start reads `AGENTS.md`, `STATE.md`, interview log, and relevant docs. Session end reports changes, checks, blockers, next action, and approved handoff updates. Stage and foundation implementation gates persist.
+- **Open items:** Tool-specific enforcement of approval is Stage 8 work; no agent hook can fully prove that the owner reviewed every decision. The existing Git repository is still absent.
+- **Next gate:** Wait for the user to say `next` before Stage 7. Stage 7 creates only the three approved minimum skills, each under 80 lines, after its stage-specific review.
+- **Owner correction, 2026-11-20:** Owner requested the four Think Before Coding / Simplicity First / Surgical Changes / Goal-Driven Execution principles in `AGENTS.md` and removal of `CLAUDE.md`. Both changes were made. Stage 7 may start now. Owner clarified that only Claude Code is not used; the runtime Claude API resolver remains in scope.
+
+## Stage 7 — Three skills (compressed)
+
+- **Status:** Complete with two skills after owner deferral of the third. All files remain DRAFT, not approved.
+- **Date:** 2026-11-20 (Asia/Kolkata).
+- **Skill 1:** `skills/session-handoff/SKILL.md` written after the owner confirmed its rules and approved its change set; `docs/decisions/ADR-055` records the decision. `AGENTS.md` points to the skill; `STATE.md` and this log updated.
+- **Format exception:** Owner approved YAML frontmatter as the first line of each `SKILL.md`, with `Status: DRAFT` as its first frontmatter field, so Codex can discover the skill.
+- **Skill 2:** `skills/plan-before-code/SKILL.md` written after four project-specific rules and owner approval; `docs/decisions/ADR-056` records the decision. `AGENTS.md` points to it; `STATE.md` and this log updated.
+- **Owner change:** Owner deferred `project-rules` and explicitly moved to Stage 8. It is in `docs/BACKLOG.md` under the repeated-mistake trigger; see `docs/decisions/ADR-057`. Stage 7 is complete with two DRAFT skills.
+
+## Stage 8 — Tools and enforcement (compressed)
+
+- **Status:** Confirmed by owner; DRAFT tooling files written and local negative proofs passed. Await `next` before Stage 9. No MCP connection or live service change has been made.
+- **Date:** 2026-11-20 (Asia/Kolkata).
+- **Decisions:** Owner will initialize Git. Use pinned pnpm via Corepack, TypeScript, ESLint, Vitest, Husky, and Secretlint; CI uses synthetic data and no live secrets. Prove each check built now with safe negative cases in a disposable Git repo if project Git is not yet initialized. Runtime rules remain PLANNED until application code exists.
+- **MCP scope:** Playwright MCP gets an isolated browser for Oracle inspection under the no-submit rule. Railway MCP is for project/service debugging; mutations need owner approval. Supabase MCP is project-scoped and read-only, with owner confirmation before every action. Do not enable the Supabase connection until a harmless call proves that Codex prompts per action. Owner credentials and project linking are manual; no tokens belong in repo.
+- **Files written:** `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `eslint.config.mjs`, `.secretlintrc.yml`, `.gitignore`, `.env.example`, `.husky/pre-commit`, `.github/workflows/verify.yml`, `scripts/` checks and proof harness, `test/enforcement.test.ts`, `docs/TOOLING.md`, `docs/decisions/ADR-058`, and updates to `docs/ENFORCEMENT.md`, `STATE.md`, and this log.
+- **Proof:** `corepack pnpm verify` passed with 9 tests; `corepack pnpm prove:enforcement` passed 10 deliberate failures, including fake-secret and `.env` commits in disposable Git; frozen lockfile install passed. The generated pnpm lockfile must retain parser format and cannot start with a DRAFT comment.
+- **Open items:** GitHub CI/branch protection await owner Git initialization and push. Agent pre-edit/destructive-command hooks and per-action MCP confirmations remain VERIFY; no such control is claimed active. Runtime/database security controls remain PLANNED. See `docs/TOOLING.md` owner checklist.
+- **Next gate:** Wait for owner `next` before Stage 9. No application code has been written.
+
+## Stage 9 — Builder and reviewer chats (compressed)
+
+- **Status:** Owner confirmed the smaller Stage 9 change set and parallel-work clarification; DRAFT files written for review. Await `next` before Stage 10.
+- **Date:** 2026-11-20 (Asia/Kolkata).
+- **Decision:** Fresh builder chat per approved task and fresh independent reviewer chat per PR. Two or three tasks may run concurrently only after Git setup, in separate worktrees/branches with independent scope. One builder owns overlapping files/migrations; one integrator updates `STATE.md` after reviewed merges. Until Git exists, edit tasks sequentially. See [ADR-059](decisions/ADR-059-parallel-chats-and-review-ownership.md).
+- **Files written:** `docs/AGENT_ROLES.md`, `docs/decisions/ADR-059`; clarified `skills/session-handoff/SKILL.md`; updated `STATE.md` and this log. No application code or live service change.
+- **Open items:** Git worktrees and a real PR review cannot be exercised until the owner initializes Git. Role prompts remain DRAFT; owner reviews before use.
+- **Next gate:** Wait for owner `next` before the light Stage 10 audit. After its gate, draft synthetic walking-skeleton tasks and stop for review.
+
+## Stage 10 — Light consistency audit
+
+- **Status:** Owner confirmed the stale-statement corrections; DRAFT audit and corrections written for review. Stages 1–10 planning files are complete, not APPROVED.
+- **Date:** 2026-11-20 (Asia/Kolkata).
+- **Files written:** `docs/FOUNDATION_AUDIT.md`; targeted corrections to `AGENTS.md`, `docs/PRD.md`, `docs/ROADMAP.md`, `docs/WORKFLOW.md`, `docs/TESTING.md`, `docs/DEPLOYMENT.md`, `docs/SECURITY.md`, and `docs/ENFORCEMENT.md`; updates to `STATE.md` and this log.
+- **Result:** Core decisions align. Synthetic task planning precedes the later real-client dry run. Local check configuration is distinguished from hosted CI; Playwright MCP isolation remains VERIFY. The audit lists five priority gaps and prose-only controls. No application code or live service change.
+- **Open items:** See `docs/FOUNDATION_AUDIT.md` and `docs/SECURITY_ISSUES.md`. Git/GitHub, live database access policies, service connections, Oracle/Zoho behavior, and production compliance remain unverified.
+- **Next gate:** Wait for owner `next` before drafting small `docs/tasks/` items for the synthetic one-client/one-job/one-form walking skeleton and minimal review queue. Stop for owner review before any implementation.
+
+## Handoff after Stage 10 — 2026-11-20
+
+- **Owner correction:** Inspect the actual Oracle application flow before drafting synthetic walking-skeleton tasks. A public-page web fetch failed; a Playwright inspection call was cancelled before any verified observation. No email, OTP, client data, or submission action was entered.
+- **Next action:** In a fresh chat, read `AGENTS.md`, `STATE.md`, this log, and the foundation audit; inspect one provided public Oracle posting and its Apply landing in an isolated Playwright context, stopping before email entry. Report observed pages and unknowns. Plan a separate approved test-identity/Zoho OTP inspection before updating the design or task files.
+- **Approval request:** Owner asked to mark all foundation material APPROVED and begin iterative work. Clarify whether approval applies to the planning baseline or every individual file header; `docs/SECURITY_ISSUES.md`, `docs/ENFORCEMENT.md`, and compliance items still contain OPEN/VERIFY findings. Do not equate planning approval with production readiness.
+
+## Oracle login walkthrough and decision — 2026-11-20
+
+- **Observation:** Two supplied public Oracle postings opened and reached email authentication. Both showed OTP after Next while the URL stayed at `/apply/email`; both reached `/apply/section/1` after OTP, with a visible first application form marked step 1 of 4. Neither showed a last-name prompt. No form fields were filled, no later section was opened, and no application was submitted. The temporary isolated browser was closed and generated workspace artifacts were removed.
+- **External effects:** The designated mailbox received two verification emails. The required site terms checkboxes were accepted. Candidate-profile or draft creation on Oracle remains unverified.
+- **Security finding:** Unauthenticated inbox and message reads succeeded for that mailbox. No all-users request was made. See [SEC-019](SECURITY_ISSUES.md).
+- **Owner decision:** Use one Oracle `login_phase` for scan and fill. Skip hidden/honeypot fields; detect the visible page state as well as URL; handle a direct first section, OTP, and the known last-name branch. End login only at `/apply/section/1` with the form visibly loaded. On failure, capture a masked screenshot when safe, pause the affected attempt, and continue other work. Initial timing is 80–120 ms per email character, 400–800 ms between visible actions, 10 seconds per control and page transition, and mailbox polling every 10 seconds for up to 3 minutes. No automatic OTP resend. See [ADR-060](decisions/ADR-060-oracle-login-phase-state-and-pacing.md).
+- **Approved docs-only scope:** ADR-060, architecture, testing, security issue register, interview log, and `STATE.md`; run `corepack pnpm verify`. Application code and live service changes remain outside this approval.
+
+## Login task draft — 2026-11-20
+
+- **Owner direction:** Create a reusable login function and a runner for multiple Oracle postings. Use the existing Zoho inbox and message API; the owner cannot change that API. Run sequentially with the dedicated test mailbox, stop at the first application section, and report per-posting outcomes. SEC-019 remains OPEN.
+- **Polling design:** Snapshot recent inbox IDs just before Next. If OTP appears, poll that inbox every 10 seconds for up to 3 minutes; fetch only one new, unambiguous candidate message; extract one six-digit code in memory and verify. A stale, unrelated, or ambiguous message pauses the attempt. Do not use the all-users endpoint or log the code/body.
+- **Task file:** [001 Oracle login smoke](../tasks/001-oracle-login-smoke.md) is DRAFT for owner review. The approved task-draft change set includes the task file, `STATE.md`, and this log. No application code or batch live run is authorized by the task draft.
+- **Check:** `corepack pnpm verify` passed with 9 tests and document checks; tracked-path check skipped because this workspace has no Git repository.
+- **Task refinement for owner review:** A new message alone is insufficient when unrelated mail arrives. The draft now requires baseline ID, request time, exact recipient, and a verified sender domain for each posting before fetching its body. Unknown or multiple matching senders pause for manual review; the two observed sender domains are recorded in the task.
+
+## Login runner live check — 2026-11-20
+
+- **Owner scope:** Test the reusable login function on four supplied public Oracle postings with the designated test mailbox, stopping at the first form. No application fields, uploads, later pages, or submission were authorized.
+- **Result:** UCM 6648, IP Global 2004975, DP World 28277, and Subaru 2406 all reached a visible `/apply/section/1` on final runs. UCM, IP Global, and Subaru used OTP; DP World entered directly. Initial attempts exposed consent/cookie label variants, Zoho's HTML-escaped recipient, and a post-Verify loading transition; the task handoff records these findings and safe outcomes. No OTP, message body, or raw page capture was saved in the repo.
+- **Remaining:** Returning-candidate last-name and concurrent mail from the same sender domain were not exercised live. SEC-019 remains OPEN; no submission or live service configuration change occurred.
