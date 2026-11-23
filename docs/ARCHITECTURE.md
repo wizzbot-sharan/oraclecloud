@@ -47,7 +47,7 @@ The first release implements only Oracle email, OTP, and last-name entry paths. 
 
 ## Form-reading design
 
-The Oracle navigator owns Apply, identity verification, page transitions, and known Oracle quirks. The reusable field reader produces a normalized question record: page, prompt, control type, choices, required flag, and locator hints. This keeps variations within Oracle forms manageable without building adapters for unrequested platforms.
+The Oracle navigator owns Apply, identity verification, page transitions, and known Oracle quirks. See the empirical [Oracle form specification](ORACLE_FORM_SPEC.md) for topologies (SPA vs. multi-page wizard), section grouping, JET component taxonomy, and live edge cases. The reusable field reader produces a normalized question record: page, prompt, control type, choices, required flag, and locator hints. This keeps variations within Oracle forms manageable without building adapters for unrequested platforms.
 
 Initial scans are manually checked question by question against live pages and captures. A verified scan can guide resolution. During filling, match against live labels, roles, questions, and choices; DOM ID or order changes alone do not invalidate a match. A new, missing, or materially changed question pauses that client and requires a reviewed scan revision. A scan from a test identity does not prove every returning-client branch.
 

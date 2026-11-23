@@ -1,0 +1,988 @@
+{
+  "url": "https://fa-exty-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/118941/apply/section/1",
+  "pageTitle": "Senior Financial Analyst - Howmet Aerospace Careers",
+  "topology": "single-page",
+  "totalSections": 1,
+  "totalFields": 58,
+  "sections": [
+    {
+      "stepNumber": 1,
+      "sectionTitle": "Job application form",
+      "fields": [
+        {
+          "id": "phoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "phone",
+          "required": false,
+          "parts": [
+            {
+              "label": "Country code",
+              "type": "select",
+              "locatorHints": {
+                "selector": ".phone-row input[role=\"combobox\"]"
+              }
+            },
+            {
+              "label": "Phone Number",
+              "type": "tel",
+              "locatorHints": {
+                "selector": ".phone-row input[type=\"tel\"]"
+              }
+            }
+          ],
+          "locatorHints": {
+            "selector": ".phone-row"
+          }
+        },
+        {
+          "id": "Select the races you identify with.",
+          "name": "Select the races you identify with.",
+          "label": "Select the races you identify with.",
+          "type": "checkbox_group",
+          "required": false,
+          "options": [
+            "American Indian or Alaska Native",
+            "Asian",
+            "Black or African American",
+            "Native Hawaiian or other Pacific Islander",
+            "White"
+          ],
+          "locatorHints": {
+            "selector": ".input-row--radiogroup[role=\"group\"]"
+          }
+        },
+        {
+          "id": "month-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-16",
+          "name": "US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1",
+          "label": "Newly Separated Veteran Discharge Date",
+          "type": "datepicker",
+          "required": false,
+          "locatorHints": {
+            "selector": ".datepicker-row:has([name=\"US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1\"])"
+          }
+        },
+        {
+          "id": "title",
+          "name": "title",
+          "label": "Title",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "Doctor",
+            "Miss",
+            "Mr.",
+            "Mrs.",
+            "Ms."
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"title\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000926136252",
+          "name": "300000926136252",
+          "label": "Were you previously an employee with Howmet Aerospace? (Excluding contractors)",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000926136252\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000926136301",
+          "name": "300000926136301",
+          "label": "Are you currently an employee with Howmet Aerospace? (Excluding contractors)",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000926136301\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000925962227",
+          "name": "300000925962227",
+          "label": "Were you previously a contractor (contingent worker) with Howmet Aerospace?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000925962227\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000926136170",
+          "name": "300000926136170",
+          "label": "Are you currently a contractor (contingent worker) with Howmet Aerospace?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000926136170\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000926136282",
+          "name": "300000926136282",
+          "label": "Are you a current or former U.S. Federal Government employee who: (i) has (or had) any personal and substantial involvement in, or oversight over, matters involving Howmet; or (ii) left Department of Defense service within the past two (2) years?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000926136282\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000930645083",
+          "name": "300000930645083",
+          "label": "Were you referred by someone who works at Howmet Aerospace?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000930645083\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000926136297",
+          "name": "300000926136297",
+          "label": "Are you legally authorized to work in the United States?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000926136297\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000926136293",
+          "name": "300000926136293",
+          "label": "Will you now or in the future, require sponsorship for employment visa status (e.g., H-1B Visa status)?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000926136293\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000926136232",
+          "name": "300000926136232",
+          "label": "Do you have any relatives or family members employed by Howmet Aerospace?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000926136232\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000926136365",
+          "name": "300000926136365",
+          "label": "Are you able to work on Saturdays and/or extended hours as needed?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000926136365\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300001470893377",
+          "name": "300001470893377",
+          "label": "For purposes of determining eligibility to access export-controlled information, are you a U.S. citizen or national, U.S. permanent resident, an admitted refugee, or a person granted asylum?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes, I am a U.S. citizen or national, U.S. permanent resident, an admitted refugee, or a person granted asylum.",
+            "No, I am not a U.S. citizen or national, U.S. permanent resident, an admitted refugee, or a person granted asylum."
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001470893377\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300001487781082",
+          "name": "300001487781082",
+          "label": "Please indicate your years of professional work experience.",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Less than 1 year",
+            "1-3 years",
+            "3-7 years",
+            "7-10 years",
+            "10+ years",
+            "None"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001487781082\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300001487781089",
+          "name": "300001487781089",
+          "label": "Please indicate your years of relevant experience working in a manufacturing environment.",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Less than 1 year",
+            "1-3 years",
+            "3+ years",
+            "None"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001487781089\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "natTravelFlag",
+          "name": "natTravelFlag",
+          "label": "Travel Domestically",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"natTravelFlag\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "natTravelFrequency",
+          "name": "natTravelFrequency",
+          "label": "Domestic Travel Frequency",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "25%",
+            "50%",
+            "75%",
+            "100%"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"natTravelFrequency\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "intlTravelFlag",
+          "name": "intlTravelFlag",
+          "label": "Travel Internationally",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"intlTravelFlag\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "intlTravelFrequency",
+          "name": "intlTravelFrequency",
+          "label": "International Travel Frequency",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "25%",
+            "50%",
+            "75%",
+            "100%"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"intlTravelFrequency\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "relocateFlag",
+          "name": "relocateFlag",
+          "label": "Willing to Relocate",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"relocateFlag\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "allLocationsFlag",
+          "name": "allLocationsFlag",
+          "label": "All Locations",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"allLocationsFlag\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "tempAssignFlag",
+          "name": "tempAssignFlag",
+          "label": "Consider Temporary Assignment",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"tempAssignFlag\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "partAssignFlag",
+          "name": "partAssignFlag",
+          "label": "Consider Part Time Work",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"partAssignFlag\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "flexibleWorkFlag",
+          "name": "flexibleWorkFlag",
+          "label": "Work a Flexible Schedule",
+          "type": "radio_pills",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"flexibleWorkFlag\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "country-33",
+          "name": "country",
+          "label": "Country *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"country\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "addressLine1-34",
+          "name": "addressLine1",
+          "label": "Address Line 1 *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"addressLine1\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "postalCode-37",
+          "name": "postalCode",
+          "label": "Postal Code *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"postalCode\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "region1-38",
+          "name": "region1",
+          "label": "County",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"region1\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "city-39",
+          "name": "city",
+          "label": "City *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"city\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "region2-40",
+          "name": "region2",
+          "label": "State *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"region2\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-10",
+          "name": "US-STANDARD-ORA_GENDER-STANDARD",
+          "label": "Gender",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_GENDER-STANDARD\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "US-DDF-VeteranSelfIdentification-PER_INFORMATION14-11",
+          "name": "US-DDF-VeteranSelfIdentification-PER_INFORMATION14",
+          "label": "Veteran Self-Identification Status",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-VeteranSelfIdentification-PER_INFORMATION14\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "US-DFF-veteran-ATTRIBUTE3-17",
+          "name": "US-DFF-veteran-ATTRIBUTE3",
+          "label": "Are you a Veteran?",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DFF-veteran-ATTRIBUTE3\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "lastName-52",
+          "name": "lastName",
+          "label": "Last Name",
+          "type": "input",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"lastName\"]"
+          }
+        },
+        {
+          "id": "firstName-53",
+          "name": "firstName",
+          "label": "First Name",
+          "type": "input",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"firstName\"]"
+          }
+        },
+        {
+          "id": "middleNames-55",
+          "name": "middleNames",
+          "label": "Middle Name",
+          "type": "input",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"middleNames\"]"
+          }
+        },
+        {
+          "id": "suffix-56",
+          "name": "suffix",
+          "label": "Suffix",
+          "type": "input",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"suffix\"]"
+          }
+        },
+        {
+          "id": "email-57",
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"email\"]"
+          }
+        },
+        {
+          "id": "af-checkbox-emailPreferredFlag-58",
+          "name": "af-checkbox-emailPreferredFlag-58",
+          "label": "Use email address for communication",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-emailPreferredFlag-58\"]"
+          }
+        },
+        {
+          "id": "af-checkbox-phonePreferredFlag-60",
+          "name": "af-checkbox-phonePreferredFlag-60",
+          "label": "Use SMS for communication",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-phonePreferredFlag-60\"]"
+          }
+        },
+        {
+          "id": "addressLine2-35",
+          "name": "addressLine2",
+          "label": "Address Line 2",
+          "type": "input",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine2\"]"
+          }
+        },
+        {
+          "id": "addressLine3-36",
+          "name": "addressLine3",
+          "label": "Address Line 3",
+          "type": "input",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine3\"]"
+          }
+        },
+        {
+          "id": "300000930645086-32",
+          "name": "300000930645086",
+          "label": "If so, by whom?",
+          "type": "textarea",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"300000930645086\"]"
+          }
+        },
+        {
+          "id": "300001702937379-27",
+          "name": "300001702937379",
+          "label": "What is your expected compensation for this role?",
+          "type": "textarea",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"300001702937379\"]"
+          }
+        },
+        {
+          "id": "preferred-locations-locations-selector-47",
+          "name": "preferred-locations-locations-selector-47",
+          "label": "Preferred Location",
+          "type": "text",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"preferred-locations-locations-selector-47\"]"
+          }
+        },
+        {
+          "id": "excluded-locations-locations-selector-47",
+          "name": "excluded-locations-locations-selector-47",
+          "label": "Excluded Location",
+          "type": "text",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"excluded-locations-locations-selector-47\"]"
+          }
+        },
+        {
+          "id": "minimumPay-51",
+          "name": "minimumPay",
+          "label": "Minimum Pay",
+          "type": "input",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"minimumPay\"]"
+          }
+        },
+        {
+          "id": "attachment-upload-4",
+          "name": "attachment-upload",
+          "label": "Upload Resume",
+          "type": "file",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          }
+        },
+        {
+          "id": "siteLink-1-7",
+          "name": "siteLink-1",
+          "label": "Languages Link 1",
+          "type": "url",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"siteLink-1\"]"
+          }
+        },
+        {
+          "id": "dq-option-4",
+          "name": "dq-option-4",
+          "label": "I am Hispanic or Latino.",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"dq-option-4\"]"
+          }
+        },
+        {
+          "id": "af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-12",
+          "name": "af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-12",
+          "label": "Disabled Veteran",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-12\"]"
+          }
+        },
+        {
+          "id": "af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-13",
+          "name": "af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-13",
+          "label": "Active Duty Wartime or Campaign Badge Veterans",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-13\"]"
+          }
+        },
+        {
+          "id": "af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-14",
+          "name": "af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-14",
+          "label": "Armed Forces Service Medal Veteran",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-14\"]"
+          }
+        },
+        {
+          "id": "af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-15",
+          "name": "af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-15",
+          "label": "Recently Separated Veteran",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-15\"]"
+          }
+        },
+        {
+          "id": "job-alerts-checkbox",
+          "name": "job-alerts-checkbox",
+          "label": "I agree to receive updates about new job opportunities.",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"job-alerts-checkbox\"]"
+          }
+        },
+        {
+          "id": "fullName-6",
+          "name": "fullName",
+          "label": "Full Name",
+          "type": "input",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"fullName\"]"
+          }
+        }
+      ],
+      "conditionalBranches": [],
+      "repeatableGroups": [
+        {
+          "entityName": "Experience",
+          "triggerButtonText": "Add Experience",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add Experience",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-64",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              }
+            },
+            {
+              "id": "month-endDate-65",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              }
+            },
+            {
+              "id": "employerName-62",
+              "name": "employerName",
+              "label": "Employer Name",
+              "type": "input",
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"employerName\"]"
+              }
+            },
+            {
+              "id": "jobTitle-63",
+              "name": "jobTitle",
+              "label": "Job Title",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"jobTitle\"]"
+              }
+            },
+            {
+              "id": "af-checkbox-currentJobFlag-66",
+              "name": "af-checkbox-currentJobFlag-66",
+              "label": "Current Job",
+              "type": "checkbox",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-currentJobFlag-66\"]"
+              }
+            },
+            {
+              "id": "achievements-67",
+              "name": "achievements",
+              "label": "Achievements",
+              "type": "textarea",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"achievements\"]"
+              }
+            }
+          ]
+        },
+        {
+          "entityName": "Education",
+          "triggerButtonText": "Add Education",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add Education",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "contentItemId-68",
+              "name": "contentItemId",
+              "label": "Degree",
+              "type": "select",
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "major-69",
+              "name": "major",
+              "label": "Major",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"major\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "educationalEstablishment-70",
+              "name": "educationalEstablishment",
+              "label": "School",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"educationalEstablishment\"]",
+                "role": "combobox"
+              }
+            }
+          ]
+        },
+        {
+          "entityName": "Language",
+          "triggerButtonText": "Add Language",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add Language",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "readingLevelId",
+              "name": "readingLevelId",
+              "label": "Reading",
+              "type": "radio_pills",
+              "required": false,
+              "options": [
+                "Elementary",
+                "Limited Working",
+                "Null",
+                "Professional"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"readingLevelId\"]",
+                "role": "radiogroup"
+              }
+            },
+            {
+              "id": "writingLevelId",
+              "name": "writingLevelId",
+              "label": "Writing",
+              "type": "radio_pills",
+              "required": false,
+              "options": [
+                "Elementary",
+                "Limited Working",
+                "Null",
+                "Professional"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"writingLevelId\"]",
+                "role": "radiogroup"
+              }
+            },
+            {
+              "id": "speakingLevelId",
+              "name": "speakingLevelId",
+              "label": "Speaking",
+              "type": "radio_pills",
+              "required": false,
+              "options": [
+                "Elementary",
+                "Limited Working",
+                "Null",
+                "Professional"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"speakingLevelId\"]",
+                "role": "radiogroup"
+              }
+            },
+            {
+              "id": "nativeSpeakerFlag",
+              "name": "nativeSpeakerFlag",
+              "label": "Native",
+              "type": "radio_pills",
+              "required": false,
+              "options": [
+                "No",
+                "Yes"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"nativeSpeakerFlag\"]",
+                "role": "radiogroup"
+              }
+            },
+            {
+              "id": "ableToTranslateFlag",
+              "name": "ableToTranslateFlag",
+              "label": "Able to Translate",
+              "type": "radio_pills",
+              "required": false,
+              "options": [
+                "No",
+                "Yes"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"ableToTranslateFlag\"]",
+                "role": "radiogroup"
+              }
+            },
+            {
+              "id": "ableToTeachFlag",
+              "name": "ableToTeachFlag",
+              "label": "Able to Teach",
+              "type": "radio_pills",
+              "required": false,
+              "options": [
+                "No",
+                "Yes"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"ableToTeachFlag\"]",
+                "role": "radiogroup"
+              }
+            },
+            {
+              "id": "contentItemId-71",
+              "name": "contentItemId",
+              "label": "Language",
+              "type": "select",
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              }
+            }
+          ]
+        }
+      ],
+      "hasSubmitButton": true,
+      "hasNextButton": false
+    }
+  ],
+  "scannedAt": "2026-11-23T04:14:16.225Z"
+}

@@ -1,0 +1,8 @@
+{
+  "targetUrl": "https://eozs.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/5152",
+  "timestamp": "2026-11-22T08:21:00.172Z",
+  "sections": [],
+  "error": "oracle_service_error",
+  "errorScreenshot": "/Users/sharan/Desktop/oraclecloud/.diagnostics/eozs-5152-error.png",
+  "errorPageUrl": "https://eozs.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_34/job/5152/apply/email"
+}

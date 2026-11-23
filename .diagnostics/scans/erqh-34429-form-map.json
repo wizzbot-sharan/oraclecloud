@@ -1,0 +1,917 @@
+{
+  "url": "https://erqh.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/34429/apply/section/1",
+  "pageTitle": "Strategic Financial Analyst - Careers at Atlantic Health System Careers",
+  "topology": "single-page",
+  "totalSections": 1,
+  "totalFields": 37,
+  "sections": [
+    {
+      "stepNumber": 1,
+      "sectionTitle": "Job application form",
+      "fields": [
+        {
+          "id": "phoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "phone",
+          "required": false,
+          "parts": [
+            {
+              "label": "Country code",
+              "type": "select",
+              "locatorHints": {
+                "selector": ".phone-row input[role=\"combobox\"]"
+              }
+            },
+            {
+              "label": "Phone Number",
+              "type": "tel",
+              "locatorHints": {
+                "selector": ".phone-row input[type=\"tel\"]"
+              }
+            }
+          ],
+          "locatorHints": {
+            "selector": ".phone-row"
+          }
+        },
+        {
+          "id": "Select the races you identify with.",
+          "name": "Select the races you identify with.",
+          "label": "Select the races you identify with.",
+          "type": "checkbox_group",
+          "required": false,
+          "options": [
+            "American Indian or Alaska Native",
+            "Asian",
+            "Black or African American",
+            "Native Hawaiian or other Pacific Islander",
+            "White"
+          ],
+          "locatorHints": {
+            "selector": ".input-row--radiogroup[role=\"group\"]"
+          }
+        },
+        {
+          "id": "300001430434635",
+          "name": "300001430434635",
+          "label": "Will you require sponsorship and/or visa transfer at any point in the future for employment?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001430434635\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300001430434585",
+          "name": "300001430434585",
+          "label": "Do you require sponsorship and/or visa transfer for employment?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001430434585\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300001430434542",
+          "name": "300001430434542",
+          "label": "Do you meet the minimum education requirement for this role by either having a U.S. High School Diploma, GED, or foreign equivalent from an accredited institution -or - are you currently enrolled in high school with valid working papers?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001430434542\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300001430434493",
+          "name": "300001430434493",
+          "label": "Are you able to work the hours/days/shift stated in the job description?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001430434493\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300001948636075",
+          "name": "300001948636075",
+          "label": "Are you at least 18 years of age or in possession of working papers under the child labor laws?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001948636075\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000011103899",
+          "name": "300000011103899",
+          "label": "Have you worked with Atlantic Health before?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000011103899\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000014944260",
+          "name": "300000014944260",
+          "label": "Have you ever been excluded from participation in Medicare, Medicaid, or any other government health care program?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000014944260\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000014944257",
+          "name": "300000014944257",
+          "label": "Have you ever been investigated or sanctioned, including suspension of privileges, by an employer for misconduct that adversely relates to patient safety?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000014944257\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000014943909",
+          "name": "300000014943909",
+          "label": "Have you ever been reported to any state licensing board for potential wrongdoing?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000014943909\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000014943882",
+          "name": "300000014943882",
+          "label": "Are you legally authorized to work in the United States on a full-time basis?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000014943882\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "300000011103995",
+          "name": "300000011103995",
+          "label": "Do you hold any professional license, certification, or registration relevant to or required for this position?",
+          "type": "radio_pills",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000011103995\"]",
+            "role": "radiogroup"
+          }
+        },
+        {
+          "id": "suffix-27",
+          "name": "suffix",
+          "label": "Suffix",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"suffix\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "namInformation15-29",
+          "name": "namInformation15",
+          "label": "Preferred Pronoun",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"namInformation15\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "title-30",
+          "name": "title",
+          "label": "Title",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"title\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "country-36",
+          "name": "country",
+          "label": "Country *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"country\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "addressLine1-37",
+          "name": "addressLine1",
+          "label": "Address Line 1 *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"addressLine1\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "city-39",
+          "name": "city",
+          "label": "City *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"city\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "region2-40",
+          "name": "region2",
+          "label": "State *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"region2\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "postalCode-41",
+          "name": "postalCode",
+          "label": "ZIP Code *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"postalCode\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "region1-43",
+          "name": "region1",
+          "label": "County *",
+          "type": "select",
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"region1\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-11",
+          "name": "US-STANDARD-ORA_GENDER-STANDARD",
+          "label": "Gender at Birth",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_GENDER-STANDARD\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD-12",
+          "name": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD",
+          "label": "Veteran Status",
+          "type": "select",
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_VETERAN_STATUS-STANDARD\"]",
+            "role": "combobox"
+          }
+        },
+        {
+          "id": "attachment-upload-4",
+          "name": "attachment-upload",
+          "label": "Upload Resume",
+          "type": "file",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          }
+        },
+        {
+          "id": "siteLink-1-8",
+          "name": "siteLink-1",
+          "label": "Supporting Documents and URLs Link 1",
+          "type": "url",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"siteLink-1\"]"
+          }
+        },
+        {
+          "id": "firstName-24",
+          "name": "firstName",
+          "label": "First Name",
+          "type": "input",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"firstName\"]"
+          }
+        },
+        {
+          "id": "middleNames-25",
+          "name": "middleNames",
+          "label": "Middle Name",
+          "type": "input",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"middleNames\"]"
+          }
+        },
+        {
+          "id": "lastName-26",
+          "name": "lastName",
+          "label": "Last Name",
+          "type": "input",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"lastName\"]"
+          }
+        },
+        {
+          "id": "knownAs-28",
+          "name": "knownAs",
+          "label": "Preferred First Name",
+          "type": "input",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"knownAs\"]"
+          }
+        },
+        {
+          "id": "email-31",
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"email\"]"
+          }
+        },
+        {
+          "id": "af-checkbox-emailPreferredFlag-32",
+          "name": "af-checkbox-emailPreferredFlag-32",
+          "label": "Use email address for communication",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-emailPreferredFlag-32\"]"
+          }
+        },
+        {
+          "id": "af-checkbox-phonePreferredFlag-34",
+          "name": "af-checkbox-phonePreferredFlag-34",
+          "label": "Use SMS for communication",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-phonePreferredFlag-34\"]"
+          }
+        },
+        {
+          "id": "addressLine2-38",
+          "name": "addressLine2",
+          "label": "Address Line 2",
+          "type": "input",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine2\"]"
+          }
+        },
+        {
+          "id": "longPostalCode-42",
+          "name": "longPostalCode",
+          "label": "ZIP Code Extension",
+          "type": "input",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"longPostalCode\"]"
+          }
+        },
+        {
+          "id": "dq-option-4",
+          "name": "dq-option-4",
+          "label": "I am Hispanic or Latino.",
+          "type": "checkbox",
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"dq-option-4\"]"
+          }
+        },
+        {
+          "id": "fullName-7",
+          "name": "fullName",
+          "label": "Full Name",
+          "type": "input",
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"fullName\"]"
+          }
+        }
+      ],
+      "conditionalBranches": [],
+      "repeatableGroups": [
+        {
+          "entityName": "Experience",
+          "triggerButtonText": "Add Experience",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add Experience",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-46",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              }
+            },
+            {
+              "id": "month-endDate-47",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              }
+            },
+            {
+              "id": "countryCode-48",
+              "name": "countryCode",
+              "label": "Employer Country",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "employerName-44",
+              "name": "employerName",
+              "label": "Employer Name",
+              "type": "input",
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"employerName\"]"
+              }
+            },
+            {
+              "id": "jobTitle-45",
+              "name": "jobTitle",
+              "label": "Job Title",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"jobTitle\"]"
+              }
+            },
+            {
+              "id": "employerCity-49",
+              "name": "employerCity",
+              "label": "Employer City",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"employerCity\"]"
+              }
+            },
+            {
+              "id": "responsibilities-50",
+              "name": "responsibilities",
+              "label": "Responsibilities",
+              "type": "textarea",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"responsibilities\"]"
+              }
+            }
+          ]
+        },
+        {
+          "entityName": "Education",
+          "triggerButtonText": "Add Education",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add Education",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-54",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              }
+            },
+            {
+              "id": "month-endDate-55",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              }
+            },
+            {
+              "id": "contentItemId-51",
+              "name": "contentItemId",
+              "label": "Degree",
+              "type": "select",
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "educationalEstablishment-53",
+              "name": "educationalEstablishment",
+              "label": "School",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"educationalEstablishment\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "countryCode-56",
+              "name": "countryCode",
+              "label": "Country",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "major-52",
+              "name": "major",
+              "label": "Major",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"major\"]"
+              }
+            },
+            {
+              "id": "city-57",
+              "name": "city",
+              "label": "City",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"city\"]"
+              }
+            },
+            {
+              "id": "af-checkbox-graduatedFlag-58",
+              "name": "af-checkbox-graduatedFlag-58",
+              "label": "Graduated",
+              "type": "checkbox",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-graduatedFlag-58\"]"
+              }
+            }
+          ]
+        },
+        {
+          "entityName": "License",
+          "triggerButtonText": "Add License/Certificate",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add License/Certificate",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-issueDate-63",
+              "name": "issueDate",
+              "label": "Issue Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"issueDate\"])"
+              }
+            },
+            {
+              "id": "month-expirationDate-64",
+              "name": "expirationDate",
+              "label": "Expiration Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"expirationDate\"])"
+              }
+            },
+            {
+              "id": "contentItemId-59",
+              "name": "contentItemId",
+              "label": "License or Certificate",
+              "type": "select",
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "countryCode-60",
+              "name": "countryCode",
+              "label": "Country",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "issuedBy-61",
+              "name": "issuedBy",
+              "label": "Issued By",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"issuedBy\"]"
+              }
+            },
+            {
+              "id": "certificationNumber-62",
+              "name": "certificationNumber",
+              "label": "Certificate Number",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"certificationNumber\"]"
+              }
+            }
+          ]
+        },
+        {
+          "entityName": "License",
+          "triggerButtonText": "Add License/Certificate",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add License/Certificate",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-issueDate-69",
+              "name": "issueDate",
+              "label": "Issue Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"issueDate\"])"
+              }
+            },
+            {
+              "id": "month-expirationDate-70",
+              "name": "expirationDate",
+              "label": "Expiration Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"expirationDate\"])"
+              }
+            },
+            {
+              "id": "contentItemId-65",
+              "name": "contentItemId",
+              "label": "License or Certificate",
+              "type": "select",
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "countryCode-66",
+              "name": "countryCode",
+              "label": "Country",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "issuedBy-67",
+              "name": "issuedBy",
+              "label": "Issued By",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"issuedBy\"]"
+              }
+            },
+            {
+              "id": "certificationNumber-68",
+              "name": "certificationNumber",
+              "label": "Certificate Number",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"certificationNumber\"]"
+              }
+            }
+          ]
+        },
+        {
+          "entityName": "License",
+          "triggerButtonText": "Add License/Certificate",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add License/Certificate",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-issueDate-75",
+              "name": "issueDate",
+              "label": "Issue Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"issueDate\"])"
+              }
+            },
+            {
+              "id": "month-expirationDate-76",
+              "name": "expirationDate",
+              "label": "Expiration Date",
+              "type": "datepicker",
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"expirationDate\"])"
+              }
+            },
+            {
+              "id": "countryCode-72",
+              "name": "countryCode",
+              "label": "Country",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "certificationName-71",
+              "name": "certificationName",
+              "label": "License or Certificate",
+              "type": "input",
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"certificationName\"]"
+              }
+            },
+            {
+              "id": "issuedBy-73",
+              "name": "issuedBy",
+              "label": "Issued By",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"issuedBy\"]"
+              }
+            },
+            {
+              "id": "certificationNumber-74",
+              "name": "certificationNumber",
+              "label": "Certificate Number",
+              "type": "input",
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"certificationNumber\"]"
+              }
+            }
+          ]
+        },
+        {
+          "entityName": "Language",
+          "triggerButtonText": "Add Language",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add Language",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "contentItemId-77",
+              "name": "contentItemId",
+              "label": "Language",
+              "type": "select",
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "readingLevelId-78",
+              "name": "readingLevelId",
+              "label": "Reading",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"readingLevelId\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "writingLevelId-79",
+              "name": "writingLevelId",
+              "label": "Writing",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"writingLevelId\"]",
+                "role": "combobox"
+              }
+            },
+            {
+              "id": "speakingLevelId-80",
+              "name": "speakingLevelId",
+              "label": "Speaking",
+              "type": "select",
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"speakingLevelId\"]",
+                "role": "combobox"
+              }
+            }
+          ]
+        }
+      ],
+      "hasSubmitButton": true,
+      "hasNextButton": false
+    }
+  ],
+  "scannedAt": "2026-11-23T05:31:32.934Z"
+}

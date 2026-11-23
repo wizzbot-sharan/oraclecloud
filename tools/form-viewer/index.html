@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oracle Cloud HCM — Form Review Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --oracle-red: #c74634;
+      --oracle-dark: #161513;
+      --oracle-surface: #f7f6f3;
+      --oracle-card: #ffffff;
+      --oracle-border: #e4e2dd;
+      --oracle-text: #2c2a29;
+      --oracle-muted: #6e6b68;
+      --oracle-pill-bg: #f0eee9;
+      --oracle-pill-active: #161513;
+      --oracle-pill-text-active: #ffffff;
+      --oracle-highlight: #fff9e6;
+      --oracle-blue: #0265c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Red Hat Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--oracle-surface);
+      color: var(--oracle-text);
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 2px solid var(--oracle-red);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--oracle-red);
+      letter-spacing: -0.5px;
+    }
+    .brand-badge {
+      font-size: 0.75rem;
+      background: #eef2f6;
+      color: #3b506c;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .select-posting {
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      border: 1px solid var(--oracle-border);
+      border-radius: 6px;
+      background: white;
+      font-weight: 500;
+      color: var(--oracle-text);
+      cursor: pointer;
+    }
+
+    .btn-toggle-meta {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--oracle-border);
+      border-radius: 6px;
+      background: #fdfdfd;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-toggle-meta.active {
+      background: #e8f4fd;
+      border-color: var(--oracle-blue);
+      color: var(--oracle-blue);
+    }
+
+    main {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    .status-banner {
+      background: #e6f4ea;
+      border: 1px solid #ceead6;
+      border-radius: 8px;
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #137333;
+    }
+
+    /* Step Train Navigation */
+    .step-train {
+      display: flex;
+      background: white;
+      border: 1px solid var(--oracle-border);
+      border-radius: 8px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .step-item {
+      flex: 1;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--oracle-muted);
+      border-right: 1px solid var(--oracle-border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fafaf8;
+      transition: background 0.15s;
+    }
+    .step-item:last-child { border-right: none; }
+    .step-item.active {
+      background: white;
+      color: var(--oracle-red);
+      border-bottom: 3px solid var(--oracle-red);
+    }
+    .step-number {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--oracle-pill-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+    .step-item.active .step-number {
+      background: var(--oracle-red);
+      color: white;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: white;
+      border: 1px solid var(--oracle-border);
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+      margin-bottom: 32px;
+    }
+    .section-header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--oracle-border);
+      padding-bottom: 16px;
+    }
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--oracle-dark);
+    }
+
+    /* Form Rows */
+    .form-group {
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .required-star {
+      color: var(--oracle-red);
+      margin-left: 2px;
+      font-weight: bold;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      background: white;
+      font-family: inherit;
+      color: var(--oracle-text);
+      transition: border-color 0.15s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--oracle-blue);
+      box-shadow: 0 0 0 3px rgba(2, 101, 199, 0.12);
+    }
+    textarea.form-control { min-height: 80px; resize: vertical; }
+
+    /* Datepicker Composite Row */
+    .datepicker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Pill Radiogroup */
+    .pill-group {
+      display: inline-flex;
+      background: var(--oracle-pill-bg);
+      border-radius: 24px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .pill-btn {
+      padding: 8px 20px;
+      border: none;
+      background: transparent;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--oracle-text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn.selected {
+      background: var(--oracle-pill-active);
+      color: var(--oracle-pill-text-active);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Conditional Reveal Box */
+    .conditional-box {
+      margin-top: 14px;
+      padding: 16px 20px;
+      background: #fdfaf2;
+      border-left: 4px solid #f2994a;
+      border-radius: 0 6px 6px 0;
+      animation: fadeIn 0.25s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .conditional-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #b76408;
+      margin-bottom: 8px;
+    }
+
+    /* Metadata Badge Inspector */
+    .field-meta {
+      display: none;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      background: #eef2f6;
+      border: 1px dashed #b8c7db;
+      padding: 6px 10px;
+      border-radius: 4px;
+      color: #2c4263;
+      font-family: monospace;
+    }
+    body.show-meta .field-meta { display: block; }
+
+    /* Repeatable Box */
+    .repeatable-box {
+      background: #fbfbfb;
+      border: 1px dashed #ced4da;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .btn-add-repeatable {
+      padding: 10px 20px;
+      background: white;
+      border: 1px solid var(--oracle-dark);
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--oracle-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-add-repeatable:hover {
+      background: var(--oracle-dark);
+      color: white;
+    }
+
+    /* Modal Overlay */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      background: white;
+      border-radius: 12px;
+      max-width: 650px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--oracle-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--oracle-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .btn-cancel {
+      padding: 9px 18px;
+      border: 1px solid var(--oracle-border);
+      border-radius: 20px;
+      background: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 20px;
+      background: var(--oracle-dark);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Footer Navigation */
+    .form-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 32px;
+    }
+    .btn-nav {
+      padding: 12px 28px;
+      border-radius: 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-back { background: var(--oracle-pill-bg); color: var(--oracle-dark); }
+    .btn-next { background: var(--oracle-dark); color: white; margin-left: auto; }
+    .btn-submit-mock {
+      background: #137333;
+      color: white;
+      margin-left: auto;
+      cursor: not-allowed;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">ORACLE</div>
+    <div class="brand-badge">HCM Cloud Scanner Reviewer</div>
+  </div>
+  <div class="header-controls">
+    <select id="postingSelect" class="select-posting">
+      <option value="">Loading scans...</option>
+    </select>
+    <button id="toggleMetaBtn" class="btn-toggle-meta">
+      <span>🔍</span>
+      <span>Field Inspector</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="status-banner">
+    <div><strong>Scan preview:</strong> Review these extracted fields against the live Oracle form before verification.</div>
+    <div id="statusBadge" style="font-weight: 600;">Loading scans...</div>
+  </div>
+
+  <div id="stepTrain" class="step-train">
+    <!-- Populated dynamically -->
+  </div>
+
+  <div id="sectionContainer">
+    <!-- Active section form rendered dynamically -->
+  </div>
+
+  <div class="form-navigation">
+    <button id="btnBack" class="btn-nav btn-back" style="display: none;">Back</button>
+    <button id="btnNext" class="btn-nav btn-next">Next</button>
+    <button id="btnSubmitMock" class="btn-nav btn-submit-mock" style="display: none;">Submit Application (Locked Gate)</button>
+  </div>
+</main>
+
+<!-- Repeatable Sub-Form Modal -->
+<div id="repeatableModal" class="modal-backdrop">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="modalTitle" style="font-weight: 700;">Add Experience</h3>
+      <button id="btnModalClose" style="border:none;background:none;font-size:1.4rem;cursor:pointer;">&times;</button>
+    </div>
+    <div id="modalBody" class="modal-body">
+      <!-- Populated dynamically with extracted sub-fields -->
+    </div>
+    <div class="modal-footer">
+      <button id="btnModalCancel" class="btn-cancel">Cancel</button>
+      <button id="btnModalSave" class="btn-save">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let scans = [];
+let currentPosting = 0;
+let currentSectionIdx = 0;
+let showMetadata = false;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function renderField(field) {
+  const name = escapeHtml(field.name || field.id || 'unidentified');
+  const label = escapeHtml(field.label || field.name || 'Unlabeled field');
+  const type = String(field.type || 'unknown');
+  const required = field.required && !/\*\s*$/.test(String(field.label || '')) ? '<span class="required-star">*</span>' : '';
+  const metadata = `<div class="field-meta"><strong>key:</strong> ${name} | <strong>type:</strong> ${escapeHtml(type)} | <strong>required:</strong> ${Boolean(field.required)}</div>`;
+  const options = Array.isArray(field.options) ? field.options : [];
+  let control;
+  if (type === 'phone') {
+    control = `<div class="datepicker-grid">${(field.parts || []).map(part => `
+      <div><div class="text-muted">${escapeHtml(part.label)}</div><input type="text" class="form-control" readonly></div>`).join('')}</div>`;
+  } else if (type === 'checkbox_group') {
+    control = options.length
+      ? `<div>${options.map(option => `<label class="form-label"><input type="checkbox" disabled> ${escapeHtml(option)}</label>`).join('')}</div>`
+      : '<div class="text-muted">Checkbox choices not captured</div>';
+  } else if (type === 'radio_pills' || type === 'radio') {
+    control = options.length
+      ? `<div class="pill-group">${options.map(option => `<button type="button" class="pill-btn">${escapeHtml(option)}</button>`).join('')}</div>`
+      : '<div class="text-muted">Choices not captured</div>';
+  } else if (type === 'select') {
+    control = options.length
+      ? `<select class="form-control"><option value="">Select an option...</option>${options.map(option => `<option>${escapeHtml(option)}</option>`).join('')}</select>`
+      : '<div class="text-muted">Dropdown choices not captured</div>';
+  } else if (type === 'datepicker') {
+    control = '<div class="text-muted">Date picker (components not captured)</div>';
+  } else if (type === 'textarea') {
+    control = '<textarea class="form-control" readonly></textarea>';
+  } else if (type === 'file') {
+    control = '<div class="text-muted">File upload</div>';
+  } else if (type === 'checkbox') {
+    control = '<input type="checkbox" disabled>';
+  } else {
+    const inputType = ['email', 'url', 'tel', 'number'].includes(type) ? type : 'text';
+    control = `<input type="${inputType}" class="form-control" readonly>`;
+  }
+  return `<div class="form-group"><label class="form-label">${label} ${required}</label>${control}${metadata}</div>`;
+}
+
+function renderStepTrain() {
+  const posting = scans[currentPosting];
+  const container = document.getElementById('stepTrain');
+  if (!posting || posting.topology !== 'multi-page') {
+    container.style.display = 'none';
+    return;
+  }
+  container.style.display = 'flex';
+  container.innerHTML = posting.sections.map((section, index) => `
+    <button type="button" class="step-item ${index === currentSectionIdx ? 'active' : ''}" data-section="${index}">
+      <span class="step-number">${index + 1}</span>${escapeHtml(section.sectionTitle || `Section ${index + 1}`)}
+    </button>`).join('');
+}
+
+function renderSection() {
+  const posting = scans[currentPosting];
+  const container = document.getElementById('sectionContainer');
+  const badge = document.getElementById('statusBadge');
+  const navigation = document.querySelector('.form-navigation');
+  if (!posting) {
+    container.innerHTML = '<div class="section-card"><h2>No saved scans found</h2><p>Run a scan, then refresh this page.</p></div>';
+    badge.textContent = 'No scan selected';
+    navigation.style.display = 'none';
+    return;
+  }
+  navigation.style.display = 'flex';
+  const section = posting.sections[currentSectionIdx];
+  const branches = section.conditionalBranches || [];
+  const repeatables = section.repeatableGroups || [];
+  const branchHtml = branches.length ? `<h3>Conditional questions (${branches.length})</h3>${branches.map((branch, index) => `
+    <div class="form-group">
+      <button type="button" class="btn-toggle-meta" data-branch="${index}" aria-expanded="${Boolean(branch.initiallyActive)}">
+        ${escapeHtml(branch.parentPrompt || branch.parentQuestionKey)} → ${escapeHtml(branch.triggerOption)} (${(branch.revealedFields || []).length} revealed)${branch.initiallyActive ? ' · Active at scan start' : ''}
+      </button>
+      <div id="branch-${index}" ${branch.initiallyActive ? '' : 'hidden'}>${(branch.revealedFields || []).map(renderField).join('')}</div>
+    </div>`).join('')}` : '';
+  const repeatableHtml = repeatables.length ? `<h3>Repeatable forms (${repeatables.length})</h3>${repeatables.map((group, index) => `
+    <div class="form-group"><button type="button" class="btn-toggle-meta" data-repeatable="${index}">
+      ${escapeHtml(group.triggerButtonText || group.entityName)} (${(group.subFields || []).length} fields)
+    </button></div>`).join('')}` : '';
+  container.innerHTML = `<div class="section-card"><div class="section-header"><h2 class="section-title">${escapeHtml(section.sectionTitle || `Section ${currentSectionIdx + 1}`)}</h2></div>
+    ${(section.fields || []).map(renderField).join('')}${branchHtml}${repeatableHtml}</div>`;
+  const multi = posting.topology === 'multi-page';
+  const last = currentSectionIdx === posting.sections.length - 1;
+  document.getElementById('btnBack').style.display = multi && currentSectionIdx > 0 ? 'block' : 'none';
+  document.getElementById('btnNext').style.display = multi && !last ? 'block' : 'none';
+  document.getElementById('btnSubmitMock').style.display = section.hasSubmitButton ? 'block' : 'none';
+  badge.textContent = `${multi ? 'Multi-page' : 'Single-page'} · ${posting.sections.length} section(s) · ${posting.totalFields ?? section.fields.length} base fields · ${branches.length} conditional branches`;
+}
+
+function goToSection(index) {
+  currentSectionIdx = index;
+  renderStepTrain();
+  renderSection();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('stepTrain').addEventListener('click', event => {
+  const button = event.target.closest('[data-section]');
+  if (button) goToSection(Number(button.dataset.section));
+});
+document.getElementById('sectionContainer').addEventListener('click', event => {
+  const branchButton = event.target.closest('[data-branch]');
+  if (branchButton) {
+    const panel = document.getElementById(`branch-${branchButton.dataset.branch}`);
+    panel.hidden = !panel.hidden;
+    branchButton.setAttribute('aria-expanded', String(!panel.hidden));
+  }
+  const repeatButton = event.target.closest('[data-repeatable]');
+  if (repeatButton) {
+    const group = scans[currentPosting].sections[currentSectionIdx].repeatableGroups[Number(repeatButton.dataset.repeatable)];
+    document.getElementById('modalTitle').textContent = group.triggerButtonText || group.entityName;
+    document.getElementById('modalBody').innerHTML = (group.subFields || []).map(renderField).join('') || '<p>No subfields captured</p>';
+    document.getElementById('repeatableModal').classList.add('open');
+  }
+});
+function closeModal() { document.getElementById('repeatableModal').classList.remove('open'); }
+document.getElementById('btnModalClose').onclick = closeModal;
+document.getElementById('btnModalCancel').onclick = closeModal;
+document.getElementById('btnModalSave').onclick = closeModal;
+document.getElementById('btnBack').onclick = () => goToSection(currentSectionIdx - 1);
+document.getElementById('btnNext').onclick = () => goToSection(currentSectionIdx + 1);
+document.getElementById('postingSelect').onchange = event => {
+  currentPosting = Number(event.target.value);
+  goToSection(0);
+};
+document.getElementById('toggleMetaBtn').onclick = () => {
+  showMetadata = !showMetadata;
+  document.body.classList.toggle('show-meta', showMetadata);
+  document.getElementById('toggleMetaBtn').classList.toggle('active', showMetadata);
+};
+
+async function loadScans() {
+  try {
+    const response = await fetch('/api/scans', { cache: 'no-store' });
+    if (!response.ok) throw new Error('scan_request_failed');
+    scans = await response.json();
+    const select = document.getElementById('postingSelect');
+    select.innerHTML = scans.length ? scans.map((map, index) => `
+      <option value="${index}">${escapeHtml(map.pageTitle || map.scanFile)} · ${escapeHtml(map.scanFile)}</option>`).join('') : '<option value="">No saved scans</option>';
+    currentPosting = 0;
+    goToSection(0);
+  } catch {
+    document.getElementById('postingSelect').innerHTML = '<option value="">Unable to load scans</option>';
+    document.getElementById('sectionContainer').textContent = 'Unable to load saved scans. Check the viewer server.';
+    document.getElementById('statusBadge').textContent = 'Load failed';
+  }
+}
+loadScans();
+</script>
+</body>
+</html>

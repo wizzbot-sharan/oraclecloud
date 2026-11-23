@@ -1,0 +1,402 @@
+{
+  "targetUrl": "https://ehpv.fa.em2.oraclecloud.com:443/hcmUI/CandidateExperience/en/job/28277",
+  "timestamp": "2026-11-22T07:58:30.977Z",
+  "sections": [
+    {
+      "url": "https://ehpv.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/28277/apply/section/1",
+      "pageTitle": "DevOps Support Analyst - CNS - DP World Careers",
+      "stepIndicator": "",
+      "heading": "Job application form",
+      "ojTagsFound": [
+        "oj-dialog",
+        "oj-text-area",
+        "oj-progress-bar"
+      ],
+      "groupings": [
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "Import your profile",
+          "childCount": 1
+        },
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "Personal Info",
+          "childCount": 2
+        },
+        {
+          "tag": "div",
+          "className": "input-row-composite__inputs phone-row",
+          "title": null,
+          "childCount": 2
+        },
+        {
+          "tag": "fieldset",
+          "className": "address-form__group",
+          "title": "Address\n    \n\n\n\n\n\n\n        \n        Please enter your home address.",
+          "childCount": 3
+        },
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "Job Application Questions",
+          "childCount": 2
+        },
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "More About You",
+          "childCount": 2
+        }
+      ],
+      "fields": [
+        {
+          "index": 1,
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "oda-work-summary-text-area|input",
+          "name": "",
+          "label": "",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "file",
+          "id": "",
+          "name": "",
+          "label": "Import your profile from resume",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "text",
+          "id": "title-11",
+          "name": "title",
+          "label": "Title",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "input",
+          "id": "firstName-12",
+          "name": "firstName",
+          "label": "First Name",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 5,
+          "tag": "input",
+          "type": "input",
+          "id": "middleNames-13",
+          "name": "middleNames",
+          "label": "Middle Name",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 6,
+          "tag": "input",
+          "type": "input",
+          "id": "lastName-14",
+          "name": "lastName",
+          "label": "Last Name",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 7,
+          "tag": "input",
+          "type": "email",
+          "id": "email-15",
+          "name": "email",
+          "label": "Email Address",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 8,
+          "tag": "input",
+          "type": "text",
+          "id": "country-codes-dropdownphoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 9,
+          "tag": "input",
+          "type": "tel",
+          "id": "",
+          "name": "",
+          "label": "Phone Number",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 10,
+          "tag": "input",
+          "type": "text",
+          "id": "country-10",
+          "name": "country",
+          "label": "Country *",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 11,
+          "tag": "input",
+          "type": "input",
+          "id": "addressLine1-17",
+          "name": "addressLine1",
+          "label": "Address Line 1",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 12,
+          "tag": "input",
+          "type": "input",
+          "id": "addressLine2-18",
+          "name": "addressLine2",
+          "label": "Address Line 2",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 13,
+          "tag": "input",
+          "type": "input",
+          "id": "addressLine3-19",
+          "name": "addressLine3",
+          "label": "Address Line 3",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 14,
+          "tag": "input",
+          "type": "input",
+          "id": "city-20",
+          "name": "city",
+          "label": "City or Town",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 15,
+          "tag": "input",
+          "type": "input",
+          "id": "region2-21",
+          "name": "region2",
+          "label": "County",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 16,
+          "tag": "input",
+          "type": "input",
+          "id": "postalCode-22",
+          "name": "postalCode",
+          "label": "Postcode",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 17,
+          "tag": "input",
+          "type": "text",
+          "id": "preferredLocations-9",
+          "name": "preferredLocations",
+          "label": "Preferred Location",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 18,
+          "tag": "input",
+          "type": "text",
+          "id": "GB-STANDARD-ORA_GENDER-STANDARD-7",
+          "name": "GB-STANDARD-ORA_GENDER-STANDARD",
+          "label": "Gender",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 19,
+          "tag": "ul",
+          "type": "ul",
+          "id": "",
+          "name": "",
+          "label": "Have you ever worked for a DP World company in the past?",
+          "required": false,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 20,
+          "tag": "input",
+          "type": "file",
+          "id": "attachment-upload-2",
+          "name": "attachment-upload",
+          "label": "Upload Resume",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 21,
+          "tag": "input",
+          "type": "file",
+          "id": "attachment-upload-3",
+          "name": "attachment-upload",
+          "label": "Upload Cover Letter",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 22,
+          "tag": "input",
+          "type": "url",
+          "id": "siteLink-1-6",
+          "name": "siteLink-1",
+          "label": "Supporting Documents and URLs Link 1",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 23,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "job-alerts-checkbox",
+          "name": "",
+          "label": "I agree to receive updates about new job opportunities.",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 24,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "",
+          "name": "",
+          "label": "",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 25,
+          "tag": "input",
+          "type": "input",
+          "id": "fullName-4",
+          "name": "fullName",
+          "label": "Full Name",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 26,
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "oda-chat-user-text-input",
+          "name": "",
+          "label": "Ask Me Something",
+          "required": false,
+          "options": [],
+          "placeholder": "Ask Me Something",
+          "helpText": ""
+        },
+        {
+          "index": 27,
+          "tag": "input",
+          "type": "file",
+          "id": "",
+          "name": "",
+          "label": "",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        }
+      ],
+      "visibleButtons": [
+        "Discard",
+        "Add Summary",
+        "Resume",
+        "Yes",
+        "No",
+        "Add Another Link",
+        "Add Language",
+        "Agree",
+        "Show More",
+        "Submit",
+        "End Session",
+        "Continue Working",
+        "Use My Profile",
+        "Import Profile from Indeed"
+      ],
+      "isFinalSubmitPage": true,
+      "screenshot": "/Users/sharan/Desktop/oraclecloud/.diagnostics/target-1-sec-1.png"
+    }
+  ]
+}

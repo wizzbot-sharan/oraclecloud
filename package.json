@@ -18,6 +18,10 @@
     "prove:enforcement": "node scripts/prove-enforcement.mjs",
     "precommit": "node scripts/check-staged.mjs && secretlint \"**/*\"",
     "login:smoke": "node scripts/oracle-login-smoke.mjs",
+    "probe:dom": "node scripts/oracle-dom-probe.mjs",
+    "probe:interactive": "node scripts/oracle-interactive-probe.mjs",
+    "scan": "node scripts/oracle-scan-cli.mjs",
+    "viewer": "node scripts/serve-viewer.mjs",
     "verify": "eslint . && tsc --noEmit && vitest run && secretlint \"**/*\" && node scripts/check-docs.mjs && node scripts/check-tracked.mjs"
   },
   "devDependencies": {

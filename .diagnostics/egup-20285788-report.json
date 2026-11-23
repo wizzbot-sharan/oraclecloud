@@ -1,0 +1,534 @@
+{
+  "targetUrl": "https://egup.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/20285788",
+  "timestamp": "2026-11-22T08:22:20.753Z",
+  "sections": [
+    {
+      "url": "https://egup.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/20285788/apply/section/1",
+      "pageTitle": "Industrial DC Services Engineer - Texas - Vertiv Careers",
+      "stepIndicator": "",
+      "heading": "Job application form",
+      "ojTagsFound": [
+        "oj-dialog",
+        "oj-text-area",
+        "oj-progress-bar"
+      ],
+      "groupings": [
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "Import your profile",
+          "childCount": 1
+        },
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "Personal Info",
+          "childCount": 2
+        },
+        {
+          "tag": "div",
+          "className": "input-row-composite__inputs phone-row",
+          "title": null,
+          "childCount": 2
+        },
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "Job Application Questions",
+          "childCount": 2
+        },
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "Experience",
+          "childCount": 2
+        },
+        {
+          "tag": "div",
+          "className": "apply-flow-section",
+          "title": "More About You",
+          "childCount": 2
+        },
+        {
+          "tag": "div",
+          "className": "input-row input-row--radiogroup",
+          "title": null,
+          "childCount": 2
+        },
+        {
+          "tag": "div",
+          "className": "input-row input-row--radiogroup",
+          "title": null,
+          "childCount": 2
+        }
+      ],
+      "fields": [
+        {
+          "index": 1,
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "oda-work-summary-text-area|input",
+          "name": "",
+          "label": "",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 2,
+          "tag": "input",
+          "type": "file",
+          "id": "",
+          "name": "",
+          "label": "Import your profile from resume",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 3,
+          "tag": "input",
+          "type": "input",
+          "id": "lastName-19",
+          "name": "lastName",
+          "label": "Last/Family Name (Please enter with letters a-z, capital letters A-Z and the characters - or ‘ only. Accented and other special characters will not be recognized)",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 4,
+          "tag": "input",
+          "type": "input",
+          "id": "firstName-20",
+          "name": "firstName",
+          "label": "First/Given Name (Please enter with letters a-z, capital letters A-Z and the characters - or ‘ only. Accented and other special characters will not be recognized)",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 5,
+          "tag": "ul",
+          "type": "ul",
+          "id": "",
+          "name": "",
+          "label": "Title",
+          "required": false,
+          "options": [
+            "Doctor",
+            "Miss",
+            "Mr.",
+            "Mrs.",
+            "Ms."
+          ],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 6,
+          "tag": "input",
+          "type": "input",
+          "id": "middleNames-22",
+          "name": "middleNames",
+          "label": "Middle Name (Please use to provide any further names)",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 7,
+          "tag": "input",
+          "type": "input",
+          "id": "knownAs-23",
+          "name": "knownAs",
+          "label": "Preferred Name (Please enter with letters a-z, capital letters A-Z and the characters - or ‘ only. Accented and other special characters will not be recognized)",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 8,
+          "tag": "input",
+          "type": "email",
+          "id": "email-24",
+          "name": "email",
+          "label": "Email Address",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 9,
+          "tag": "input",
+          "type": "text",
+          "id": "country-codes-dropdownphoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 10,
+          "tag": "input",
+          "type": "tel",
+          "id": "",
+          "name": "",
+          "label": "Phone Number",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 11,
+          "tag": "input",
+          "type": "text",
+          "id": "nationality-26",
+          "name": "nationality",
+          "label": "Nationality",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 12,
+          "tag": "input",
+          "type": "text",
+          "id": "DualCitizenship-27",
+          "name": "DualCitizenship",
+          "label": "Please specify dual citizenship if applicable",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 13,
+          "tag": "ul",
+          "type": "ul",
+          "id": "",
+          "name": "",
+          "label": "How did you come to know about this opportunity?",
+          "required": false,
+          "options": [
+            "Employee Referral",
+            "Career Site",
+            "LinkedIn/Job Portal",
+            "Recruitment Agency",
+            "Other"
+          ],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 14,
+          "tag": "ul",
+          "type": "ul",
+          "id": "",
+          "name": "",
+          "label": "Are you over the age of 18?",
+          "required": false,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 15,
+          "tag": "ul",
+          "type": "ul",
+          "id": "",
+          "name": "",
+          "label": "Have you ever worked as an employee for Vertiv, or any other Vertiv Legal Entity?",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 16,
+          "tag": "ul",
+          "type": "ul",
+          "id": "",
+          "name": "",
+          "label": "Have you ever worked as a contractor for Vertiv (currently or previously)?",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 17,
+          "tag": "ul",
+          "type": "ul",
+          "id": "",
+          "name": "",
+          "label": "Will you now or in the future require Vertiv to help you obtain an employment visa?",
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 18,
+          "tag": "input",
+          "type": "file",
+          "id": "attachment-upload-4",
+          "name": "attachment-upload",
+          "label": "Upload Resume",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 19,
+          "tag": "input",
+          "type": "file",
+          "id": "attachment-upload-5",
+          "name": "attachment-upload",
+          "label": "Upload Cover Letter",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 20,
+          "tag": "input",
+          "type": "url",
+          "id": "siteLink-1-8",
+          "name": "siteLink-1",
+          "label": "Supporting Documents and URLs Link 1",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 21,
+          "tag": "div",
+          "type": "div",
+          "id": "",
+          "name": "",
+          "label": "",
+          "required": false,
+          "options": [
+            "Do you have a disability?",
+            "Yes, I have a disability, or have had one in the past",
+            "No, I do not have a disability and have not had one in the past",
+            "I do not want to answer"
+          ],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 22,
+          "tag": "input",
+          "type": "radio",
+          "id": "US-STANDARD-ORA_DISABILITY_STATUS-STANDARD-9-ORA_PER_YES_US",
+          "name": "US-STANDARD-ORA_DISABILITY_STATUS-STANDARD-9",
+          "label": "Yes, I have a disability, or have had one in the past",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 23,
+          "tag": "input",
+          "type": "radio",
+          "id": "US-STANDARD-ORA_DISABILITY_STATUS-STANDARD-9-ORA_PER_NO_US",
+          "name": "US-STANDARD-ORA_DISABILITY_STATUS-STANDARD-9",
+          "label": "No, I do not have a disability and have not had one in the past",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 24,
+          "tag": "input",
+          "type": "radio",
+          "id": "US-STANDARD-ORA_DISABILITY_STATUS-STANDARD-9-ORA_PER_NO_ANSWER_US",
+          "name": "US-STANDARD-ORA_DISABILITY_STATUS-STANDARD-9",
+          "label": "I do not want to answer",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 25,
+          "tag": "input",
+          "type": "text",
+          "id": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD-10",
+          "name": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD",
+          "label": "Veteran Status",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 26,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "dq-option-4",
+          "name": "",
+          "label": "I am Hispanic or Latino.",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 27,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "dq-option-7",
+          "name": "",
+          "label": "American Indian or Alaska Native",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 28,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "dq-option-5",
+          "name": "",
+          "label": "Asian",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 29,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "dq-option-3",
+          "name": "",
+          "label": "Black or African American",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 30,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "dq-option-6",
+          "name": "",
+          "label": "Native Hawaiian or other Pacific Islander",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 31,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "dq-option-1",
+          "name": "",
+          "label": "White",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 32,
+          "tag": "input",
+          "type": "text",
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-13",
+          "name": "US-STANDARD-ORA_GENDER-STANDARD",
+          "label": "Gender",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 33,
+          "tag": "input",
+          "type": "checkbox",
+          "id": "job-alerts-checkbox",
+          "name": "",
+          "label": "I agree to receive updates about new job opportunities.",
+          "required": false,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        },
+        {
+          "index": 34,
+          "tag": "input",
+          "type": "input",
+          "id": "fullName-6",
+          "name": "fullName",
+          "label": "Full Name",
+          "required": true,
+          "options": [],
+          "placeholder": "",
+          "helpText": ""
+        }
+      ],
+      "visibleButtons": [
+        "Discard",
+        "Add Summary",
+        "Resume",
+        "Doctor",
+        "Miss",
+        "Mr.",
+        "Mrs.",
+        "Ms.",
+        "Employee Referral",
+        "Career Site",
+        "LinkedIn/Job Portal",
+        "Recruitment Agency",
+        "Other",
+        "Yes",
+        "No",
+        "Add Experience",
+        "Add Education",
+        "Add Another Link",
+        "Show More",
+        "Submit",
+        "End Session",
+        "Continue Working",
+        "Use My Profile",
+        "Import Profile from Indeed"
+      ],
+      "isFinalSubmitPage": true,
+      "screenshot": "/Users/sharan/Desktop/oraclecloud/.diagnostics/egup-20285788-sec-1.png"
+    }
+  ]
+}

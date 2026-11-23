@@ -3,8 +3,8 @@ Status: DRAFT
 
 # Project state
 
-- **Phase/current stage:** Stages 1–10 drafted; Oracle login task 001 implemented with batch CSV runner, pacing gaps, and dynamic OTP polling (20 unit tests passed). Planning-baseline approval wording remains open.
-- **Date:** 2026-11-20 (Asia/Kolkata).
+- **Phase/current stage:** Stages 1–10 drafted; deep interactive DOM exploration completed across Oracle postings (conditional trees & ODA repeatables in `docs/ORACLE_FORM_SPEC.md`). Planning-baseline approval wording remains open.
+- **Date:** 2026-11-22 (Asia/Kolkata).
 
 ## Done
 
@@ -20,16 +20,16 @@ Status: DRAFT
 - Stage 8 local tooling and enforcement written: [tooling](docs/TOOLING.md), [enforcement](docs/ENFORCEMENT.md), [ADR-058](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md). `corepack pnpm verify` passed (9 tests); `corepack pnpm prove:enforcement` passed 10 negative proofs; frozen install passed.
 - Stage 9 builder/reviewer prompts written: [roles](docs/AGENT_ROLES.md), [ADR-059](docs/decisions/ADR-059-parallel-chats-and-review-ownership.md). Parallel builders use separate worktrees after Git setup; the integrator owns shared state.
 - Stage 10 consistency audit written: [foundation audit](docs/FOUNDATION_AUDIT.md). Stale pointers corrected; five remaining gaps recorded. No application code.
-- Two live Oracle postings were inspected through OTP to the first application section. The owner confirmed the shared [login-phase decision](docs/decisions/ADR-060-oracle-login-phase-state-and-pacing.md), including a 10-second page-transition limit; no application was submitted.
+- Deep interactive exploration completed across Carrier and American Express: proved active conditional branching (up to 9 revealed fields on "Yes"), ODA work summary dialogs on repeatables, and visibility-scoping traversal.
 - [Security issue register](docs/SECURITY_ISSUES.md) tracks findings; all project documents remain DRAFT, not APPROVED.
 
 ## In progress
 
-- [Login task](tasks/001-oracle-login-smoke.md) has a reusable function and sequential runner supporting CSV input (`--csv`, `--limit`), auto-loading `TEST_EMAIL` from `.env`, accessible consent handling, pacing gaps, and dynamic host/relay OTP matching. Four selected live logins reached `/apply/section/1` without submission. `corepack pnpm verify` passed with 20 unit tests.
+- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Scanner, Visual Review Dashboard, and Stealth Browser Factory implemented and verified (33 unit tests pass). Global submission gate locked.
 
 ## Next step
 
-- Review [login task 001](tasks/001-oracle-login-smoke.md) results and batch runner, then approve a selected first-form scan task before further application work.
+- Run scanner CLI on target Oracle posting with stealth browser; open Visual Review Dashboard via 'pnpm viewer'.
 
 ## Open questions and blockers
 

@@ -2,7 +2,7 @@
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
+import { createStealthContext } from '../src/oracle/browser-factory.mjs';
 import { loginPhase } from '../src/oracle/login-phase.mjs';
 
 try {
@@ -98,34 +98,29 @@ if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !tasks.length) {
   }
 } else {
   const captureDir = await mkdtemp(join(tmpdir(), 'oracle-login-'));
-  const browser = await chromium.launch({ headless: true });
-  try {
-    for (let index = 0; index < tasks.length; index++) {
-      const task = tasks[index];
-      if (!task) continue;
-      const { url, senderDomain } = task;
-      const started = Date.now();
-      let context;
-      let page;
-      try {
-        const parsed = new globalThis.URL(url);
-        if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.oraclecloud.com') || (senderDomain && !/^[\w.-]+$/.test(senderDomain))) {
-          throw new Error('invalid_input');
-        }
-        context = await browser.newContext({ storageState: { cookies: [], origins: [] }, permissions: [] });
-        page = await context.newPage();
-        await loginPhase({ page, url, email, senderDomain, surname });
-        console.log(JSON.stringify({ posting: safeUrl(url), status: 'ready', page: safeUrl(page.url()), elapsedMs: Date.now() - started }));
-      } catch (error) {
-        const code = safeError(error);
-        const screenshot = page ? await safeScreenshot(page, email, captureDir, index + 1) : undefined;
-        console.log(JSON.stringify({ posting: safeUrl(url), status: 'paused', code, page: page && safeUrl(page.url()), screenshot, elapsedMs: Date.now() - started }));
-      } finally {
-        await context?.close();
+  for (let index = 0; index < tasks.length; index++) {
+    const task = tasks[index];
+    if (!task) continue;
+    const { url, senderDomain } = task;
+    const started = Date.now();
+    let session;
+    let page;
+    try {
+      const parsed = new globalThis.URL(url);
+      if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.oraclecloud.com') || (senderDomain && !/^[\w.-]+$/.test(senderDomain))) {
+        throw new Error('invalid_input');
       }
+      session = await createStealthContext({ persistent: false, headless: true });
+      page = session.page;
+      await loginPhase({ page, url, email, senderDomain, surname });
+      console.log(JSON.stringify({ posting: safeUrl(url), status: 'ready', page: safeUrl(page.url()), elapsedMs: Date.now() - started }));
+    } catch (error) {
+      const code = safeError(error);
+      const screenshot = page ? await safeScreenshot(page, email, captureDir, index + 1) : undefined;
+      console.log(JSON.stringify({ posting: safeUrl(url), status: 'paused', code, page: page && safeUrl(page.url()), screenshot, elapsedMs: Date.now() - started }));
+    } finally {
+      await session?.close();
     }
-  } finally {
-    await browser.close();
   }
 }
 
@@ -141,7 +136,7 @@ function safeUrl(raw) {
 
 /** @param {unknown} error */
 function safeError(error) {
-  const codes = new Set(['invalid_input', 'unknown_sender', 'unknown_consent', 'unknown_modal', 'unknown_otp_layout', 'email_validation', 'ambiguous_mail', 'ambiguous_code', 'missing_code', 'mail_api_error', 'otp_timeout', 'otp_rejected', 'surname_rejected', 'unknown_state', 'challenge', 'surname_required', 'unexpected_state']);
+  const codes = new Set(['invalid_input', 'unknown_sender', 'unknown_consent', 'unknown_modal', 'unknown_otp_layout', 'email_validation', 'oracle_service_error', 'ambiguous_mail', 'ambiguous_code', 'missing_code', 'mail_api_error', 'otp_timeout', 'otp_rejected', 'surname_rejected', 'unknown_state', 'challenge', 'surname_required', 'unexpected_state']);
   return error instanceof Error && codes.has(error.message) ? error.message : 'browser_error';
 }
 
