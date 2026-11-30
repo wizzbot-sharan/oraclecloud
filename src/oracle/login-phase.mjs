@@ -13,12 +13,23 @@ const MAIL_LIMIT_MS = 180_000;
 
 /** @param {string} url */
 export function isApplicationSection(url) {
-  return new globalThis.URL(url).pathname.endsWith('/apply/section/1');
+  return /(?:^|\/)(?:easy-)?apply\/section\/1$/.test(new globalThis.URL(url).pathname);
 }
 
 /** @param {string} url */
 export function isEmailPage(url) {
-  return new globalThis.URL(url).pathname.endsWith('/apply/email');
+  return /(?:^|\/)(?:easy-)?apply\/email$/.test(new globalThis.URL(url).pathname);
+}
+
+/** @param {string} url */
+export function isEasyApplyPage(url) {
+  return /(?:^|\/)easy-apply$/.test(new globalThis.URL(url).pathname);
+}
+
+/** @param {Page} page */
+export function findEmailField(page) {
+  return page.locator('input[type="email"][name="primary-email"], input[id^="primary-email"]').first()
+    .or(page.getByRole('textbox', { name: /email/i }).first());
 }
 
 /** @param {number} singleCount @param {number} digitCount */
@@ -113,10 +124,11 @@ async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = 
   while (now() <= deadline) {
     if (isApplicationSection(page.url())) return 'section';
     const hasFormSection = await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().isVisible().catch(() => false);
-    if (hasFormSection && !page.url().includes('/apply/email')) return 'section';
+    if (hasFormSection && !isEmailPage(page.url()) && !isEasyApplyPage(page.url())) return 'section';
 
     if (await visible(page, 'heading', /confirm your identity|verify your identity|enter verification code/i)) return 'otp';
     if (await visible(page, 'textbox', /Last Name/i) && !page.url().endsWith('/section/1')) return 'last_name';
+    if (await page.locator('a.quick-apply-flow__manually--link').first().isVisible().catch(() => false)) return 'easy_apply';
     if (await page.getByText(/Enter Email Address in the format/i).isVisible().catch(() => false)) throw new Error('email_validation');
     if (await page.getByText(/Something went wrong|Try again later/i).first().isVisible().catch(() => false)) {
       if (failedResponses.length > 0) {
@@ -131,8 +143,8 @@ async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = 
 }
 
 /** @param {Page} page */
-async function dismissCookieBanner(page) {
-  for (const name of [/^Decline( Optional)? Cookies$/i, /^Decline All$/i, /^Dismiss$/i, /^Close$/i, /^Accept All$/i, /^Accept Cookies$/i, /^(x|×)$/i]) {
+export async function dismissCookieBanner(page) {
+  for (const name of [/^Decline( Optional)? Cookies$/i, /^Decline All$/i, /^Decline$/i, /^Dismiss$/i, /^Close$/i, /^Accept All$/i, /^Accept Cookies$/i, /^Accept$/i, /^(x|×)$/i]) {
     const button = page.getByRole('button', { name }).first();
     if (await button.isVisible().catch(() => false)) {
       await button.click({ timeout: STEP_MS });
@@ -209,12 +221,25 @@ async function clickApply(page, sleep) {
 }
 
 /** @param {Page} page */
-async function clickNext(page) {
+export async function clickManualApply(page) {
+  const manualLink = page.locator('a.quick-apply-flow__manually--link').first()
+    .or(page.getByRole('link', { name: /^manually$/i }).first());
+  await manualLink.waitFor({ state: 'visible', timeout: STEP_MS });
+  return humanClick(page, manualLink);
+}
+
+/** @param {Page} page */
+export async function clickNext(page) {
   const named = page.getByRole('button', { name: /^(next|continue|forward)$/i }).first();
+  const primary = page.locator('button.apply-flow-pagination__button.theme-color-1').first();
   const arrow = page.locator('button.apply-flow-pagination__button').last();
-  const target = named.or(arrow);
+  const target = named.or(primary).or(arrow);
   await target.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-  const chosen = (await named.isVisible().catch(() => false)) ? named : arrow;
+  const chosen = (await named.isVisible().catch(() => false))
+    ? named
+    : (await primary.isVisible().catch(() => false))
+      ? primary
+      : arrow;
   return humanClick(page, chosen);
 }
 
@@ -314,7 +339,8 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
       await clickApply(page, sleep);
       await sleep(600);
     }
-    await page.getByRole('textbox', { name: 'Email Address' }).waitFor({ state: 'visible', timeout: STEP_MS });
+    const emailField = findEmailField(page);
+    await emailField.waitFor({ state: 'visible', timeout: STEP_MS });
     await sleep(800); // Allow Oracle JET to settle component hydration
     await dismissCookieBanner(page);
     await dismissPreEmailModal(page);
@@ -323,7 +349,6 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
     await handleConsentCheckbox(page, sleep);
     await sleep(400);
 
-    const emailField = page.getByRole('textbox', { name: 'Email Address' });
     await humanType(emailField, email);
     if (await emailField.inputValue() !== email) await emailField.fill(email, { timeout: STEP_MS });
     await sleep(500);
@@ -346,7 +371,8 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
 
     let usedOtp = false;
     let usedSurname = false;
-    for (let step = 0; step < 3; step++) {
+    let usedEasyApply = false;
+    for (let step = 0; step < 4; step++) {
       const state = await waitForState(page, now, sleep, failedResponses);
       if (state === 'section') return page;
       if (state === 'otp' && !usedOtp) {
@@ -366,6 +392,13 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
         await page.getByRole('button', { name: /next|verify/i }).click({ timeout: STEP_MS });
         await sleep(500);
         await page.getByRole('textbox', { name: /Last Name/i }).waitFor({ state: 'hidden', timeout: STEP_MS }).catch(() => { throw new Error('surname_rejected'); });
+        continue;
+      }
+      if (state === 'easy_apply' && !usedEasyApply) {
+        usedEasyApply = true;
+        await clickManualApply(page);
+        await sleep(500);
+        await page.locator('a.quick-apply-flow__manually--link').first().waitFor({ state: 'hidden', timeout: TRANSITION_MS }).catch(() => { throw new Error('easy_apply_redirect_timeout'); });
         continue;
       }
       throw new Error(state === 'last_name' ? 'surname_required' : 'unexpected_state');

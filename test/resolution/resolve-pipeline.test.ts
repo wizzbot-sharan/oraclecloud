@@ -115,4 +115,54 @@ describe('Resolution Pipeline Orchestrator', () => {
     expect(pipeline.bankUpserts[0].questionLabel).toBe('Provide an example of an AI application you built');
     expect(pipeline.bankUpserts[0].source).toBe('ai');
   });
+
+  it('preserves entryKey when Tier 3 resolves a required >=500-option repeatable subfield', async () => {
+    const truncatedOptions = Array.from({ length: 500 }, (_, i) => `Opt ${i}`);
+    const scanMap = {
+      schemaVersion: 2,
+      sections: [
+        {
+          key: 's1',
+          fields: [],
+          repeatableGroups: [
+            {
+              key: 's1:r3',
+              triggerButtonText: 'Add Education',
+              containerType: 'timeline-form',
+              subFields: [
+                { key: 's1:r3:f4', label: 'School', type: 'select', required: true, options: truncatedOptions }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+    const noSchoolData = {
+      ...mockSyntheticCandidateData,
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        education: [{ degree: "Bachelor's Degree", school: '', field_of_study: 'CS' }]
+      }
+    };
+
+    const pipeline = await resolveApplicationPipeline({
+      scanMap,
+      rawCandidateData: noSchoolData,
+      candidateBankRows: [],
+      locationMetadata: {},
+      aiOptions: {
+        mockResponse: {
+          resolutions: [
+            { questionId: 's1:r3:f4', answer: 'University of Texas', confidence: 0.95, evidence: 'From test mock' }
+          ]
+        }
+      }
+    });
+
+    expect(pipeline.answers).toContainEqual({
+      questionKey: 's1:r3:f4',
+      entryKey: 'edu-1',
+      value: 'University of Texas'
+    });
+  });
 });

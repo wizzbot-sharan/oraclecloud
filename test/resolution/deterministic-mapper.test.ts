@@ -354,4 +354,82 @@ describe('Deterministic Fact Mapper (Tier 1)', () => {
     expect(result.resolvedAnswers.find(a => a.questionKey === 's1:r1:f2')).toBeUndefined();
     expect(result.resolvedAnswers.find(a => a.questionKey === 's1:r1:f3')?.value).toBe(true);
   });
+
+  it('skips optional >=500-option repeatable subfields and routes missing required ones with entryKey', () => {
+    const truncatedOptions = Array.from({ length: 500 }, (_, i) => `Opt ${i}`);
+    const schoolField = { key: 's1:r3:f4', label: 'School', type: 'select', required: false, options: truncatedOptions };
+    const scanWithTruncatedSchool = {
+      schemaVersion: 2,
+      sections: [
+        {
+          key: 's1',
+          fields: [],
+          repeatableGroups: [
+            {
+              key: 's1:r3',
+              triggerButtonText: 'Add Education',
+              containerType: 'timeline-form',
+              subFields: [
+                { key: 's1:r3:f3', label: 'Degree', type: 'select', required: true, options: ["Bachelor's Degree", "Master's Degree"] },
+                schoolField
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const optRes = mapDeterministicFacts(scanWithTruncatedSchool, candidate, location);
+    expect(optRes.resolvedAnswers.some(a => a.questionKey === 's1:r3:f3')).toBe(true);
+    expect(optRes.resolvedAnswers.some(a => a.questionKey === 's1:r3:f4')).toBe(false);
+    expect(optRes.unresolvedQuestions.some(q => q.key === 's1:r3:f4')).toBe(false);
+
+    schoolField.required = true;
+    const reqPresent = mapDeterministicFacts(scanWithTruncatedSchool, candidate, location);
+    expect(reqPresent.resolvedAnswers.find(a => a.questionKey === 's1:r3:f4')).toMatchObject({
+      questionKey: 's1:r3:f4',
+      entryKey: 'edu-1',
+      value: candidate.education[0].school
+    });
+
+    const noSchoolCandidate = aggregateCandidate({
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        education: [{ degree: "Bachelor's Degree", school: '', field_of_study: 'CS' }]
+      },
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo
+      }
+    });
+    const reqMissing = mapDeterministicFacts(scanWithTruncatedSchool, noSchoolCandidate, location);
+    expect(reqMissing.unresolvedQuestions).toEqual(
+      expect.arrayContaining([expect.objectContaining({ key: 's1:r3:f4', entryKey: 'edu-1' })])
+    );
+  });
+
+  it('resolves required Preferred First Name via field-rules.mjs and skips when optional', () => {
+    const scanWithPreferred = {
+      schemaVersion: 2,
+      sections: [
+        {
+          key: 's1',
+          fields: [
+            { key: 's1:f22', label: 'Preferred First Name', type: 'input', required: true },
+            { key: 's1:f23', label: 'Preferred Name', type: 'input', required: false }
+          ]
+        }
+      ]
+    };
+
+    const res = mapDeterministicFacts(scanWithPreferred, candidate, location);
+    expect(res.resolvedAnswers).toContainEqual({
+      questionKey: 's1:f22',
+      value: candidate.identity.firstName,
+      source: 'tier1_field_rule',
+      confidence: 1.0
+    });
+    expect(res.resolvedAnswers.some(a => a.questionKey === 's1:f23')).toBe(false);
+    expect(res.unresolvedQuestions.some(q => q.key === 's1:f22' || q.key === 's1:f23')).toBe(false);
+  });
 });

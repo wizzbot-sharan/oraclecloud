@@ -1,8 +1,9 @@
 // Status: DRAFT
 /* global document */
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline/promises';
-import { createStealthContext } from '../src/oracle/browser-factory.mjs';
+import { createStealthContext, humanClick } from '../src/oracle/browser-factory.mjs';
 import { loginPhase } from '../src/oracle/login-phase.mjs';
 import { dryRunFillCurrentSection } from '../src/oracle/fill-phase.mjs';
 import { extractVisibleFields } from '../src/oracle/scan-phase.mjs';
@@ -15,10 +16,11 @@ try { process.loadEnvFile('.env'); } catch { /* optional local environment */ }
  * @param {any} scanMap
  * @param {any} answerSet
  * @param {{resolveFile:(ref:string)=>Promise<any>,saveCapture:(page:import('playwright').Page)=>Promise<string>}} store
- * @param {{sectionWaitMs?:number}} [options]
+ * @param {{sectionWaitMs?:number,humanPace?:boolean}} [options]
  */
 export async function runDryRunOnPage(page, scanMap, answerSet, store, options = {}) {
   const sectionWaitMs = options.sectionWaitMs ?? 800;
+  const humanPace = Boolean(options.humanPace);
   /** @type {{answerSetId:string, postingKey:string, status:string, sections:any[], error:string|null}} */
   const report = { answerSetId: answerSet.answerSetId, postingKey: answerSet.postingKey, status: 'started', sections: [], error: null };
   for (const [index, section] of scanMap.sections.entries()) {
@@ -31,7 +33,7 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
         ...(section.conditionalBranches || []).flatMap((/** @type {any} */ branch) => branch.revealedFields || []),
         ...(section.repeatableGroups || []).flatMap((/** @type {any} */ group) => group.subFields || []),
       ].some((/** @type {any} */ field) => field.key === answer.questionKey));
-      const result = await dryRunFillCurrentSection(page, section, answers, { resolveFile: ref => store.resolveFile(ref) });
+      const result = await dryRunFillCurrentSection(page, section, answers, { resolveFile: ref => store.resolveFile(ref), humanPace });
       sectionReport.filledKeys = result.filledKeys;
       sectionReport.skippedKeys = result.skippedKeys;
       sectionReport.unmappedLive = result.unmappedLive;
@@ -48,7 +50,8 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
       if (!await next.isEnabled()) throw new Error('oracle_validation_blocked');
       const beforeUrl = page.url();
       const beforeFields = (await extractVisibleFields(page)).map(field => `${field.label}:${field.type}`).join('|');
-      await next.click();
+      if (humanPace) await humanClick(page, next);
+      else await next.click();
       if (sectionWaitMs >= 1000) console.log(`Advancing to section ${index + 2}. Waiting ${Math.round(sectionWaitMs / 1000)}s for page hydration...`);
       await page.waitForTimeout(sectionWaitMs);
       const currentTitle = await page.evaluate(() => (document.querySelector('main h1, main h2, .apply-flow-section h2, .apply-flow-section h3')?.textContent || document.title).trim());
@@ -74,25 +77,69 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
   return report;
 }
 
+/**
+ * Looks up company_email and last_name from public.client_onboarding_details for normal client dry-runs.
+ * @param {string} applywizzId
+ * @param {Record<string, string|undefined>} env
+ */
+async function defaultLookupClient(applywizzId, env) {
+  const dbUrl = env.DATABASE_URL;
+  if (!dbUrl) throw new Error('missing_database_url');
+  let Client;
+  try { Client = createRequire(process.cwd())('pg').Client; }
+  catch { Client = createRequire('/tmp/db-inspect/')('pg').Client; }
+  const client = new Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
+  await client.connect();
+  try {
+    const res = await client.query('SELECT company_email, last_name FROM public.client_onboarding_details WHERE applywizz_id = $1 LIMIT 1', [applywizzId]);
+    return res.rows[0] || null;
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Resolves login/store email and optional surname: TEST_EMAIL/ORACLE_TEST_EMAIL takes precedence
+ * for dummy/field-detection runs; otherwise --client <applywizz_id> looks up company_email.
+ * @param {string[]} args
+ * @param {Record<string, string|undefined>} env
+ * @param {(applywizzId:string)=>Promise<{company_email?:string,last_name?:string}|null>} [lookupClientFn]
+ */
+export async function resolveFillIdentity(args, env = process.env, lookupClientFn) {
+  const envEmail = (env.TEST_EMAIL || env.ORACLE_TEST_EMAIL || '').trim();
+  if (envEmail) {
+    return { email: envEmail, surname: env.ORACLE_TEST_SURNAME };
+  }
+  const clientIdx = args.indexOf('--client');
+  const applywizzId = clientIdx !== -1 ? (args[clientIdx + 1] || '').trim() : '';
+  if (applywizzId) {
+    const row = lookupClientFn ? await lookupClientFn(applywizzId) : await defaultLookupClient(applywizzId, env);
+    const companyEmail = (row?.company_email || '').trim();
+    if (companyEmail) {
+      return { email: companyEmail, surname: env.ORACLE_TEST_SURNAME || row?.last_name || undefined };
+    }
+  }
+  throw new Error('missing_test_email');
+}
+
 /** @param {string[]} args */
 async function main(args) {
   const answerSetId = args[args.indexOf('--answer-set') + 1];
   const url = args[args.indexOf('--url') + 1];
   if (!args.includes('--answer-set') || !args.includes('--url') || !answerSetId || !url) throw new Error('usage_answer_set_and_url_required');
-  const email = process.env.TEST_EMAIL || process.env.ORACLE_TEST_EMAIL;
-  if (!email) throw new Error('missing_test_email');
+  const { email, surname } = await resolveFillIdentity(args, process.env);
   const store = createTestAnswerStore({ scanDirectory: join(process.cwd(), '.diagnostics', 'scans') });
   const { answerSet, scanMap } = await store.load(answerSetId, { testEmail: email });
   if (postingKeyFromUrl(url) !== answerSet.postingKey) throw new Error('posting_mismatch');
   const headed = args.includes('--headed');
   const session = await createStealthContext({ persistent: false, headless: !headed });
   try {
-    await loginPhase({ page: session.page, url, email, surname: process.env.ORACLE_TEST_SURNAME });
+    await loginPhase({ page: session.page, url, email, surname });
     console.log('Login complete. Waiting for apply section to load and hydrate (20s)...');
     await session.page.waitForURL(/\/apply\/(section\/\d+|email)/, { timeout: 30000 }).catch(() => {});
     await session.page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
-    await session.page.waitForTimeout(20000); // 20s wait for Oracle JET component & dropdown hydration
-    const report = await runDryRunOnPage(session.page, scanMap, answerSet, store, { sectionWaitMs: 20000 });
+    await session.page.waitForTimeout(20000); // 20s wait for initial Oracle JET component & dropdown hydration
+    const report = await runDryRunOnPage(session.page, scanMap, answerSet, store, { sectionWaitMs: 5000, humanPace: true });
     const reportFile = await store.saveReport(report);
     console.log(`Dry-run status: ${report.status}${report.error ? ` (${report.error})` : ''}`);
     for (const section of report.sections) console.log(`${section.key}: ${section.status}, filled ${section.filledKeys.length}, skipped ${section.skippedKeys.length}, unmapped live ${section.unmappedLive.length}, capture ${section.capture || 'unavailable'}`);

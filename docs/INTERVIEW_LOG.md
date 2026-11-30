@@ -167,3 +167,37 @@ Status: DRAFT
   - Increased section hydration wait to 20s (`oracle-fill-cli.mjs`) and combobox option wait to 5s (`fill-controls.mjs`).
   - Treated `addressLine1` as free text (`fill` + `Tab`, because `Escape` clears uncommitted `cx-select` values).
   - Enforced cascading fill order (`Country` -> `Address Line 1` -> `Address Line 2` -> `ZIP Code` -> `City` -> `County` -> `State`) with a 3s post-ZIP/City cascade wait, skipping downstream fields already autofilled by Oracle, and verifying exact `reference_metadata` dropdown selections against Oracle's kept first token.
+
+## Searchable >=500-option comboboxes — 2026-11-30
+
+- **Observation:** Oracle JET virtualizes large searchable comboboxes (`School`, `License or Certificate`) to the first 500 alphabetical options until typed into, causing `test-answer-store.mjs` (`invalid_choice`) and Tier 2/3 `reconcileChoice` to reject valid values outside the first 500 items.
+- **Owner rule:**
+  - Optional repeatable sections (e.g. `Licenses & Certificates`) remain untouched even if sub-fields inside them are marked `required: true`.
+  - In active repeatables (`Education` / `Experience`) and base fields, `>= 500`-option `select` fields are skipped when `required !== true`.
+  - When `required === true`, `>= 500`-option `select` fields resolve through Tier 1 -> Tier 2 -> Tier 3 -> dashboard review (preserving `entryKey` for repeatables), save without closed-enum `options.includes(...)` rejection, and type dynamically during fill (`commitCombo`), capturing a screenshot and pausing if Oracle rejects or cannot match.
+- **Implementation & verification:** Plan recorded in `docs/superpowers/plans/2026-11-30-searchable-500-option-comboboxes.md`. Updated `src/resolution/deterministic-mapper.mjs`, `src/resolution/resolve-pipeline.mjs`, `src/resolution/ai-resolver.mjs`, `src/resolution/bank-matcher.mjs`, and `src/oracle/test-answer-store.mjs` with unit tests. `corepack pnpm verify` passed (`19/19` test files, `136/136` tests).
+
+## Onboarding name resolution & extensible Tier 1 field rules — 2026-11-30
+
+- **Owner rules:**
+  - Source `first_name`, `middle_name`, and `last_name` from `client_onboarding_details` first (falling back to `resume_parsed` only if blank) and compose `fullName` as `[firstName, middleName, lastName].filter(Boolean).join(' ')` so E-Signature `Full Name` always matches `First + Middle + Last`.
+  - Maintain an extensible Tier 1 rules file (`src/resolution/field-rules.mjs`) for recurring required questions; start by mapping required `Preferred First Name` / `Preferred Name` to `candidate.identity.firstName`.
+- **Implementation & verification:** Plan recorded in `docs/superpowers/plans/2026-11-30-onboarding-names-and-field-rules.md`. Updated `src/resolution/client-aggregator.mjs`, created `src/resolution/field-rules.mjs`, wired `resolveFieldRule` into `src/resolution/deterministic-mapper.mjs`, and added unit tests in `test/resolution/client-aggregator.test.ts` and `test/resolution/deterministic-mapper.test.ts`.
+
+## Resume parser port & strict CLI lookups — 2026-11-30
+
+- **Resume parser (`parse:resumes`):** Ported PDF-to-JSON resume parsing (`src/clients/resume-parser.mjs`, `scripts/parse-resumes.mjs`) using `pdf-parse` and Anthropic Messages API (`thinking: { type: 'disabled' }`, `max_tokens: 16384`, `stop_reason` reported on JSON parse errors), wired to `public.client_onboarding_details` and `public.resume_parsed` (`ON CONFLICT (applywizz_id) DO UPDATE`). Supports `--client`, `--file`, `--unparsed`, `--all`, `--dry-run`, and `--model`.
+- **Strict CLI lookups:** Removed silent hardcoded fallbacks in `scripts/resolve-cli.mjs` (now queries `LOWER(applywizz_id) = LOWER($1)` and throws `missing_database_url` / `candidate_not_found` / `missing_resume_parsed` / `missing_client_onboarding` unless `--offline` is passed), `scripts/oracle-scan-cli.mjs` (throws `usage_url_or_job_key_required`), and `scripts/capture-posting.mjs` (throws `usage_url_required`). Plan in `docs/superpowers/plans/2026-11-30-resume-parser-and-strict-cli.md`.
+
+## Human-paced repeatable fill & Milestone 1 end-to-end proof — 2026-11-30
+
+- **Decisions & implementation:** Plans recorded in `docs/superpowers/plans/2026-11-30-filler-controls-and-client-mode.md` and `docs/superpowers/plans/2026-11-30-human-paced-repeatable-fill.md`. Updated `src/oracle/fill-controls.mjs`, `src/oracle/fill-phase.mjs`, and `scripts/oracle-fill-cli.mjs` for dynamic 2/3-part `datepicker`, `select` `multiple: true`, `--client` `company_email` lookup alongside `TEST_EMAIL`, `humanPace` (`humanType`/`humanClick`), overlay-safe datepicker selection, single-group repeatable preflight, non-datepicker-first repeatable writes, and `20s` post-login / `5s` post-`Next` waits.
+- **Verification:** `77/77` unit tests (`test/fill-*`, `test/oracle-fill-cli.test.ts`, `test/resolution/`, `test/test-answer-store.test.ts`), `eslint`, `tsc`, `secretlint`, and doc checks passed. Live `TEST_EMAIL` dry-run on `job_413` (`eofe-82022`) completed `s1`–`s4` (`14`, `16`, `28`, `2` filled; `0` unmapped live) and stopped cleanly at `submit_visible` (`Submit` unclicked).
+
+## Easy-Apply & email-gate login resilience — 2026-11-30
+
+- **Observations (Playwright MCP live audit on `job_416` / `emvo-4790` & `job_415` / `fa-evmr-saasfaprod1-42147`):**
+  - `job_416` routes to `/easy-apply/email` where `input#primary-email-0` (`type="email"`, `name="primary-email"`) is labeled `"What's your email?"` rather than `"Email Address"`, and renders a visible `#honey-pot-1` (`name="honey-pot"`).
+  - After email/OTP/Last Name, `/easy-apply` (`"Let's make this quick"`) prompts for Resume/LinkedIn/Indeed import or `<a class="quick-apply-flow__manually--link">manually</a>` to redirect to `/apply/section/1`.
+  - `job_415` renders a `"Cookie Consent Message"` dialog with plain `"Accept"` / `"Decline"` buttons.
+- **Owner rule & implementation:** Plan in `docs/superpowers/plans/2026-11-30-login-flow-easy-apply-resilience.md`. Updated `src/oracle/login-phase.mjs`: `findEmailField` (`#primary-email-0` / `name="primary-email"` / `/email/i`, skipping `#honey-pot-1`), `isEmailPage` & `isApplicationSection` (`/easy-apply/` support), `dismissCookieBanner` (`/^Decline$/i`, `/^Accept$/i`), `clickNext` (`theme-color-1` chevron priority), and `isEasyApplyPage` + `clickManualApply` in `waitForState`/`loginPhase` so `loginPhase` always clicks `manually` and waits for `/section/1` before the 20s scan/fill hydration wait. `corepack pnpm verify` passed (`21` files, `158/158` tests).

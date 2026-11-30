@@ -35,7 +35,7 @@ async function getPgClient() {
  * @param {string[]} args 
  * @returns {Promise<{ targetUrl: string, explicitJobKey?: string }>}
  */
-async function resolveTarget(args) {
+export async function resolveTarget(args) {
   const urlIdx = args.indexOf('--url');
   const specifiedUrl = urlIdx !== -1 ? args[urlIdx + 1] : undefined;
   if (specifiedUrl) {
@@ -55,8 +55,7 @@ async function resolveTarget(args) {
     }
     throw new Error(`job_key_not_found_in_jobs: ${jobKey}`);
   }
-  // Default to Vertiv or American Express if not specified
-  return { targetUrl: 'https://egup.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/20285788' };
+  throw new Error('usage_url_or_job_key_required');
 }
 
 async function main() {

@@ -1,0 +1,150 @@
+- generic [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e8] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=e10]:
+      - generic [ref=e11]:
+        - banner [ref=e13]:
+          - generic [ref=e16]:
+            - link "Go to Home Page" [ref=e18] [cursor=pointer]:
+              - /url: https://emvo.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3002/
+            - generic [ref=e19]:
+              - link "Manage profile" [ref=e22] [cursor=pointer]:
+                - /url: https://emvo.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3002/my-profile/sign-in
+                - generic [ref=e23]: 
+              - button "Open menu" [ref=e25] [cursor=pointer]:
+                - generic [ref=e26]:
+                  - emphasis [ref=e27]
+                  - emphasis [ref=e28]
+                  - emphasis [ref=e29]
+        - main [ref=e31]:
+          - generic [ref=e38]:
+            - generic [ref=e41]:
+              - button "Copy Link" [ref=e46] [cursor=pointer]:
+                - emphasis [ref=e47]: 
+              - button "Add Administrator, Database, II to my job selections" [ref=e49] [cursor=pointer]: 
+              - link "View More Jobs" [ref=e51] [cursor=pointer]:
+                - /url: https://emvo.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3002/jobs
+                - generic [ref=e52]:
+                  - text: 
+                  - generic [ref=e53]: View More Jobs
+            - article [ref=e54]:
+              - generic [ref=e60]:
+                - generic [ref=e64]:
+                  - heading "Administrator, Database, II" [level=1] [ref=e66]
+                  - generic [ref=e67]: United States (Remote)
+                  - generic [ref=e73]:
+                    - emphasis [ref=e74]: 
+                    - generic [ref=e75]: Trending
+                - generic [ref=e83]:
+                  - heading "Job Description" [level=2] [ref=e84]
+                  - generic [ref=e85]:
+                    - paragraph [ref=e86]:
+                      - strong [ref=e87]: Come join our amazing team and work remote from home!
+                    - paragraph [ref=e88]:
+                      - strong [ref=e89]: "What you’ll do:"
+                    - paragraph [ref=e90]: The database Administrator will be responsible for all activities related to the deployment, implementation, and administration of databases including control, maintenance, and support of all database environments and related applications. Perform all duties in accordance with Company guidelines and applicable federal, state and local regulations. The target pay range for this position is $95,000,000.00 to $120,000.00.
+                    - list [ref=e91]:
+                      - listitem [ref=e92]: Implement and administer MS SQL Server databases in support of in-house developed and vendor applications.
+                      - listitem [ref=e93]: Implement and execute maintenance plans to maximize availability, performance, and reliability of databases.
+                      - listitem [ref=e94]: Implement measures of availability, performance, and reliability of databases.
+                      - listitem [ref=e95]: Implement and execute a backup / disaster recovery plan for all databases via various technologies (log shipping, Always On, SAN replication, etc.).
+                      - listitem [ref=e96]: Review, plan, test, and implement database upgrades while adhering to all change management policies and procedures.
+                      - listitem [ref=e97]: Work in conjunction with program owners in the review, planning, testing, and implementation of program upgrades dependent on database technology.
+                      - listitem [ref=e98]: Advise, educate and make recommendations to system analysts and other staff on administration policies and procedures and technical methods.
+                      - listitem [ref=e99]: Troubleshoot and resolve database connectivity and performance problems.
+                      - listitem [ref=e100]: Collect and present relevant application and database performance statistics including server performance and trend analysis.
+                      - listitem [ref=e101]: Coordinate configuration, installation, and setup of application and database servers as required
+                      - listitem [ref=e102]: Troubleshoot and resolve problems with production systems; escalate issues and facilitates resolution.
+                      - listitem [ref=e103]: Guide development of technical documentation for production applications.
+                      - listitem [ref=e104]: Document business applications architecture and process flow using MS Visio or other modeling tool.
+                      - listitem [ref=e105]: Identify requirements and makes technical recommendations based on industry best-practices according to identified requirements.
+                      - listitem [ref=e106]: Develop technical subject matter expertise on business application systems.
+                      - listitem [ref=e107]: Exhibit excellent communication skills with all team members.
+                      - listitem [ref=e108]: Work independently and as a technical team member.
+                    - paragraph [ref=e109]:
+                      - strong [ref=e110]: "What you’ll need:"
+                    - list [ref=e111]:
+                      - listitem [ref=e112]:
+                        - generic [ref=e113]: Judgment - Displays willingness to make decisions; Exhibits sound and accurate judgment; Supports and explains reasoning for decisions; Includes appropriate people in decision-making process; Makes timely decisions.
+                      - listitem [ref=e114]:
+                        - generic [ref=e115]: Planning/Organizing - Prioritizing and plans work activities; Uses time efficiently; Plans for additional resources; Sets goals and objectives; Organizes or schedules other people and their tasks; Develops realistic action plans.
+                      - listitem [ref=e116]:
+                        - generic [ref=e117]: Technical Skills - Assesses own strengths and weaknesses; Pursues training and development opportunities; Strives to continuously build knowledge and skills; Shares expertise with others.
+                      - listitem [ref=e118]:
+                        - generic [ref=e119]: Analytical - Synthesizes complex or diverse information; Collects and researches data; Uses intuition and experience to complement data; Designs work flows and procedures.
+                      - listitem [ref=e120]:
+                        - generic [ref=e121]: Change Management - Develops workable implementation plans; Communicates changes effectively; Builds commitment and overcomes resistance; Prepares and supports those affected by change; Monitors transition and evaluates results.
+                      - listitem [ref=e122]:
+                        - generic [ref=e123]: Problem Solving - Identifies and resolves problems in a timely manner; Gathers and analyzes information skillfully; Develops alternative solutions; Works well in group problem solving situations; Uses reason even when dealing with emotional topics.
+                      - listitem [ref=e124]:
+                        - generic [ref=e125]: Communication - Speaks clearly and persuasively in positive or negative situations; listens and gets clarification; Responds well to questions; Demonstrates group presentation skills; Participates in meetings. Writes clearly and informatively; Edits work for spelling and grammar; Varies writing style to meet needs; Presents numerical data effectively; Able to read and interpret written information.
+                      - listitem [ref=e126]:
+                        - generic [ref=e127]: Design - Generates creative solutions; Uses feedback to modify designs; Applies design principles; Demonstrates attention to detail.
+                      - listitem [ref=e128]:
+                        - generic [ref=e129]: Quality Management - Looks for ways to improve and promote quality; Demonstrates accuracy and thoroughness.
+                      - listitem [ref=e130]:
+                        - generic [ref=e131]: Teamwork - Balances team and individual responsibilities; Exhibits objectivity and openness to others’ views; Gives and welcomes feedback; Contributes to building a positive team spirit; Puts success of team above own interests; Able to build morale and group commitments to goals and objectives; Supports everyone’s efforts to succeed.
+                      - listitem [ref=e132]:
+                        - generic [ref=e133]: Innovation - Displays original thinking and creativity; Meets challenges with resourcefulness; Generates suggestions for improving work; Develops innovative approaches and ideas; Presents ideas and information in a manner that gets others’ attention.
+                      - listitem [ref=e134]: Extensive knowledge of Microsoft SQL database principles and utilities including database performance tuning.
+                      - listitem [ref=e135]: Bachelor’s in Computer Science or equivalent work experience.
+                      - listitem [ref=e136]: Minimum three (3) years’ experience in a MS SQL Server Database Administrator role.
+                      - listitem [ref=e137]: Experience with Microsoft Access and/or other databases.
+                      - listitem [ref=e138]: Microsoft Azure Managed Instance Experience a plus.
+                    - paragraph [ref=e139]
+                    - paragraph [ref=e140]:
+                      - strong [ref=e141]: "Our Company:"
+                    - paragraph [ref=e142]:
+                      - text: "Carrington Mortgage Holdings is a holding company whose primary businesses include asset management, mortgages, real estate transactions and real estate logistics. Collectively, the businesses are vertically and horizontally integrated, and provide a broad range of real estate services encompassing nearly all aspects of single-family residential real estate transactions in the United States. Guided by a leadership team with a wealth of industry experience and guided by a consistent philosophy, Carrington maintains the necessary infrastructure to ensure stability and maximize value during any market cycle. We hope you’ll consider joining our growing team of uniquely talented professionals as we transform residential real estate. To read more visit:"
+                      - link "www.carringtonhc.com" [ref=e143] [cursor=pointer]:
+                        - /url: http://www.carringtonhc.com/
+                      - text: .
+                    - paragraph [ref=e144]:
+                      - strong [ref=e145]: "What We Offer:"
+                    - list [ref=e146]:
+                      - listitem [ref=e147]: Comprehensive healthcare plans for you and your family. Plus, a discretionary 401(k) match of 50% of the first 4% of pay contributed.
+                      - listitem [ref=e148]: Access to several fitness, restaurant, retail (and more!) discounts through our employee portal.
+                      - listitem [ref=e149]: Customized training programs to help you advance your career.
+                      - listitem [ref=e150]: Employee referral bonuses so you’ll get paid to help Carrington and Vylla grow.
+                      - listitem [ref=e151]: Educational Reimbursement.
+                      - listitem [ref=e152]: "Carrington Charitable Foundation contributes to the community through causes that reflect the interests of Carrington Associates. For more information about Carrington Charitable Foundation, and the organizations and programs, it supports through specific fundraising efforts, please visit: carringtoncf.org."
+                    - paragraph [ref=e153]: We are an Equal Opportunity Employer
+                - button "Apply Now" [active] [ref=e160] [cursor=pointer]
+                - generic [ref=e167]:
+                  - heading "Job Info" [level=2] [ref=e168]
+                  - list [ref=e172]:
+                    - listitem [ref=e173]:
+                      - generic [ref=e174]: Job Identification
+                      - generic [ref=e175]: "4790"
+                    - listitem [ref=e176]:
+                      - generic [ref=e177]: Job Category
+                      - generic [ref=e178]: Information Technology
+                    - listitem [ref=e179]:
+                      - generic [ref=e180]: Posting Date
+                      - generic [ref=e181]: 11/30/2026, 05:51 AM
+                    - listitem [ref=e182]:
+                      - generic [ref=e183]: Apply Before
+                      - generic [ref=e184]: 02/22/2027, 01:30 PM
+                    - listitem [ref=e185]:
+                      - generic [ref=e186]: Job Schedule
+                      - generic [ref=e187]: Full time
+                    - listitem [ref=e188]:
+                      - generic [ref=e189]: Locations
+                      - generic [ref=e190]:
+                        - generic [ref=e192]:
+                          - emphasis [aria-hidden] [ref=e193]: 
+                          - text: 25 Enterprise, Aliso Viejo, CA, 92656, US
+                        - generic [ref=e194]: (Remote)
+                - generic [ref=e200]:
+                  - list
+                  - button "See More Jobs" [ref=e202] [cursor=pointer]
+      - contentinfo "Custom Footer"
+    - alert
+    - status [ref=e206]:
+      - paragraph [ref=e207]: Page Administrator, Database, II - Carrington Careers loaded
+    - alert [ref=e208]

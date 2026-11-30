@@ -12,7 +12,7 @@ function cleanText(val) {
 
 /**
  * Aggregates candidate records into a normalized model following exact source rules:
- * - Identity (name, email, phone) from resume_parsed ONLY (middle_name from onboarding).
+ * - Identity (name) prefers client_onboarding_details (first_name, middle_name, last_name) with resume_parsed fallback; email/phone from resume_parsed.
  * - Work Experience & Education repeatables from resume_parsed ONLY.
  * - Skills & Certifications from resume_parsed ONLY.
  * - LOCATION IS STRICTLY EXCLUDED FROM resume_parsed.
@@ -36,11 +36,11 @@ export function aggregateCandidate({ resumeParsed, clientOnboarding, clientProfi
   }
   const additional = clientOnboarding || clientAdditionalInfo || {};
 
-  // 1. Identity & Contact: Authoritative from resume_parsed (middle_name from onboarding)
-  const firstName = (resumeParsed.first_name || '').trim();
+  // 1. Identity & Contact: Names prefer onboarding profile (with resume_parsed fallback); email/phone from resume_parsed
+  const firstName = cleanText(profile.first_name) || cleanText(resumeParsed.first_name) || '';
   const middleName = cleanText(profile.middle_name) || '';
-  const lastName = (resumeParsed.last_name || '').trim();
-  const fullName = (resumeParsed.full_name || `${firstName} ${lastName}`).trim();
+  const lastName = cleanText(profile.last_name) || cleanText(resumeParsed.last_name) || '';
+  const fullName = [firstName, middleName, lastName].filter(Boolean).join(' ') || cleanText(resumeParsed.full_name) || '';
   const personalEmail = (resumeParsed.email || '').trim().toLowerCase();
   const rawPhone = (resumeParsed.phone || additional.callable_phone || '').trim();
 

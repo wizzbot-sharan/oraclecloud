@@ -104,4 +104,47 @@ describe('Candidate Aggregator', () => {
     expect((candidate as Record<string, unknown>).dateOfBirth).toBeUndefined();
     expect((candidate as Record<string, unknown>).religion).toBeUndefined();
   });
+
+  it('prefers first_name, middle_name, last_name from clientOnboarding and composes fullName', () => {
+    const withOnboardingNames = aggregateCandidate({
+      resumeParsed: mockSyntheticCandidateData.resumeParsed,
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        first_name: ' Jordan ',
+        middle_name: 'Lee',
+        last_name: 'Taylor'
+      }
+    });
+    expect(withOnboardingNames.identity.firstName).toBe('Jordan');
+    expect(withOnboardingNames.identity.middleName).toBe('Lee');
+    expect(withOnboardingNames.identity.lastName).toBe('Taylor');
+    expect(withOnboardingNames.identity.fullName).toBe('Jordan Lee Taylor');
+
+    const withoutMiddle = aggregateCandidate({
+      resumeParsed: mockSyntheticCandidateData.resumeParsed,
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        first_name: 'Jordan',
+        middle_name: null,
+        last_name: 'Taylor'
+      }
+    });
+    expect(withoutMiddle.identity.fullName).toBe('Jordan Taylor');
+
+    const fallbackToResume = aggregateCandidate({
+      resumeParsed: mockSyntheticCandidateData.resumeParsed,
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        first_name: '',
+        middle_name: '',
+        last_name: ''
+      }
+    });
+    expect(fallbackToResume.identity.firstName).toBe('Alex');
+    expect(fallbackToResume.identity.lastName).toBe('Morgan');
+    expect(fallbackToResume.identity.fullName).toBe('Alex Morgan');
+  });
 });

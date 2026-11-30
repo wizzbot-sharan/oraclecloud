@@ -1,7 +1,7 @@
 // Status: DRAFT
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
-import { runDryRunOnPage } from '../scripts/oracle-fill-cli.mjs';
+import { runDryRunOnPage, resolveFillIdentity } from '../scripts/oracle-fill-cli.mjs';
 
 const field = (key: string, label: string) => ({ key, label, type: 'text', required: true, context: { sectionTitle: label === 'First Name' ? 'Identity' : 'Experience', heading: label === 'First Name' ? 'Identity' : 'Experience' }, locatorHints: { selector: '[name="old"]' } });
 const scanMap = { sections: [
@@ -65,5 +65,32 @@ describe('terminal dry-run traversal', () => {
     const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => 'capture.png' };
     const report = await runDryRunOnPage(page, map, { answerSetId: 'dummy', postingKey: 'test|1', answers: [{ questionKey: 's1:r1:f1', entryKey: 'first', value: 'https://example.test/one' }, { questionKey: 's1:r1:f1', entryKey: 'second', value: 'https://example.test/two' }] }, store);
     expect(report).toMatchObject({ status: 'blocked', error: 'fill_link_input_ambiguous', sections: [{ status: 'blocked', filledKeys: ['s1:r1:f1'], failure: { questionKey: 's1:r1:f1', controlType: 'url', stage: 'locate' } }] });
+  });
+
+  it('resolves company_email via --client when TEST_EMAIL is unset, and lets TEST_EMAIL override', async () => {
+    const clientMode = await resolveFillIdentity(
+      ['--client', 'AWL-TEST-1'],
+      {},
+      async id => (id === 'AWL-TEST-1' ? { company_email: 'client@company.test', last_name: 'Morgan' } : null)
+    );
+    expect(clientMode).toEqual({ email: 'client@company.test', surname: 'Morgan' });
+
+    const testMode = await resolveFillIdentity(
+      ['--client', 'AWL-TEST-1'],
+      { TEST_EMAIL: 'dummy@mailbox.test', ORACLE_TEST_SURNAME: 'Dummy' },
+      async () => { throw new Error('should_not_query_db'); }
+    );
+    expect(testMode).toEqual({ email: 'dummy@mailbox.test', surname: 'Dummy' });
+
+    await expect(resolveFillIdentity([], {})).rejects.toThrow('missing_test_email');
+  });
+
+  it('forwards humanPace to dryRunFillCurrentSection and advances cleanly', async () => {
+    await page.setContent('<main><h2>Identity</h2><label for="first">First Name</label><input id="first" name="first" type="text" required><button id="next">Next</button></main>');
+    await page.evaluate(() => document.querySelector('#next')?.addEventListener('click', () => { document.querySelector('main')!.innerHTML = '<h2>Experience</h2><label for="role">Role</label><input id="role" name="role" type="text" required><button id="submit">Submit Application</button>'; }));
+    const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => 'capture.png' };
+    const report = await runDryRunOnPage(page, scanMap, { answerSetId: 'dummy', postingKey: 'test|1', answers: [{ questionKey: 's1:f1', value: 'Ana' }, { questionKey: 's2:f1', value: 'Dev' }] }, store, { humanPace: true, sectionWaitMs: 50 });
+    expect(report.status).toBe('submit_visible');
+    expect(await page.locator('[name="role"]').inputValue()).toBe('Dev');
   });
 });

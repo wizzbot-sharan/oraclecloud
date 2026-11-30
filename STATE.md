@@ -3,7 +3,7 @@ Status: DRAFT
 
 # Project state
 
-- **Phase/current stage:** Milestone 1 (Selected real-client dry run). Single-URL scanning and 4-tier Answer Resolution functionally complete for Milestone 1; ready for filler 2-part datepicker / multi-select updates and live dry-run.
+- **Phase/current stage:** Milestone 1 (Selected real-client dry run). Single-URL scanning, 4-tier Answer Resolution, and end-to-end dry-run fill (`job_413` `s1`–`s4` -> `submit_visible`) verified locally.
 - **Date:** 2026-11-30 (Asia/Kolkata).
 
 ## Done
@@ -25,13 +25,13 @@ Status: DRAFT
 
 ## In progress
 
-- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Single-URL scanning functionally complete for Milestone 1 (`job_413` & `job_12` rescans capture `options[]`, `multiple: true`, `datepicker` `parts`; `test/oracle-scan-phase.test.ts` 16/16 passing). Unseen-tenant variants remain Milestone 3.
-- [Task 004 manual test fill](tasks/004-manual-test-fill.md): `s1` (`job_413`) completed (`next_complete`); post-`Next` `sectionWaitMs` & `failure` reporting added. Pending: `fill-controls.mjs` 2-part `datepicker` + `multiple: true` support and full live dry-run to `Submit`.
-- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Resolver Upgrade implemented (`client_onboarding_details` 69-column scope, canonical normalizer, conditional branch gating, `multiple: true`, 2-part/Mon-YYYY dates, degree synonyms, `claude-haiku-5-5`). Verified `38/38` tests + live `AWL-45416` on `job_413` (`61` resolved, `0` unresolved; `resume_url` S3 `403` skipped gracefully).
+- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Single-URL scanning functionally complete for Milestone 1 (`job_413` & `job_12` rescans capture `options[]`, `multiple: true`, `datepicker` `parts`; `test/oracle-scan-phase.test.ts` 16/16 passing). Login flow (`src/oracle/login-phase.mjs`) updated for `/easy-apply/` URLs, custom email labels (`findEmailField` skipping `#honey-pot-1`), chevron `Next`, `"Decline"` cookie dialogs, and `easy_apply` -> `clickManualApply` redirect to `/section/1` (`17/17` tests).
+- [Task 004 manual test fill](tasks/004-manual-test-fill.md): Human-paced filling (`humanType`/`humanClick`), overlay-safe 2/3-part `datepicker`, `select` `multiple: true`, single-group preflight, non-datepicker-first repeatable writes, inline `profile-item-form`, pre-selected `Country` skip, `5s` post-`Next` wait, and `--client` `company_email` mode implemented. Live `TEST_EMAIL` dry-run on `job_413` reached `submit_visible` (`s1`:14, `s2`:16, `s3`:28, `s4`:2, `0` unmapped live; `Submit` unclicked); `job_414` re-run pending.
+- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Resolver Upgrade + `>=500`-option searchable comboboxes + onboarding-first names + `field-rules.mjs` + `parse:resumes` (`src/clients/resume-parser.mjs`, `scripts/parse-resumes.mjs`) + strict no-fallback CLI lookups (`resolve-cli.mjs`, `oracle-scan-cli.mjs`, `capture-posting.mjs`) implemented. Verified `corepack pnpm verify`.
 
 ## Next step
 
-- Update `fill-controls.mjs` for 2-part `datepicker` and `select` `multiple: true`, then run `fill:dry-run --headed` on `job_413` (`AWL-45416`) and inspect in `corepack pnpm viewer`.
+- Re-scan `job_416` (`emvo-4790`) to verify `/easy-apply/` login, re-run `fill:dry-run` on `job_414` or with `--client <id>` (`company_email` mode), then proceed to Milestone 2.
 
 ## Open questions and blockers
 

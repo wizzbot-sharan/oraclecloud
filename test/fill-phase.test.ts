@@ -188,4 +188,209 @@ describe('synthetic dry-run fill', () => {
     expect(await page.locator('[name="city"]').inputValue()).toBe('Oak Creek');
     expect(await page.locator('[name="region2"]').inputValue()).toBe('WI');
   });
+
+  it('fills a zero-size checkbox inside an opened timeline-form repeater', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <h3>Experience</h3>
+        <button id="add-exp" type="button">Add Experience</button>
+        <div id="mount"></div>
+      </main>
+    `);
+    await page.evaluate(() => {
+      document.querySelector('#add-exp')?.addEventListener('click', () => {
+        document.querySelector('#mount')!.innerHTML = `
+          <div class="standard-apply-flow-timeline-form">
+            <div class="input-row">
+              <label class="input-row__label">Employer Name</label>
+              <input name="employerName" type="text">
+            </div>
+            <div class="input-row__control-item">
+              <input id="cur-job" name="af-checkbox-currentJobFlag-57" type="checkbox" style="width:0;height:0;opacity:0">
+              <label for="cur-job">Current Job</label>
+            </div>
+            <button type="button" class="save-btn">Save</button>
+            <button type="button" class="cancel-btn">Cancel</button>
+          </div>
+        `;
+        document.querySelector('.cancel-btn')?.addEventListener('click', () => {
+          document.querySelector('#mount')!.innerHTML = '';
+        });
+        document.querySelector('.save-btn')?.addEventListener('click', () => {
+          (window as unknown as { savedExp?: boolean }).savedExp = (document.querySelector('#cur-job') as HTMLInputElement).checked;
+          document.querySelector('#mount')!.innerHTML = '';
+        });
+      });
+    });
+
+    const expSection = {
+      key: 's1',
+      sectionTitle: 'Application',
+      fields: [],
+      conditionalBranches: [],
+      repeatableGroups: [
+        {
+          key: 's1:r1',
+          triggerButtonText: 'Add Experience',
+          containerType: 'timeline-form',
+          context: { sectionTitle: 'Application', heading: 'Experience' },
+          subFields: [
+            { key: 's1:r1:f1', label: 'Employer Name', type: 'text', required: false, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="employerName"]' } },
+            { key: 's1:r1:f2', label: 'Current Job', type: 'checkbox', required: false, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="af-checkbox-currentJobFlag-57"]' } }
+          ]
+        }
+      ]
+    };
+
+    const res = await dryRunFillCurrentSection(page, expSection, [
+      { questionKey: 's1:r1:f1', entryKey: 'exp-1', value: 'Acme Corp' },
+      { questionKey: 's1:r1:f2', entryKey: 'exp-1', value: true }
+    ]);
+    expect(res.filledKeys).toEqual(['s1:r1:f1', 's1:r1:f2']);
+    expect(await page.evaluate(() => (window as unknown as { savedExp?: boolean }).savedExp)).toBe(true);
+  });
+
+  it('probes each repeatable group once and writes non-datepicker fields before datepickers', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <h3>Experience</h3>
+        <button id="add-exp" type="button">Add Experience</button>
+        <div id="mount"></div>
+      </main>
+    `);
+    await page.evaluate(() => {
+      const w = window as unknown as { triggerClicks?: number; writeOrder?: string[] };
+      w.triggerClicks = 0;
+      w.writeOrder = [];
+      document.querySelector('#add-exp')?.addEventListener('click', () => {
+        w.triggerClicks = (w.triggerClicks || 0) + 1;
+        document.querySelector('#mount')!.innerHTML = `
+          <div class="standard-apply-flow-timeline-form">
+            <div class="datepicker-row">
+              <div class="input-row__label">Start Date</div>
+              <input id="month-startDate" name="startDate" type="text">
+              <input id="year-startDate" name="startDate" type="text">
+            </div>
+            <div class="input-row">
+              <div class="input-row__label">Employer Name</div>
+              <input name="employerName" type="text">
+            </div>
+            <button type="button" class="save-btn">Save</button>
+            <button type="button" class="cancel-btn">Cancel</button>
+          </div>
+        `;
+        document.querySelector('[name="employerName"]')?.addEventListener('input', () => { w.writeOrder?.push('employer'); });
+        document.querySelector('#month-startDate')?.addEventListener('input', () => { w.writeOrder?.push('date'); });
+        document.querySelector('.cancel-btn')?.addEventListener('click', () => { document.querySelector('#mount')!.innerHTML = ''; });
+        document.querySelector('.save-btn')?.addEventListener('click', () => { document.querySelector('#mount')!.innerHTML = ''; });
+      });
+    });
+
+    const expSection = {
+      key: 's1',
+      sectionTitle: 'Application',
+      fields: [],
+      conditionalBranches: [],
+      repeatableGroups: [
+        {
+          key: 's1:r1',
+          triggerButtonText: 'Add Experience',
+          containerType: 'timeline-form',
+          context: { sectionTitle: 'Application', heading: 'Experience' },
+          subFields: [
+            { key: 's1:r1:f1', label: 'Start Date', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '.datepicker-row:has([name="startDate"])' } },
+            { key: 's1:r1:f2', label: 'Employer Name', type: 'text', context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="employerName"]' } }
+          ]
+        }
+      ]
+    };
+
+    await dryRunFillCurrentSection(page, expSection, [
+      { questionKey: 's1:r1:f1', entryKey: 'exp-1', value: { month: '01', year: '2026' } },
+      { questionKey: 's1:r1:f2', entryKey: 'exp-1', value: 'Acme' },
+      { questionKey: 's1:r1:f1', entryKey: 'exp-2', value: { month: '05', year: '2024' } },
+      { questionKey: 's1:r1:f2', entryKey: 'exp-2', value: 'Beta' }
+    ]);
+
+    const stats = await page.evaluate(() => ({
+      triggerClicks: (window as unknown as { triggerClicks?: number }).triggerClicks,
+      writeOrder: (window as unknown as { writeOrder?: string[] }).writeOrder
+    }));
+    // 2 preflight passes per unique group + 2 entry writes = 4 (instead of 2x2+2 = 6)
+    expect(stats.triggerClicks).toBe(4);
+    expect(stats.writeOrder).toEqual(['employer', 'date', 'employer', 'date']);
+  });
+
+  it('fills an inline profile-item-form repeater without requiring a dialog ancestor', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <h3>Education</h3>
+        <button id="add-edu" type="button">Add Education</button>
+        <div id="edu-mount"></div>
+      </main>
+    `);
+    await page.evaluate(() => {
+      document.querySelector('#add-edu')?.addEventListener('click', () => {
+        document.querySelector('#edu-mount')!.innerHTML = `
+          <div class="profile-item-content">
+            <div class="input-row">
+              <div class="input-row__label">Major</div>
+              <input name="major" type="text">
+            </div>
+            <button type="button" class="save-btn">Save</button>
+            <button type="button" class="cancel-btn">Cancel</button>
+          </div>
+        `;
+        document.querySelector('.cancel-btn')?.addEventListener('click', () => { document.querySelector('#edu-mount')!.innerHTML = ''; });
+        document.querySelector('.save-btn')?.addEventListener('click', () => {
+          (window as unknown as { savedMajor?: string }).savedMajor = (document.querySelector('[name="major"]') as HTMLInputElement).value;
+          document.querySelector('#edu-mount')!.innerHTML = '';
+        });
+      });
+    });
+
+    const eduSection = {
+      key: 's1',
+      sectionTitle: 'Application',
+      fields: [],
+      conditionalBranches: [],
+      repeatableGroups: [
+        {
+          key: 's1:r1',
+          triggerButtonText: 'Add Education',
+          containerType: 'profile-item-form',
+          context: { sectionTitle: 'Application', heading: 'Education' },
+          subFields: [
+            { key: 's1:r1:f1', label: 'Major', type: 'text', context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="major"]' } }
+          ]
+        }
+      ]
+    };
+
+    const res = await dryRunFillCurrentSection(page, eduSection, [
+      { questionKey: 's1:r1:f1', entryKey: 'edu-1', value: 'Computer Science' }
+    ]);
+    expect(res.filledKeys).toEqual(['s1:r1:f1']);
+    expect(await page.evaluate(() => (window as unknown as { savedMajor?: string }).savedMajor)).toBe('Computer Science');
+  });
+
+  it('skips pre-selected Country when it already matches the target value', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <h3>Address</h3>
+        <div class="input-row"><label class="input-row__label input-row__label--required">Country *</label><div class="cx-select-container"><input name="country" role="combobox" value="United States" readonly></div></div>
+        <button>Submit</button>
+      </main>
+    `);
+    const countrySection = section([
+      { key: 's1:f1', id: 'country', name: 'country', label: 'Country *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Address' }, locatorHints: { selector: 'input[name="country"]' } }
+    ]);
+    const res = await dryRunFillCurrentSection(page, countrySection, [{ questionKey: 's1:f1', value: 'United States' }]);
+    expect(res.filledKeys).toEqual(['s1:f1']);
+    expect(await page.locator('[name="country"]').inputValue()).toBe('United States');
+  });
 });

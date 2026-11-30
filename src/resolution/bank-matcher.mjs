@@ -98,7 +98,9 @@ function validateBankAnswer(field, storedValue) {
   if (['radio', 'radio_pills', 'select'].includes(field.type)) {
     const stringVal = String(storedValue).trim();
     if (field.options?.length) {
-      return reconcileChoice(stringVal, field.options);
+      const reconciled = reconcileChoice(stringVal, field.options);
+      if (reconciled) return reconciled;
+      return field.type === 'select' && field.options.length >= 500 ? (stringVal || null) : null;
     }
     return stringVal || null;
   }

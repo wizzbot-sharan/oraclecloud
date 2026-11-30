@@ -104,4 +104,39 @@ describe('private dummy answer store', () => {
     const { answerSetId } = await store.save({ testClientKey: 'test-client-1', testEmail: 'dummy@example.test', scanFile: f.scanFile, answers });
     expect((await store.load(answerSetId, { testEmail: 'dummy@example.test' })).answerSet.answers).toEqual(answers);
   });
+
+  it('allows non-empty string outside 500-option truncated select list while rejecting empty or <500 out-of-list values', async () => {
+    const f = await fixture();
+    const map = JSON.parse(await readFile(join(f.scanDirectory, f.scanFile), 'utf8'));
+    map.sections[0].fields.push(
+      { key: 's1:f5', label: 'School', type: 'select', options: Array.from({ length: 500 }, (_, i) => `Opt ${i}`) },
+      { key: 's1:f6', label: 'Degree', type: 'select', options: ["Bachelor's Degree", "Master's Degree"] }
+    );
+    await writeFile(join(f.scanDirectory, f.scanFile), JSON.stringify(map));
+    const store = createTestAnswerStore({ directory: f.directory, scanDirectory: f.scanDirectory });
+
+    const { answerSetId } = await store.save({
+      testClientKey: 'test-client-1',
+      testEmail: 'dummy@example.test',
+      scanFile: f.scanFile,
+      answers: [{ questionKey: 's1:f5', value: 'University of Texas' }]
+    });
+    expect((await store.load(answerSetId, { testEmail: 'dummy@example.test' })).answerSet.answers).toEqual([
+      { questionKey: 's1:f5', value: 'University of Texas' }
+    ]);
+
+    await expect(store.save({
+      testClientKey: 'test-client-1',
+      testEmail: 'dummy@example.test',
+      scanFile: f.scanFile,
+      answers: [{ questionKey: 's1:f5', value: '   ' }]
+    })).rejects.toThrow('invalid_choice');
+
+    await expect(store.save({
+      testClientKey: 'test-client-1',
+      testEmail: 'dummy@example.test',
+      scanFile: f.scanFile,
+      answers: [{ questionKey: 's1:f6', value: 'Not In List' }]
+    })).rejects.toThrow('invalid_choice');
+  });
 });

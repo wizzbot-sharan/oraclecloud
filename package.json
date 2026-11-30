@@ -23,6 +23,7 @@
     "scan": "node scripts/oracle-scan-cli.mjs",
     "sync:jobs": "node scripts/sync-jobs.mjs",
     "sync:clients": "node scripts/sync-clients.mjs",
+    "parse:resumes": "node scripts/parse-resumes.mjs",
     "resolve": "node scripts/resolve-cli.mjs",
     "fill:dry-run": "node scripts/oracle-fill-cli.mjs",
     "viewer": "node scripts/serve-viewer.mjs",
@@ -39,5 +40,8 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
     "vitest": "5.1.1"
+  },
+  "dependencies": {
+    "pdf-parse": "^2.4.5"
   }
 }

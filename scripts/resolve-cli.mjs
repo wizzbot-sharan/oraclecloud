@@ -57,11 +57,11 @@ async function loadDataFromDb(applywizzId) {
 
   try {
     // 1. resume_parsed
-    const resumeRes = await client.query('SELECT * FROM public.resume_parsed WHERE applywizz_id = $1 LIMIT 1', [applywizzId]);
+    const resumeRes = await client.query('SELECT * FROM public.resume_parsed WHERE LOWER(applywizz_id) = LOWER($1) LIMIT 1', [applywizzId]);
     // 2. client_onboarding_details (unified onboarding table)
-    const onboardingRes = await client.query('SELECT * FROM public.client_onboarding_details WHERE applywizz_id = $1 LIMIT 1', [applywizzId]);
+    const onboardingRes = await client.query('SELECT * FROM public.client_onboarding_details WHERE LOWER(applywizz_id) = LOWER($1) LIMIT 1', [applywizzId]);
     // 3. question_bank
-    const bankRes = await client.query('SELECT * FROM public.question_bank WHERE applywizz_id = $1', [applywizzId]);
+    const bankRes = await client.query('SELECT * FROM public.question_bank WHERE LOWER(applywizz_id) = LOWER($1)', [applywizzId]);
     // 4. reference_metadata
     const metaRes = await client.query("SELECT payload FROM public.reference_metadata WHERE key = 'oracle_us_locations' LIMIT 1");
 
@@ -86,8 +86,9 @@ async function loadDataFromDb(applywizzId) {
 /**
  * Main resolution CLI entry point
  * @param {string[]} args
+ * @param {{ loadDataFromDbFn?: (applywizzId: string) => Promise<any> }} [options]
  */
-export async function main(args) {
+export async function main(args, options = {}) {
   const clientIdx = args.indexOf('--client');
   const urlIdx = args.indexOf('--url');
   const jobKeyIdx = args.indexOf('--job-key');
@@ -100,7 +101,7 @@ export async function main(args) {
   }
 
   const applywizzId = clientArg.trim();
-  const isOffline = args.includes('--offline') || !process.env.DATABASE_URL;
+  const isOffline = args.includes('--offline');
 
   if (!urlArg && jobKeyArg) {
     if (isOffline) throw new Error('offline_mode_requires_url_flag');
@@ -135,15 +136,20 @@ export async function main(args) {
 
   if (!isOffline) {
     console.log(`Connecting to database to load candidate: ${applywizzId}...`);
-    const dbData = await loadDataFromDb(applywizzId);
-    if (!dbData.rawCandidateData.resumeParsed || (!dbData.rawCandidateData.clientOnboarding && !dbData.rawCandidateData.clientProfile)) {
-      console.warn(`Candidate ${applywizzId} not found in DB. Falling back to synthetic fixtures.`);
-    } else {
-      rawCandidateData = dbData.rawCandidateData;
-      candidateBankRows = dbData.candidateBankRows;
-      locationMetadata = dbData.locationMetadata;
-      dbClient = dbData.dbClient;
+    const loader = options.loadDataFromDbFn || loadDataFromDb;
+    const dbData = await loader(applywizzId);
+    const hasResume = Boolean(dbData.rawCandidateData.resumeParsed);
+    const hasOnboarding = Boolean(dbData.rawCandidateData.clientOnboarding || dbData.rawCandidateData.clientProfile);
+    if (!hasResume || !hasOnboarding) {
+      if (dbData.dbClient) await dbData.dbClient.end();
+      if (!hasResume && !hasOnboarding) throw new Error(`candidate_not_found: ${applywizzId}`);
+      if (!hasResume) throw new Error(`missing_resume_parsed: ${applywizzId}`);
+      throw new Error(`missing_client_onboarding: ${applywizzId}`);
     }
+    rawCandidateData = dbData.rawCandidateData;
+    candidateBankRows = dbData.candidateBankRows;
+    locationMetadata = dbData.locationMetadata;
+    dbClient = dbData.dbClient;
   }
 
   console.log(`Resolving questions for URL: ${url}`);

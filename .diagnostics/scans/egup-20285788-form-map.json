@@ -1,0 +1,2048 @@
+{
+  "schemaVersion": 2,
+  "url": "https://egup.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/20285788/apply/section/1",
+  "pageTitle": "Industrial DC Services Engineer - Texas - Vertiv Careers",
+  "topology": "single-page",
+  "totalSections": 1,
+  "totalFields": 24,
+  "sections": [
+    {
+      "key": "s1",
+      "stepNumber": 1,
+      "sectionTitle": "Job application form",
+      "fields": [
+        {
+          "id": "phoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "phone",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "parts": [
+            {
+              "label": "Country code",
+              "type": "select",
+              "locatorHints": {
+                "selector": ".phone-row input[role=\"combobox\"]"
+              }
+            },
+            {
+              "label": "Phone Number",
+              "type": "tel",
+              "locatorHints": {
+                "selector": ".phone-row input[type=\"tel\"]"
+              }
+            }
+          ],
+          "locatorHints": {
+            "selector": ".phone-row"
+          },
+          "key": "s1:f1"
+        },
+        {
+          "id": "Select the races you identify with.",
+          "name": "Select the races you identify with.",
+          "label": "Select the races you identify with.",
+          "type": "checkbox_group",
+          "required": false,
+          "options": [
+            "American Indian or Alaska Native",
+            "Asian",
+            "Black or African American",
+            "Native Hawaiian or other Pacific Islander",
+            "White"
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "locatorHints": {
+            "selector": ".input-row--radiogroup[role=\"group\"]"
+          },
+          "key": "s1:f2"
+        },
+        {
+          "id": "title",
+          "name": "title",
+          "label": "Title",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "options": [
+            "Doctor",
+            "Miss",
+            "Mr.",
+            "Mrs.",
+            "Ms."
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"title\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f3"
+        },
+        {
+          "id": "300008659474812",
+          "name": "300008659474812",
+          "label": "How did you come to know about this opportunity?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Employee Referral",
+            "Career Site",
+            "LinkedIn/Job Portal",
+            "Recruitment Agency",
+            "Other"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300008659474812\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f4"
+        },
+        {
+          "id": "300005714603083",
+          "name": "300005714603083",
+          "label": "Are you over the age of 18?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300005714603083\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f5"
+        },
+        {
+          "id": "300001213788905",
+          "name": "300001213788905",
+          "label": "Have you ever worked as an employee for Vertiv, or any other Vertiv Legal Entity?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001213788905\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f6"
+        },
+        {
+          "id": "300001213788902",
+          "name": "300001213788902",
+          "label": "Have you ever worked as a contractor for Vertiv (currently or previously)?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001213788902\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f7"
+        },
+        {
+          "id": "300001162624927",
+          "name": "300001162624927",
+          "label": "Will you now or in the future require Vertiv to help you obtain an employment visa?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300001162624927\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f8"
+        },
+        {
+          "id": "Do you have a disability?",
+          "name": "Do you have a disability?",
+          "label": "Do you have a disability?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Voluntary Self-Identification of Disability"
+          },
+          "required": false,
+          "options": [
+            "Yes, I have a disability, or have had one in the past",
+            "No, I do not have a disability and have not had one in the past",
+            "I do not want to answer"
+          ],
+          "locatorHints": {
+            "selector": ".input-row:has(.input-row__label:has-text(\"Do you have a disability?\"))",
+            "role": "radiogroup"
+          },
+          "key": "s1:f9"
+        },
+        {
+          "id": "country-codes-dropdownphoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"phoneNumber\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f10"
+        },
+        {
+          "id": "nationality-25",
+          "name": "nationality",
+          "label": "Nationality",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Extra Information"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"nationality\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Andorran",
+            "Emirati",
+            "Afghan",
+            "Antiguan",
+            "Albanian",
+            "Armenian",
+            "Angolan",
+            "Argentine",
+            "Austrian",
+            "Australian",
+            "Azerbaijani",
+            "Bosnian",
+            "Barbadian",
+            "Bangladeshi",
+            "Belgian",
+            "Burkinabe",
+            "Bulgarian",
+            "Bahraini",
+            "Burundian",
+            "Beninese",
+            "Bermudan",
+            "Bruneian",
+            "Bolivian",
+            "Brazilian",
+            "Bahamian",
+            "Bhutanese",
+            "Botswana",
+            "Belarusian",
+            "Belizean",
+            "Canadian",
+            "Congolese (Democratic Republic)",
+            "Central African",
+            "Congolese (Republic)",
+            "Swiss",
+            "Ivoirian",
+            "Chilean",
+            "Cameroonian",
+            "Chinese",
+            "Colombian",
+            "Costa Rican",
+            "Cuban",
+            "Cape Verdean",
+            "Cypriot",
+            "Czech",
+            "German",
+            "Djiboutian",
+            "Danish",
+            "Dominican (Dominica)",
+            "Dominican (Dominican Republic)",
+            "Algerian",
+            "Ecuadorian",
+            "Estonian",
+            "Egyptian",
+            "Sahrawi",
+            "Eritrean",
+            "Spanish",
+            "Ethiopian",
+            "Finnish",
+            "Fijian",
+            "Micronesian",
+            "French",
+            "Gabonese",
+            "British",
+            "Grenadian",
+            "Georgian",
+            "Ghanaian",
+            "Gibraltarian",
+            "Gambian",
+            "Guinean (Guinea)",
+            "Equatorial Guinean",
+            "Greek",
+            "Guatemalan",
+            "Guinean (Guinea-Bissau)",
+            "Guyanese",
+            "Hong Kong (Chinese)",
+            "Honduran",
+            "Croatian",
+            "Haitian",
+            "Hungarian",
+            "Indonesian",
+            "Irish",
+            "Israeli",
+            "Indian",
+            "Iraqi",
+            "Iranian",
+            "Icelandic",
+            "Italian",
+            "Jamaican",
+            "Jordanian",
+            "Japanese",
+            "Kenyan",
+            "Kyrgyzstani",
+            "Cambodian",
+            "Kiribati",
+            "Comoran",
+            "Kittitian",
+            "North Korean",
+            "South Korean",
+            "Kosovar",
+            "Kuwaiti",
+            "Kazakhstani",
+            "Laotian",
+            "Lebanese",
+            "Saint Lucian",
+            "Liechtensteiner",
+            "Sri Lankan",
+            "Liberian",
+            "Basotho",
+            "Lithuanian",
+            "Luxembourg",
+            "Latvian",
+            "Libyan",
+            "Moroccan",
+            "Monegasque",
+            "Moldovan",
+            "Montenegrin",
+            "Malagasy",
+            "Marshallese",
+            "Macedonian",
+            "Malian",
+            "Burmese",
+            "Mongolian",
+            "Mauritanian",
+            "Maltese",
+            "Mauritian",
+            "Maldivian",
+            "Malawian",
+            "Mexican",
+            "Malaysian",
+            "Mozambican",
+            "Namibian",
+            "Nigerien",
+            "Nigerian",
+            "Nicaraguan",
+            "Dutch",
+            "Norwegian",
+            "Nepalese",
+            "Nauruan",
+            "New Zealand",
+            "Omani",
+            "Panamanian",
+            "Peruvian",
+            "Papua New Guinean",
+            "Filipino",
+            "Pakistani",
+            "Polish",
+            "Puerto Rican",
+            "Palestinian",
+            "Portuguese",
+            "Palauan",
+            "Paraguayan",
+            "Qatari",
+            "Romanian",
+            "Serbian",
+            "Russian",
+            "Rwandan",
+            "Saudi",
+            "Solomon Islander",
+            "Seychellois",
+            "Sudanese",
+            "Swedish",
+            "Singapore",
+            "Saint Helenian",
+            "Slovenian",
+            "Slovak",
+            "Sierra Leonan",
+            "Sammarinese",
+            "Senegalese",
+            "Somali",
+            "Surinamese",
+            "Sao Tomean",
+            "Salvadoran",
+            "Syrian",
+            "Swazi",
+            "Chadian",
+            "Togolese",
+            "Thai",
+            "Tajikistani",
+            "Timorese",
+            "Turkmen",
+            "Tunisian",
+            "Tongan",
+            "Turkish",
+            "Trinidadian",
+            "Tuvaluan",
+            "Taiwanese",
+            "Tanzanian",
+            "Ukrainian",
+            "Ugandan",
+            "American",
+            "Uruguayan",
+            "Uzbekistani",
+            "Vatican Citizen",
+            "Saint Vincentian",
+            "Venezuelan",
+            "Virgin Islander",
+            "Vietnamese",
+            "Ni-Vanuatu",
+            "Samoan",
+            "Yemeni",
+            "South African",
+            "Zambian",
+            "Zimbabwean"
+          ],
+          "key": "s1:f11"
+        },
+        {
+          "id": "DualCitizenship-26",
+          "name": "DualCitizenship",
+          "label": "Please specify dual citizenship if applicable",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Extra Information"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"DualCitizenship\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Not Applicable",
+            "Andorran",
+            "Emirati",
+            "Afghan",
+            "Antiguan",
+            "Albanian",
+            "Armenian",
+            "Angolan",
+            "Argentine",
+            "Austrian",
+            "Australian",
+            "Azerbaijani",
+            "Bosnian",
+            "Barbadian",
+            "Bangladeshi",
+            "Belgian",
+            "Burkinabe",
+            "Bulgarian",
+            "Bahraini",
+            "Burundian",
+            "Beninese",
+            "Bermudan",
+            "Bruneian",
+            "Bolivian",
+            "Brazilian",
+            "Bahamian",
+            "Bhutanese",
+            "Botswana",
+            "Belarusian",
+            "Belizean",
+            "Canadian",
+            "Congolese (Democratic Republic)",
+            "Central African",
+            "Congolese (Republic)",
+            "Swiss",
+            "Ivoirian",
+            "Chilean",
+            "Cameroonian",
+            "Chinese",
+            "Colombian",
+            "Costa Rican",
+            "Cuban",
+            "Cape Verdean",
+            "Cypriot",
+            "Czech",
+            "German",
+            "Djiboutian",
+            "Danish",
+            "Dominican (Dominica)",
+            "Dominican (Dominican Republic)",
+            "Algerian",
+            "Ecuadorian",
+            "Estonian",
+            "Egyptian",
+            "Sahrawi",
+            "Eritrean",
+            "Spanish",
+            "Ethiopian",
+            "Finnish",
+            "Fijian",
+            "Micronesian",
+            "French",
+            "Gabonese",
+            "British",
+            "Grenadian",
+            "Georgian",
+            "Ghanaian",
+            "Gibraltarian",
+            "Gambian",
+            "Guinean (Guinea)",
+            "Equatorial Guinean",
+            "Greek",
+            "Guatemalan",
+            "Guinean (Guinea-Bissau)",
+            "Guyanese",
+            "Hong Kong (Chinese)",
+            "Honduran",
+            "Croatian",
+            "Haitian",
+            "Hungarian",
+            "Indonesian",
+            "Irish",
+            "Israeli",
+            "Indian",
+            "Iraqi",
+            "Iranian",
+            "Icelandic",
+            "Italian",
+            "Jamaican",
+            "Jordanian",
+            "Japanese",
+            "Kenyan",
+            "Kyrgyzstani",
+            "Cambodian",
+            "Kiribati",
+            "Comoran",
+            "Kittitian",
+            "North Korean",
+            "South Korean",
+            "Kosovar",
+            "Kuwaiti",
+            "Kazakhstani",
+            "Laotian",
+            "Lebanese",
+            "Saint Lucian",
+            "Liechtensteiner",
+            "Sri Lankan",
+            "Liberian",
+            "Basotho",
+            "Lithuanian",
+            "Luxembourg",
+            "Latvian",
+            "Libyan",
+            "Moroccan",
+            "Monegasque",
+            "Moldovan",
+            "Montenegrin",
+            "Malagasy",
+            "Marshallese",
+            "Macedonian",
+            "Malian",
+            "Burmese",
+            "Mongolian",
+            "Mauritanian",
+            "Maltese",
+            "Mauritian",
+            "Maldivian",
+            "Malawian",
+            "Mexican",
+            "Malaysian",
+            "Mozambican",
+            "Namibian",
+            "Nigerien",
+            "Nigerian",
+            "Nicaraguan",
+            "Dutch",
+            "Norwegian",
+            "Nepalese",
+            "Nauruan",
+            "New Zealand",
+            "Omani",
+            "Panamanian",
+            "Peruvian",
+            "Papua New Guinean",
+            "Filipino",
+            "Pakistani",
+            "Polish",
+            "Puerto Rican",
+            "Palestinian",
+            "Portuguese",
+            "Palauan",
+            "Paraguayan",
+            "Qatari",
+            "Romanian",
+            "Serbian",
+            "Russian",
+            "Rwandan",
+            "Saudi",
+            "Solomon Islander",
+            "Seychellois",
+            "Sudanese",
+            "Swedish",
+            "Singapore",
+            "Saint Helenian",
+            "Slovenian",
+            "Slovak",
+            "Sierra Leonan",
+            "Sammarinese",
+            "Senegalese",
+            "Somali",
+            "Surinamese",
+            "Sao Tomean",
+            "Salvadoran",
+            "Syrian",
+            "Swazi",
+            "Chadian",
+            "Togolese",
+            "Thai",
+            "Tajikistani",
+            "Timorese",
+            "Turkmen",
+            "Tunisian",
+            "Tongan",
+            "Turkish",
+            "Trinidadian",
+            "Tuvaluan",
+            "Taiwanese",
+            "Tanzanian",
+            "Ukrainian",
+            "Ugandan",
+            "American",
+            "Uruguayan",
+            "Uzbekistani",
+            "Vatican Citizen",
+            "Saint Vincentian",
+            "Venezuelan",
+            "Virgin Islander",
+            "Vietnamese",
+            "Ni-Vanuatu",
+            "Samoan",
+            "Yemeni",
+            "South African",
+            "Zambian",
+            "Zimbabwean"
+          ],
+          "key": "s1:f12"
+        },
+        {
+          "id": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD-9",
+          "name": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD",
+          "label": "Veteran Status",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Veteran Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_VETERAN_STATUS-STANDARD\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "I identify as one or more of the classifications of protected Veterans Listed.",
+            "I am not a protected Veteran.",
+            "I decline to disclose my protected Veteran status."
+          ],
+          "key": "s1:f13"
+        },
+        {
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-12",
+          "name": "US-STANDARD-ORA_GENDER-STANDARD",
+          "label": "Gender",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_GENDER-STANDARD\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Female",
+            "Male",
+            "Nonbinary"
+          ],
+          "key": "s1:f14"
+        },
+        {
+          "id": "lastName-18",
+          "name": "lastName",
+          "label": "Last/Family Name (Please enter with letters a-z, capital letters A-Z and the characters - or ‘ only. Accented and other special characters will not be recognized)",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"lastName\"]"
+          },
+          "key": "s1:f15"
+        },
+        {
+          "id": "firstName-19",
+          "name": "firstName",
+          "label": "First/Given Name (Please enter with letters a-z, capital letters A-Z and the characters - or ‘ only. Accented and other special characters will not be recognized)",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"firstName\"]"
+          },
+          "key": "s1:f16"
+        },
+        {
+          "id": "middleNames-21",
+          "name": "middleNames",
+          "label": "Middle Name (Please use to provide any further names)",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"middleNames\"]"
+          },
+          "key": "s1:f17"
+        },
+        {
+          "id": "knownAs-22",
+          "name": "knownAs",
+          "label": "Preferred Name (Please enter with letters a-z, capital letters A-Z and the characters - or ‘ only. Accented and other special characters will not be recognized)",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"knownAs\"]"
+          },
+          "key": "s1:f18"
+        },
+        {
+          "id": "email-23",
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"email\"]"
+          },
+          "key": "s1:f19"
+        },
+        {
+          "id": "attachment-upload-4",
+          "name": "attachment-upload",
+          "label": "Upload Resume",
+          "type": "file",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          },
+          "key": "s1:f20"
+        },
+        {
+          "id": "attachment-upload-5",
+          "name": "attachment-upload",
+          "label": "Upload Cover Letter",
+          "type": "file",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          },
+          "key": "s1:f21"
+        },
+        {
+          "id": "dq-option-4",
+          "name": "dq-option-4",
+          "label": "I am Hispanic or Latino.",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"dq-option-4\"]"
+          },
+          "key": "s1:f22"
+        },
+        {
+          "id": "job-alerts-checkbox",
+          "name": "job-alerts-checkbox",
+          "label": "I agree to receive updates about new job opportunities.",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"job-alerts-checkbox\"]"
+          },
+          "key": "s1:f23"
+        },
+        {
+          "id": "fullName-6",
+          "name": "fullName",
+          "label": "Full Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "E-Signature"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"fullName\"]"
+          },
+          "key": "s1:f24"
+        }
+      ],
+      "conditionalBranches": [],
+      "repeatableGroups": [
+        {
+          "entityName": "Links",
+          "triggerButtonText": "Add Another Link",
+          "containerType": "inline-links",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "subFields": [
+            {
+              "id": "siteLink",
+              "name": "siteLink",
+              "label": "Link URL",
+              "type": "url",
+              "required": false,
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Supporting Documents and URLs",
+                "parentKey": "s1:r1"
+              },
+              "locatorHints": {
+                "selector": "input[type=\"url\"][name^=\"siteLink-\"]"
+              },
+              "key": "s1:r1:f1"
+            }
+          ],
+          "key": "s1:r1"
+        },
+        {
+          "entityName": "Experience",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Work and Education History"
+          },
+          "triggerButtonText": "Add Experience",
+          "containerType": "timeline-form",
+          "saveButtonLabel": "Add Experience",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-29",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-startDate-29"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-startDate-29"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              },
+              "key": "s1:r2:f1"
+            },
+            {
+              "id": "month-endDate-30",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-endDate-30"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-endDate-30"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              },
+              "key": "s1:r2:f2"
+            },
+            {
+              "id": "contactSupervisorFlag",
+              "name": "contactSupervisorFlag",
+              "label": "OK to Contact Supervisor",
+              "type": "radio_pills",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "options": [
+                "No",
+                "Yes"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"contactSupervisorFlag\"]",
+                "role": "radiogroup"
+              },
+              "key": "s1:r2:f3"
+            },
+            {
+              "id": "jobFamilyId-33",
+              "name": "jobFamilyId",
+              "label": "Job Family",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"jobFamilyId\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Account Management",
+                "Account Management (Direct Sales)",
+                "Accounting",
+                "Administrative Support",
+                "Architecture",
+                "Artificial Intelligence",
+                "BIM",
+                "Business Applications",
+                "Business Architects & Project Management Office",
+                "Business Line Management",
+                "Business Partnership",
+                "CSA Engineering",
+                "Category Management",
+                "Channel Sales",
+                "Chemical Engineering",
+                "Commercial Finance",
+                "Compliance",
+                "Contract Management",
+                "Corporate Development",
+                "Customer Service",
+                "Data Analytics",
+                "Data Science Analytics",
+                "Electrical & Electronics Engineering",
+                "Environmental Health & Safety",
+                "Executives",
+                "Facilities",
+                "Facilities Construction Project Management",
+                "Field Service",
+                "Finance",
+                "Finance Project Management",
+                "Financial Planning and Analysis",
+                "Firmware Engineering",
+                "General Counsel",
+                "General Management",
+                "General Sales",
+                "Global Intelligent Automation",
+                "Global Master Data Management",
+                "Global Master Data Management - IT",
+                "Global Real Estate",
+                "Global Responsible Business and Environmental Affairs",
+                "HR Generalist",
+                "HR Services",
+                "HRIS",
+                "HUB Site Operations",
+                "Human Resources Project Mgmt",
+                "IT Security",
+                "Information & Product Security",
+                "Infrastructure",
+                "Inside Sales",
+                "Integrated Communications",
+                "Intellectual Property",
+                "Internal Audit",
+                "Interns",
+                "Leadership Development Program",
+                "Learning",
+                "Logistics",
+                "Management - Operations",
+                "Management - Procurement",
+                "Management- Finance",
+                "Management- Information Technology",
+                "Management- Legal",
+                "Management- Marketing",
+                "Management- Products and Solutions - Engineering",
+                "Management- Quality",
+                "Management- Sales",
+                "Management- Services",
+                "Manufacturing - Engineering",
+                "Manufacturing - Production",
+                "Manufacturing Quality",
+                "Market Research & Intelligence",
+                "Marketing Operations",
+                "Marketing Programs",
+                "Marketing Project Management",
+                "Materials and Manufacturing Planning",
+                "Mechanical Engineering",
+                "Mechanical Engineering - Cold Plate",
+                "Mergers and Acquisitions",
+                "Operational Excellence",
+                "Operations Finance",
+                "Operations Project Mgmt.",
+                "Organizational Change",
+                "Pricing Management",
+                "Procurement",
+                "Product Management",
+                "Product Quality",
+                "Products and Solutions - Engineering Project Mgmt.",
+                "Program Management",
+                "Purchasing",
+                "Quality Data Science Analytics",
+                "Quality Management System",
+                "Reliability Engineering",
+                "SVP Corporate Strategy and Development",
+                "Sales Operations & Support",
+                "Sales Project Management",
+                "Service Operations",
+                "Service Support",
+                "Service Technical Support",
+                "Services Project Mgmt.",
+                "Services Sales",
+                "Software Engineering",
+                "Solutions Architecture",
+                "Strategic Marketing",
+                "Strategic Planning",
+                "Strategy and Transformation Project Mgmt.",
+                "Structural Engineering",
+                "Supplier Quality",
+                "Supply Base Management",
+                "Support HUBS",
+                "Talent Acquisition",
+                "Talent Management",
+                "Tax",
+                "Technical Project Mgmt. (IT)",
+                "Technical Publications",
+                "Technical Sales",
+                "Territory Sales",
+                "Test Engineering",
+                "Total Rewards",
+                "Training",
+                "Treasury",
+                "Vertiv Operating System",
+                "Warehousing"
+              ],
+              "key": "s1:r2:f4"
+            },
+            {
+              "id": "jobFunction-34",
+              "name": "jobFunction",
+              "label": "Job Function",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"jobFunction\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Sales",
+                "Services",
+                "Marketing",
+                "Products and Solutions - Engineering",
+                "Operations",
+                "Project Management",
+                "Strategy",
+                "Quality",
+                "Procurement",
+                "Information Technology",
+                "Finance",
+                "General Management",
+                "Human Resources",
+                "Facilities",
+                "Vertiv Operating System",
+                "Legal",
+                "Environmental Health & Safety",
+                "Support HUBS"
+              ],
+              "key": "s1:r2:f5"
+            },
+            {
+              "id": "employerName-27",
+              "name": "employerName",
+              "label": "Employer Name",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"employerName\"]"
+              },
+              "key": "s1:r2:f6"
+            },
+            {
+              "id": "jobTitle-28",
+              "name": "jobTitle",
+              "label": "Job Title",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"jobTitle\"]"
+              },
+              "key": "s1:r2:f7"
+            },
+            {
+              "id": "af-checkbox-currentJobFlag-31",
+              "name": "af-checkbox-currentJobFlag-31",
+              "label": "Current Job",
+              "type": "checkbox",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-currentJobFlag-31\"]"
+              },
+              "key": "s1:r2:f8"
+            },
+            {
+              "id": "businessType-32",
+              "name": "businessType",
+              "label": "Type of Business",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"businessType\"]"
+              },
+              "key": "s1:r2:f9"
+            },
+            {
+              "id": "otherJobFunction-35",
+              "name": "otherJobFunction",
+              "label": "Other Job Function",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"otherJobFunction\"]"
+              },
+              "key": "s1:r2:f10"
+            },
+            {
+              "id": "achievements-36",
+              "name": "achievements",
+              "label": "Achievements",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"achievements\"]"
+              },
+              "key": "s1:r2:f11"
+            },
+            {
+              "id": "startingPosition-37",
+              "name": "startingPosition",
+              "label": "Starting Position",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"startingPosition\"]"
+              },
+              "key": "s1:r2:f12"
+            },
+            {
+              "id": "supervisorName-38",
+              "name": "supervisorName",
+              "label": "Supervisor Name",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"supervisorName\"]"
+              },
+              "key": "s1:r2:f13"
+            },
+            {
+              "id": "supervisorTitle-39",
+              "name": "supervisorTitle",
+              "label": "Supervisor Title",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"supervisorTitle\"]"
+              },
+              "key": "s1:r2:f14"
+            },
+            {
+              "id": "supervisorEmail-40",
+              "name": "supervisorEmail",
+              "label": "Supervisor Email",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"supervisorEmail\"]"
+              },
+              "key": "s1:r2:f15"
+            },
+            {
+              "id": "supervisorPhone-41",
+              "name": "supervisorPhone",
+              "label": "Supervisor Phone",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"supervisorPhone\"]"
+              },
+              "key": "s1:r2:f16"
+            }
+          ],
+          "key": "s1:r2"
+        },
+        {
+          "entityName": "Education",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Work and Education History"
+          },
+          "triggerButtonText": "Add Education",
+          "containerType": "timeline-form",
+          "saveButtonLabel": "Add Education",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-46",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-startDate-46"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-startDate-46"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              },
+              "key": "s1:r3:f1"
+            },
+            {
+              "id": "month-endDate-47",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-endDate-47"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-endDate-47"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              },
+              "key": "s1:r3:f2"
+            },
+            {
+              "id": "month-dateAcquired-54",
+              "name": "dateAcquired",
+              "label": "Date Acquired",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-dateAcquired-54"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-dateAcquired-54"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"dateAcquired\"])"
+              },
+              "key": "s1:r3:f3"
+            },
+            {
+              "id": "month-projectedCompletionDate-57",
+              "name": "projectedCompletionDate",
+              "label": "Projected Completion Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-projectedCompletionDate-57"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-projectedCompletionDate-57"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"projectedCompletionDate\"])"
+              },
+              "key": "s1:r3:f4"
+            },
+            {
+              "id": "trmnlDegDiscpFlag",
+              "name": "trmnlDegDiscpFlag",
+              "label": "Terminal Degree for Discipline",
+              "type": "radio_pills",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "options": [
+                "No",
+                "Yes"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"trmnlDegDiscpFlag\"]",
+                "role": "radiogroup"
+              },
+              "key": "s1:r3:f5"
+            },
+            {
+              "id": "contentItemId-43",
+              "name": "contentItemId",
+              "label": "Degree",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Associate Degree",
+                "Associates of Arts",
+                "Associates of Science",
+                "Bachelor of Arts",
+                "Bachelor of Business Administration",
+                "Bachelor of Engineering",
+                "Bachelor of Science",
+                "Bachelor's Degree",
+                "Certificate",
+                "Diploma",
+                "Doctor of Philosophy",
+                "High School Diploma",
+                "Master of Arts Degree",
+                "Master of Business Administration",
+                "Master of Engineering",
+                "Master's Degree"
+              ],
+              "key": "s1:r3:f6"
+            },
+            {
+              "id": "educationalEstablishment-45",
+              "name": "educationalEstablishment",
+              "label": "School",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"educationalEstablishment\"]",
+                "role": "combobox"
+              },
+              "key": "s1:r3:f7"
+            },
+            {
+              "id": "countryCode-48",
+              "name": "countryCode",
+              "label": "Country",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              },
+              "key": "s1:r3:f8"
+            },
+            {
+              "id": "feeCurrency-65",
+              "name": "feeCurrency",
+              "label": "Fee Currency",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"feeCurrency\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Afghani",
+                "Algerian Dinar",
+                "Andorran Peseta",
+                "Arab Accounting Dinar",
+                "Argentine Peso",
+                "Armenian Dram",
+                "Aruban Guilder",
+                "Australian Dollar",
+                "Azerbaijanian Manat",
+                "Bahamian Dollar",
+                "Bahraini Dinar",
+                "Baht",
+                "Balboa",
+                "Barbados Dollar",
+                "Belarusian Ruble",
+                "Belgian Franc",
+                "Belize Dollar",
+                "Bermudian Dollar",
+                "Bolivar Soberano",
+                "Boliviano",
+                "Bond Markets Unit European Composite Unit (EURCO)",
+                "Bond Markets Unit European Monetary Unit (E.M.U.-6)",
+                "Bond Markets Unit European Unit of Account 17 (E.U.A.-17)",
+                "Bond Markets Unit European Unit of Account 17 (Obsolete)",
+                "Bond Markets Unit European Unit of Account 9 (E.U.A.-9)",
+                "Brazilian Real",
+                "Brunei Dollar",
+                "Bulgarian Lev",
+                "Bulgarian Lev (Obsolete)",
+                "Burundi Franc",
+                "CFA Franc BCEAO",
+                "CFA Franc BEAC",
+                "CFP Franc",
+                "Canadian Dollar",
+                "Cape Verde Escudo",
+                "Caribbean Guilder",
+                "Cayman Islands Dollar",
+                "Chilean Peso",
+                "Colombian Peso",
+                "Comoro Franc",
+                "Convertible Marks",
+                "Cordoba Oro",
+                "Costa Rican Colon",
+                "Croatian Dinar",
+                "Croatian Kuna",
+                "Cuban Peso",
+                "Cyprus Pound",
+                "Czech Koruna",
+                "Dalasi",
+                "Danish Krone",
+                "Denar",
+                "Deutsche Mark",
+                "Djibouti Franc",
+                "Dobra",
+                "Dominican Peso",
+                "Dong",
+                "Drachma",
+                "East Caribbean Dollar",
+                "Egyptian Pound",
+                "El Salvador Colon",
+                "Ethiopian Birr",
+                "Euro",
+                "European Currency Unit (E.C.U.)",
+                "Falkland Islands Pound",
+                "Fiji Dollar",
+                "Financial Rand",
+                "Forint",
+                "Franc Congolais",
+                "French Franc",
+                "Georgian Coupon",
+                "Ghana Cedi",
+                "Ghana Cedi (old)",
+                "Gibraltar Pound",
+                "Gold",
+                "Gourde",
+                "Guarani",
+                "Guinea Franc",
+                "Guinea-Bissau Peso",
+                "Guyana Dollar",
+                "Hong Kong Dollar",
+                "Hryvnia",
+                "Iceland Krona",
+                "Indian Rupee",
+                "Iranian Rial",
+                "Iraqi Dinar",
+                "Irish Pound",
+                "Italian Lira",
+                "Jamaican Dollar",
+                "Jordanian Dinar",
+                "Karbovanet",
+                "Kawacha",
+                "Kenyan Shilling",
+                "Kina",
+                "Kip",
+                "Kroon",
+                "Kuwaiti Dinar",
+                "Kwanza",
+                "Kyat",
+                "Lari",
+                "Latvian Lats",
+                "Latvian Ruble",
+                "Lebanese Pound",
+                "Lek",
+                "Lempira",
+                "Leone",
+                "Liberian Dollar",
+                "Libyan Dinar",
+                "Lilangeni",
+                "Loti",
+                "Luxembourg Franc",
+                "Malagasy Ariary",
+                "Malaysian Ringgit",
+                "Maltese Lira",
+                "Manat",
+                "Markka",
+                "Mauritius Rupee",
+                "Metical",
+                "Mexican Peso",
+                "Mexican Unidad de Inversion (UDI)",
+                "Moldovan Leu",
+                "Moroccan Dirham",
+                "Mvdol",
+                "Naira",
+                "Nakfa",
+                "Namibia Dollar",
+                "Nepalese Rupee",
+                "Netherlands Antillian Guilder",
+                "Netherlands Guilder",
+                "New Israeli Sheqel",
+                "New Kwanza",
+                "New Leone",
+                "New Romanian Leu",
+                "New Taiwan Dollar",
+                "New Turkish Lira",
+                "New Zaire",
+                "New Zealand Dollar",
+                "Ngultrum",
+                "No currency",
+                "North Korean Won",
+                "Norwegian Krone",
+                "Nuevo Sol",
+                "Ouguiya",
+                "Pa'anga",
+                "Pakistan Rupee",
+                "Palladium",
+                "Pataca",
+                "Peso Uruguayo",
+                "Philippine Peso",
+                "Platinum",
+                "Portuguese Escudo",
+                "Pound Sterling",
+                "Pula",
+                "Qatari Rial",
+                "Quetzal",
+                "Rand",
+                "Rial Omani",
+                "Riel",
+                "Rufiyaa",
+                "Rupiah",
+                "Russian Ruble",
+                "Russian Ruble (old)",
+                "Rwanda Franc",
+                "SDR",
+                "Saint Helena Pound",
+                "Saudi Riyal",
+                "Schilling",
+                "Serbian Dinar",
+                "Seychelles Rupee",
+                "Silver",
+                "Singapore Dollar",
+                "Slovak Koruna",
+                "Solomon Islands Dollar",
+                "Som",
+                "Somali Shilling",
+                "Somoni",
+                "South Sudanese Pound",
+                "Spanish Peseta",
+                "Special settlement currencies - Gold-Franc",
+                "Sri Lanka Rupee",
+                "Statistical",
+                "Sucre",
+                "Sudanese Pound",
+                "Suriname Dollar",
+                "Swedish Krona",
+                "Swiss Franc",
+                "Syrian Pound",
+                "Tajik Ruble",
+                "Taka",
+                "Tala",
+                "Tanzanian Shilling",
+                "Tenge",
+                "Testing",
+                "Timor Escudo",
+                "Tolar",
+                "Trinidad and Tobago Dollar",
+                "Tugrik",
+                "Tunisian Dinar",
+                "UAE Dirham",
+                "UIC Franc (special settlement currency)",
+                "US Dollar",
+                "US Dollar (next day)",
+                "US Dollar (same day)",
+                "Uganda Shilling",
+                "Unidad Previsional",
+                "Unidad de Fomento",
+                "Unidad de Valor Constante (UVC)",
+                "Unidad de Valor Real",
+                "Uruguay Peso en Unidades Indexadas",
+                "Uzbekistan Sum",
+                "Vatu",
+                "WIR Euro",
+                "WIR Franc",
+                "Won",
+                "Yemeni Rial",
+                "Yen",
+                "Yuan Renminbi",
+                "Yugoslavian Dinar",
+                "Yugoslavian Dinar (Obsolete)",
+                "Zambian Kwacha",
+                "Zimbabwe Dollar",
+                "Zimbabwe Gold",
+                "Zloty",
+                "Zloty (Obsolete)"
+              ],
+              "key": "s1:r3:f9"
+            },
+            {
+              "id": "major-44",
+              "name": "major",
+              "label": "Major",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"major\"]"
+              },
+              "key": "s1:r3:f10"
+            },
+            {
+              "id": "averageGrade-49",
+              "name": "averageGrade",
+              "label": "Average Grade",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"averageGrade\"]"
+              },
+              "key": "s1:r3:f11"
+            },
+            {
+              "id": "yearAcquired-50",
+              "name": "yearAcquired",
+              "label": "Year Acquired",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"yearAcquired\"]"
+              },
+              "key": "s1:r3:f12"
+            },
+            {
+              "id": "gpa-51",
+              "name": "gpa",
+              "label": "GPA",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"gpa\"]"
+              },
+              "key": "s1:r3:f13"
+            },
+            {
+              "id": "af-checkbox-graduatedFlag-52",
+              "name": "af-checkbox-graduatedFlag-52",
+              "label": "Graduated",
+              "type": "checkbox",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-graduatedFlag-52\"]"
+              },
+              "key": "s1:r3:f14"
+            },
+            {
+              "id": "educator-55",
+              "name": "educator",
+              "label": "Educator",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"educator\"]"
+              },
+              "key": "s1:r3:f15"
+            },
+            {
+              "id": "minor-56",
+              "name": "minor",
+              "label": "Minor",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"minor\"]"
+              },
+              "key": "s1:r3:f16"
+            },
+            {
+              "id": "fee-58",
+              "name": "fee",
+              "label": "Fee",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"fee\"]"
+              },
+              "key": "s1:r3:f17"
+            },
+            {
+              "id": "completedAmount-59",
+              "name": "completedAmount",
+              "label": "Completed Amount",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"completedAmount\"]"
+              },
+              "key": "s1:r3:f18"
+            },
+            {
+              "id": "totalAmount-60",
+              "name": "totalAmount",
+              "label": "Total Amount",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"totalAmount\"]"
+              },
+              "key": "s1:r3:f19"
+            },
+            {
+              "id": "comments-61",
+              "name": "comments",
+              "label": "Comments",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"comments\"]"
+              },
+              "key": "s1:r3:f20"
+            },
+            {
+              "id": "reimbursements-62",
+              "name": "reimbursements",
+              "label": "Reimbursement Arrangements",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"reimbursements\"]"
+              },
+              "key": "s1:r3:f21"
+            },
+            {
+              "id": "completedTraningUnits-63",
+              "name": "completedTraningUnits",
+              "label": "Training Completed Units",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"completedTraningUnits\"]"
+              },
+              "key": "s1:r3:f22"
+            }
+          ],
+          "key": "s1:r3"
+        }
+      ],
+      "hasSubmitButton": true,
+      "hasNextButton": false
+    }
+  ],
+  "scannedAt": "2026-11-30T13:20:46.021Z"
+}

@@ -67,10 +67,21 @@ export async function resolveApplicationPipeline({
   }
 
   // 6. Assemble all answers formatted for the filler
+  /** @type {Map<string, string>} */
+  const unresolvedEntryKeys = new Map();
+  for (const q of tier1.unresolvedQuestions) {
+    if (q.key && q.entryKey && !unresolvedEntryKeys.has(q.key)) {
+      unresolvedEntryKeys.set(q.key, q.entryKey);
+    }
+  }
+  const attachEntryKey = (/** @type {any} */ item) => {
+    const entryKey = item.entryKey || unresolvedEntryKeys.get(item.questionKey);
+    return entryKey ? { ...item, entryKey } : item;
+  };
   const allResolved = [
     ...tier1.resolvedAnswers,
-    ...tier2Answers,
-    ...tier3Answers
+    ...tier2Answers.map(attachEntryKey),
+    ...tier3Answers.map(attachEntryKey)
   ];
 
   // Clean answers for test-answer-store / filler: { questionKey, value, entryKey? }

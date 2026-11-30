@@ -20,7 +20,7 @@ function getTargetUrl(args) {
   const urlIdx = args.indexOf('--url');
   const supplied = urlIdx === -1 ? undefined : args[urlIdx + 1];
   if (supplied) return supplied;
-  return 'https://iayzqy.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/260711';
+  throw new Error('usage_url_required');
 }
 
 async function main() {

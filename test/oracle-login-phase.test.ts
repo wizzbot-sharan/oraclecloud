@@ -1,6 +1,7 @@
 // Status: DRAFT
-import { describe, expect, it } from 'vitest';
-import { extractSixDigitCode, isApplicationSection, selectNewOtpMessage, otpLayout, isEmailPage } from '../src/oracle/login-phase.mjs';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { chromium, type Browser } from 'playwright';
+import { clickManualApply, clickNext, dismissCookieBanner, extractSixDigitCode, findEmailField, isApplicationSection, isEasyApplyPage, selectNewOtpMessage, otpLayout, isEmailPage } from '../src/oracle/login-phase.mjs';
 
 const requestedAt = 1_800_000_000_000;
 const mailbox = 'scanner@example.test';
@@ -65,9 +66,96 @@ it('recognizes an email page before trying Apply again', () => {
   expect(isEmailPage('https://example.test/job/1')).toBe(false);
 });
 
+it('recognizes /easy-apply/section/1 and /easy-apply/email paths', () => {
+  expect(isApplicationSection('https://example.test/job/4790/easy-apply/section/1')).toBe(true);
+  expect(isApplicationSection('https://example.test/job/4790/easy-apply/email')).toBe(false);
+  expect(isEmailPage('https://example.test/job/4790/easy-apply/email')).toBe(true);
+  expect(isEasyApplyPage('https://example.test/job/4790/easy-apply')).toBe(true);
+  expect(isEasyApplyPage('https://example.test/job/4790/easy-apply/email')).toBe(false);
+});
+
 it('accepts one code box or six one-character boxes and rejects other layouts', () => {
   expect(otpLayout(1, 0)).toBe('single');
   expect(otpLayout(0, 6)).toBe('segmented');
   expect(() => otpLayout(0, 4)).toThrow('unknown_otp_layout');
   expect(() => otpLayout(1, 6)).toThrow('unknown_otp_layout');
+});
+
+describe('email field locator', () => {
+  let browser: Browser;
+
+  beforeAll(async () => {
+    browser = await chromium.launch();
+  });
+
+  afterAll(async () => {
+    await browser.close();
+  });
+
+  it('locates #primary-email-0 with custom wording and leaves #honey-pot-1 untouched', async () => {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <label for="primary-email-0">What's your email?</label>
+      <input type="email" id="primary-email-0" name="primary-email" class="input-row__control" />
+      <label for="honey-pot-1">honeypot</label>
+      <input type="text" id="honey-pot-1" name="honey-pot" class="input-row__control" />
+    `);
+    const field = findEmailField(page);
+    await field.fill('candidate@example.test');
+    expect(await field.getAttribute('id')).toBe('primary-email-0');
+    expect(await page.locator('#primary-email-0').inputValue()).toBe('candidate@example.test');
+    expect(await page.locator('#honey-pot-1').inputValue()).toBe('');
+    await page.close();
+  });
+
+  it('locates #primary-email-0 when labeled Email Address', async () => {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <label for="primary-email-0">Email Address</label>
+      <input type="email" id="primary-email-0" name="primary-email" class="input-row__control" />
+    `);
+    const field = findEmailField(page);
+    expect(await field.getAttribute('id')).toBe('primary-email-0');
+    await page.close();
+  });
+
+  it('clicks icon-only Next rather than Cancel sharing pagination class', async () => {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <script>window.__clicked = [];</script>
+      <button class="button apply-flow-pagination__button text-color-secondary" aria-label="Cancel" onclick="window.__clicked.push('cancel')">Cancel</button>
+      <button class="apply-flow-pagination__button theme-color-1" aria-label="Next" onclick="window.__clicked.push('next')"></button>
+    `);
+    await clickNext(page);
+    expect(await page.evaluate(() => (window as unknown as { __clicked: string[] }).__clicked)).toEqual(['next']);
+    await page.close();
+  });
+
+  it('clicks plain Decline in a Cookie Consent Message dialog', async () => {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <script>window.__cookieChoice = '';</script>
+      <div role="dialog" aria-label="Cookie Consent Message">
+        <button onclick="window.__cookieChoice = 'accept'">Accept</button>
+        <button onclick="window.__cookieChoice = 'decline'">Decline</button>
+      </div>
+    `);
+    await dismissCookieBanner(page);
+    expect(await page.evaluate(() => (window as unknown as { __cookieChoice: string }).__cookieChoice)).toBe('decline');
+    await page.close();
+  });
+
+  it('clicks manually link on Let\'s make this quick page', async () => {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <script>window.__manualClicked = false;</script>
+      <h1>Let's make this quick</h1>
+      <div class="quick-apply-flow__manually quick-apply-flow__manually--bottom">
+        <span>You can also <a class="quick-apply-flow__manually--link" href="#" onclick="window.__manualClicked = true; return false;">manually</a> fill out your application.</span>
+      </div>
+    `);
+    await clickManualApply(page);
+    expect(await page.evaluate(() => (window as unknown as { __manualClicked: boolean }).__manualClicked)).toBe(true);
+    await page.close();
+  });
 });

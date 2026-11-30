@@ -3,6 +3,7 @@
 import { extractVisibleFields } from './scan-phase.mjs';
 import { matchFormMaps } from './form-match.mjs';
 import { fillControl } from './fill-controls.mjs';
+import { humanClick } from './browser-factory.mjs';
 
 const REPEATER_BUTTONS = 'button:has-text("Add Experience"):visible, button:has-text("Add Education"):visible, button:has-text("Add Skill"):visible, button:has-text("Add Language"):visible, button:has-text("Add License"):visible';
 /** @type {Record<string,string>} */
@@ -44,20 +45,45 @@ async function inspectOpenedRepeater(page, entry, liveSection) {
   const blockers = reopenedResult.issues.filter(issue => issue.code !== 'unexpected');
   if (blockers.length) throw new Error(`fill_repeater_${blockers[0].code}`);
   const dialog = scoped.locator('xpath=ancestor::*[@role="dialog" or contains(concat(" ", normalize-space(@class), " "), " app-dialog ")][1]');
-  if (entry.group.containerType !== 'timeline-form' && await dialog.count() !== 1) throw new Error('fill_repeater_dialog_missing');
+  const hasDialog = await dialog.count() === 1;
+  if (entry.group.containerType === 'oda-dialog' && !hasDialog) throw new Error('fill_repeater_dialog_missing');
   const writes = [];
   for (const answer of entry.answers) {
     const reopenedField = reopenedResult.matches.find(match => match.kind === 'field' && match.reviewedKey === answer.questionKey)?.live;
     if (!reopenedField) throw new Error('fill_repeater_field_missing');
-    const locator = scoped.locator(reopenedField.locatorHints.selector).filter({ visible: true });
-    if (await locator.count() !== 1) throw new Error('fill_repeater_field_ambiguous');
+    const selector = reopenedField.locatorHints.selector;
+    const rawLocator = scoped.locator(selector);
+    const locator = (reopenedField.type === 'file' || (reopenedField.type === 'checkbox' && !selector.includes('input-row')))
+      ? rawLocator
+      : rawLocator.filter({ visible: true });
+    let locatorCount = await locator.count();
+    if (locatorCount === 0 && reopenedField.type === 'checkbox' && reopenedField.label) {
+      const byLabel = scoped.locator('.input-row__control-item, .input-row').filter({ hasText: reopenedField.label }).locator('input[type="checkbox"]');
+      if (await byLabel.count() === 1) {
+        locatorCount = 1;
+        reopenedField.locatorHints = { ...reopenedField.locatorHints, selector: `.input-row__control-item:has-text(${JSON.stringify(reopenedField.label)})` };
+      }
+    }
+    if (locatorCount === 0) {
+      console.error(`[REPEATER LOCATE MISSING] Key: ${answer.questionKey}, Type: ${reopenedField.type}, Label: "${reopenedField.label}", Selector: ${selector}`);
+      const err = /** @type {any} */ (new Error('fill_repeater_field_missing'));
+      err.failure = { questionKey: answer.questionKey, controlType: reopenedField.type, stage: 'locate', completedKeys: [] };
+      throw err;
+    }
+    if (locatorCount > 1) {
+      console.error(`[REPEATER LOCATE AMBIGUOUS] Key: ${answer.questionKey}, Type: ${reopenedField.type}, Selector: ${selector}, Count: ${locatorCount}`);
+      const err = /** @type {any} */ (new Error('fill_repeater_field_ambiguous'));
+      err.failure = { questionKey: answer.questionKey, controlType: reopenedField.type, stage: 'locate', completedKeys: [] };
+      throw err;
+    }
     writes.push({ field: reopenedField, answer });
   }
-  const actionRoot = entry.group.containerType === 'timeline-form' ? scoped : dialog;
+  writes.sort((a, b) => (a.field.type === 'datepicker' ? 1 : 0) - (b.field.type === 'datepicker' ? 1 : 0));
+  const actionRoot = hasDialog ? dialog : scoped;
   let save = actionRoot.locator('button.save-btn:visible, .save-btn:visible');
   let cancel = actionRoot.locator('button.cancel-btn:visible');
-  if (entry.group.containerType === 'timeline-form' && await save.count() === 0) save = page.locator('button.save-btn[data-qa="addTimelineItemDialogButton"]:visible');
-  if (entry.group.containerType === 'timeline-form' && await cancel.count() === 0) cancel = page.locator('button.cancel-btn:visible');
+  if (!hasDialog && await save.count() === 0) save = page.locator('button.save-btn[data-qa="addTimelineItemDialogButton"]:visible, button.save-btn:visible, .save-btn:visible');
+  if (!hasDialog && await cancel.count() === 0) cancel = page.locator('button.cancel-btn:visible');
   if (await save.count() !== 1) throw new Error('fill_repeater_save_missing');
   if (await cancel.count() !== 1) throw new Error('fill_repeater_cancel_missing');
   return { writes, save, cancel, scope: scoped };
@@ -84,9 +110,10 @@ function addressCascadeRank(field) {
  * @param {import('playwright').Page} page
  * @param {any} reviewedSection
  * @param {{questionKey:string,value:any,entryKey?:string}[]} approvedAnswers
- * @param {{resolveFile?:(ref:string)=>Promise<any>,cascadeWaitMs?:number}} [options]
+ * @param {{resolveFile?:(ref:string)=>Promise<any>,cascadeWaitMs?:number,humanPace?:boolean}} [options]
  */
 export async function dryRunFillCurrentSection(page, reviewedSection, approvedAnswers, options = {}) {
+  const humanPace = Boolean(options.humanPace);
   const reviewedRecords = [
     ...(reviewedSection.fields || []),
     ...(reviewedSection.conditionalBranches || []),
@@ -157,32 +184,37 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
     if (!firstGroup) throw new Error('fill_repeater_entry_missing');
     const trigger = await locateRepeaterTrigger(page, firstGroup);
     const inputs = page.locator('input[type="url"][name^="siteLink-"]:visible');
-    if (await inputs.count() !== 1 || await inputs.first().getAttribute('name') !== 'siteLink-1') throw new Error('fill_links_state_changed');
+    if (await inputs.count() < 1 || await inputs.first().getAttribute('name') !== 'siteLink-1') throw new Error('fill_links_state_changed');
     if (!await trigger.isEnabled()) throw new Error('fill_repeater_trigger_changed');
   }
 
+  // Preflight each unique repeatable group (two passes to catch Cancel-triggered schema remounts).
+  const uniqueGroupEntries = [];
+  const seenGroups = new Set();
   for (const entry of entries.values()) {
-    const trigger = await locateRepeaterTrigger(page, entry.group);
-    await trigger.click();
-    try {
-      const opened = await inspectOpenedRepeater(page, entry, reviewedSection);
-      await opened.cancel.click();
-    } catch (error) {
-      await page.locator('button.cancel-btn:visible').first().click().catch(() => {});
-      throw error;
+    if (!seenGroups.has(entry.group.key)) {
+      seenGroups.add(entry.group.key);
+      uniqueGroupEntries.push(entry);
     }
   }
-
-  // A Cancel can remount the editor with a different schema. Recheck before base writes.
-  for (const entry of entries.values()) {
-    const trigger = await locateRepeaterTrigger(page, entry.group);
-    await trigger.click();
-    try {
-      const opened = await inspectOpenedRepeater(page, entry, reviewedSection);
-      await opened.cancel.click();
-    } catch (error) {
-      await page.locator('button.cancel-btn:visible').first().click().catch(() => {});
-      throw error;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const entry of uniqueGroupEntries) {
+      const trigger = await locateRepeaterTrigger(page, entry.group);
+      if (humanPace) await humanClick(page, trigger);
+      else await trigger.click();
+      try {
+        const opened = await inspectOpenedRepeater(page, entry, reviewedSection);
+        await page.keyboard.press('Escape').catch(() => {});
+        if (humanPace) await humanClick(page, opened.cancel);
+        else await opened.cancel.click();
+        if (await opened.scope.isVisible().catch(() => false)) {
+          await opened.cancel.click().catch(() => {});
+        }
+        await opened.scope.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+      } catch (error) {
+        await page.locator('button.cancel-btn:visible').first().click().catch(() => {});
+        throw error;
+      }
     }
   }
 
@@ -195,11 +227,14 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
     const stage = /locator|ambiguous|missing/.test(code) ? 'locate' : code === 'fill_value_unverified' ? 'verify' : 'write';
     return Object.assign(new Error(code), { failure: { questionKey: answer.questionKey, controlType, stage, completedKeys: [...filledKeys] } });
   };
-  /** @param {any} field @param {{questionKey:string,value:any}} answer @param {{resolveFile?:(ref:string)=>Promise<any>,scope?:import('playwright').Locator}} writeOptions */
+  /** @param {any} field @param {{questionKey:string,value:any}} answer @param {{resolveFile?:(ref:string)=>Promise<any>,scope?:import('playwright').Locator,humanPace?:boolean}} writeOptions */
   const writeAnswer = async (field, answer, writeOptions = options) => {
-    try { await fillControl(page, field, answer.value, writeOptions); }
+    try { await fillControl(page, field, answer.value, { ...writeOptions, humanPace }); }
     catch (error) { throw safeWriteError(error, answer, field.type); }
     filledKeys.push(answer.questionKey);
+    if (humanPace) {
+      await page.waitForTimeout(350 + Math.floor(Math.random() * 300));
+    }
   };
   const baseActions = actions.filter(item => !item.conditional);
   const addressSlots = baseActions.map((item, idx) => ({ idx, rank: addressCascadeRank(item.field) })).filter(slot => slot.rank !== null);
@@ -215,10 +250,13 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
     const action = baseActions[i];
     if (!action) continue;
     const rank = addressCascadeRank(action.field);
-    // City (4), County (5), State (6) may already be autofilled by ZIP Code (3) or City (4) cascade
-    if (rank !== null && rank >= 4 && action.field?.locatorHints?.selector) {
+    // Country (0) may be pre-selected; City (4), County (5), State (6) may be autofilled by ZIP/City cascade
+    if (rank !== null && (rank === 0 || rank >= 4) && action.field?.locatorHints?.selector) {
       const existing = await page.locator(action.field.locatorHints.selector).filter({ visible: true }).first().inputValue().catch(() => '');
-      if (existing && existing.trim().length > 0) {
+      const matchesExisting = rank === 0
+        ? existing.trim().toLowerCase() === String(action.value || '').trim().toLowerCase()
+        : existing.trim().length > 0;
+      if (existing && matchesExisting) {
         filledKeys.push(action.questionKey);
         continue;
       }
@@ -240,13 +278,14 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
   }
   for (const [index, entry] of linkEntries.entries()) {
     try {
-      if (index) {
+      const targetSelector = `input[type="url"][name="siteLink-${index + 1}"]:visible`;
+      if (index && await page.locator(targetSelector).count() === 0) {
         const trigger = await locateRepeaterTrigger(page, entry.group);
         await trigger.click();
         try { await page.locator(`input[type="url"][name="siteLink-${index + 1}"]`).first().waitFor({ state: 'visible', timeout: 5000 }); }
         catch { throw new Error('fill_link_input_missing'); }
       }
-      const input = page.locator(`input[type="url"][name="siteLink-${index + 1}"]:visible`);
+      const input = page.locator(targetSelector);
       if (await input.count() !== 1) throw new Error('fill_link_input_ambiguous');
       await input.fill(entry.answer.value);
       if (await input.inputValue() !== entry.answer.value) throw new Error('fill_value_unverified');
@@ -255,13 +294,17 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
   }
   for (const entry of entries.values()) {
     const trigger = await locateRepeaterTrigger(page, entry.group);
-    await trigger.click();
+    if (humanPace) await humanClick(page, trigger);
+    else await trigger.click();
     try {
       const opened = await inspectOpenedRepeater(page, entry, reviewedSection);
       for (const write of opened.writes) {
         await writeAnswer(write.field, write.answer, { ...options, scope: opened.scope });
       }
-      await opened.save.click();
+      if (humanPace) await humanClick(page, opened.save);
+      else await opened.save.click();
+      await opened.scope.waitFor({ state: 'hidden', timeout: 15000 });
+      await page.waitForTimeout(humanPace ? 500 : 250);
     } catch (error) {
       await page.locator('button.cancel-btn:visible').first().click().catch(() => {});
       throw error;

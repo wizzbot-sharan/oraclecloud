@@ -150,4 +150,85 @@ describe('synthetic Oracle control writes', () => {
     await fillControl(page, { ...field('select', '[name="postalCode"]'), name: 'postalCode', label: 'ZIP Code *' }, '53154, Oak Creek, Milwaukee, WI');
     expect(await page.locator('[name="postalCode"]').inputValue()).toBe('53154');
   });
+
+  it('fills 2-part month/year datepicker with combobox month names and select year', async () => {
+    await page.setContent(`
+      <div class="datepicker-row">
+        <input id="month-startDate" role="combobox" aria-controls="month-list">
+        <div id="month-list" role="listbox" hidden>
+          <div role="option">January</div>
+          <div role="option">August</div>
+        </div>
+        <select id="year-startDate">
+          <option value="">Select</option>
+          <option value="2025">2025</option>
+          <option value="2026">2026</option>
+        </select>
+      </div>
+    `);
+    await page.evaluate(() => {
+      const m = document.querySelector('#month-startDate') as HTMLInputElement;
+      const list = document.querySelector('#month-list') as HTMLElement;
+      m.addEventListener('click', () => { list.hidden = false; });
+      list.querySelectorAll('[role="option"]').forEach(opt => {
+        opt.addEventListener('click', () => {
+          m.value = (opt.textContent || '').trim();
+          list.hidden = true;
+        });
+      });
+    });
+
+    const twoPartField = {
+      type: 'datepicker',
+      parts: [{ part: 'month', type: 'select' }, { part: 'year', type: 'select' }],
+      locatorHints: { selector: '.datepicker-row' }
+    };
+    await fillControl(page, twoPartField, { month: '01', year: '2026' });
+    expect(await page.locator('#month-startDate').inputValue()).toBe('January');
+    expect(await page.locator('#year-startDate').inputValue()).toBe('2026');
+    await expect(fillControl(page, twoPartField, { month: '01' })).rejects.toThrow('fill_invalid_value');
+  });
+
+  it('selects and verifies multiple options on cx-multi-select-input combobox', async () => {
+    await page.setContent(`
+      <div class="input-row">
+        <input name="multiQ" class="cx-multi-select-input" role="combobox" aria-controls="multi-list">
+        <div id="multi-list" role="listbox" aria-multiselectable="true" hidden>
+          <div role="option" aria-selected="true">CPA</div>
+          <div role="option" aria-selected="false">CFA</div>
+          <div role="option" aria-selected="false">None of these apply to me</div>
+        </div>
+      </div>
+    `);
+    await page.evaluate(() => {
+      const inp = document.querySelector('[name="multiQ"]') as HTMLInputElement;
+      const list = document.querySelector('#multi-list') as HTMLElement;
+      inp.addEventListener('click', () => { list.hidden = false; });
+      list.querySelectorAll('[role="option"]').forEach(opt => {
+        opt.addEventListener('click', () => {
+          const cur = opt.getAttribute('aria-selected') === 'true';
+          opt.setAttribute('aria-selected', cur ? 'false' : 'true');
+        });
+      });
+    });
+
+    const multiField = {
+      type: 'select',
+      multiple: true,
+      options: ['CPA', 'CFA', 'None of these apply to me'],
+      locatorHints: { selector: '[name="multiQ"]' }
+    };
+    await fillControl(page, multiField, ['CPA', 'CFA']);
+    expect(await page.locator('#multi-list [role="option"]').nth(0).getAttribute('aria-selected')).toBe('true');
+    expect(await page.locator('#multi-list [role="option"]').nth(1).getAttribute('aria-selected')).toBe('true');
+    expect(await page.locator('#multi-list [role="option"]').nth(2).getAttribute('aria-selected')).toBe('false');
+    await expect(fillControl(page, multiField, 'CPA')).rejects.toThrow('fill_invalid_value');
+    await expect(fillControl(page, multiField, ['Missing Option'])).rejects.toThrow('fill_combobox_uncommitted');
+  });
+
+  it('replaces existing text with humanType when humanPace is true', async () => {
+    await page.setContent('<input id="txt" type="text" value="OldValue">');
+    await fillControl(page, field('text', '#txt'), 'NewValue', { humanPace: true });
+    expect(await page.locator('#txt').inputValue()).toBe('NewValue');
+  });
 });

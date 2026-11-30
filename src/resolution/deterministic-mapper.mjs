@@ -1,4 +1,5 @@
 // Status: DRAFT
+import { resolveFieldRule } from './field-rules.mjs';
 
 /**
  * Normalizes label for exact/clean keyword detection.
@@ -361,6 +362,16 @@ function resolveStandardField(field, candidate, location) {
     if (candidate.documents?.resumeUrl) matchedValue = { sourceUrl: candidate.documents.resumeUrl };
   }
 
+  // G. Extensible Declarative Field Rules
+  let resolvedSource = sourceTag;
+  if (matchedValue === null || matchedValue === undefined) {
+    const ruleMatch = resolveFieldRule(labelNorm, field, candidate, location);
+    if (ruleMatch) {
+      matchedValue = ruleMatch.value;
+      resolvedSource = ruleMatch.source;
+    }
+  }
+
   if (matchedValue === null || matchedValue === undefined) return null;
 
   // Enforce multi-select array normalization when field.multiple is true
@@ -369,7 +380,7 @@ function resolveStandardField(field, candidate, location) {
     if (!matchedValue) return null;
   }
 
-  return { value: matchedValue, source: sourceTag };
+  return { value: matchedValue, source: resolvedSource };
 }
 
 /**
@@ -384,6 +395,24 @@ function matchesBranchTrigger(parentAnswer, triggerOption) {
     ? (parentAnswer ? 'yes' : 'no')
     : String(parentAnswer).trim().toLowerCase();
   return valStr === triggerNorm || (triggerNorm === 'yes' && valStr.startsWith('yes')) || (triggerNorm === 'no' && valStr.startsWith('no'));
+}
+
+/**
+ * Returns true when a select field has a truncated >=500-option searchable list and is optional.
+ * @param {any} field
+ * @returns {boolean}
+ */
+function isOptionalTruncatedSelect(field) {
+  return field?.type === 'select' && Array.isArray(field.options) && field.options.length >= 500 && field.required !== true;
+}
+
+/**
+ * Returns true when a select field has a truncated >=500-option searchable list and is required.
+ * @param {any} field
+ * @returns {boolean}
+ */
+function isRequiredTruncatedSelect(field) {
+  return field?.type === 'select' && Array.isArray(field.options) && field.options.length >= 500 && field.required === true;
 }
 
 /**
@@ -417,18 +446,24 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
       if (isExperience && candidate.workExperience?.length > 0) {
         for (const item of candidate.workExperience) {
           for (const subField of group.subFields || []) {
+            if (isOptionalTruncatedSelect(subField)) continue;
             const val = resolveRepeatableSubField('experience', subField, item);
             if (val !== null && val !== undefined) {
               resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, value: val, source: 'tier1_resume_experience', confidence: 1.0 });
+            } else if (isRequiredTruncatedSelect(subField)) {
+              unresolvedQuestions.push({ ...subField, entryKey: item.entryKey });
             }
           }
         }
       } else if (isEducation && candidate.education?.length > 0) {
         for (const item of candidate.education) {
           for (const subField of group.subFields || []) {
+            if (isOptionalTruncatedSelect(subField)) continue;
             const val = resolveRepeatableSubField('education', subField, item);
             if (val !== null && val !== undefined) {
               resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, value: val, source: 'tier1_resume_education', confidence: 1.0 });
+            } else if (isRequiredTruncatedSelect(subField)) {
+              unresolvedQuestions.push({ ...subField, entryKey: item.entryKey });
             }
           }
         }
@@ -454,6 +489,7 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
     const resolvedByKeyOrLabel = new Map();
 
     const processField = (/** @type {any} */ field) => {
+      if (isOptionalTruncatedSelect(field)) return;
       const labelNorm = normalizeLabel(field.label);
       const isResumeUpload = labelNorm.includes('upload resume') || labelNorm === 'resume';
       if (!field.required && !isResumeUpload) return;

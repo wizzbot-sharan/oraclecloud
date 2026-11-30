@@ -80,10 +80,11 @@ export function createTestAnswerStore(options) {
       const { field } = definition;
       const value = answer.value;
       const isMultiSelect = field.type === 'select' && Boolean(field.multiple);
-      if ((['radio', 'radio_pills'].includes(field.type) || (field.type === 'select' && !isMultiSelect)) && (typeof value !== 'string' || !value.trim() || (field.options?.length && !field.options.includes(value)))) throw new Error('invalid_choice');
+      const isTruncatedSelect = field.type === 'select' && Array.isArray(field.options) && field.options.length >= 500;
+      if ((['radio', 'radio_pills'].includes(field.type) || (field.type === 'select' && !isMultiSelect)) && (typeof value !== 'string' || !value.trim() || (!isTruncatedSelect && field.options?.length && !field.options.includes(value)))) throw new Error('invalid_choice');
       if (['radio', 'radio_pills'].includes(field.type) && !field.options?.length) throw new Error('invalid_choice');
       if (field.type === 'checkbox' && typeof value !== 'boolean') throw new Error('invalid_answer_value');
-      if ((field.type === 'checkbox_group' || isMultiSelect) && (!Array.isArray(value) || value.length === 0 || !value.every(choice => typeof choice === 'string' && (!field.options?.length || field.options.includes(choice))) || new Set(value).size !== value.length)) throw new Error('invalid_choice');
+      if ((field.type === 'checkbox_group' || isMultiSelect) && (!Array.isArray(value) || value.length === 0 || !value.every(choice => typeof choice === 'string' && choice.trim() && (isTruncatedSelect || !field.options?.length || field.options.includes(choice))) || new Set(value).size !== value.length)) throw new Error('invalid_choice');
       if (field.type === 'phone' && (!value || typeof value !== 'object' || typeof value.country !== 'string' || typeof value.number !== 'string' || !value.country.trim() || !value.number.trim())) throw new Error('invalid_answer_value');
       if (field.type === 'datepicker') {
         const expectedParts = Array.isArray(field.parts) && field.parts.length > 0 ? field.parts.map((/** @type {any} */ p) => p.part).filter(Boolean) : ['month', 'day', 'year'];

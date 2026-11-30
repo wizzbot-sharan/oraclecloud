@@ -228,11 +228,13 @@ export async function resolveWithClaude(unresolvedQuestions, candidate, options 
       validatedValue = String(res.answer || '').trim();
       if (question.options?.length) {
         const reconciled = reconcileChoice(validatedValue, question.options);
-        if (!reconciled) {
+        const isTruncatedSelect = question.type === 'select' && question.options.length >= 500;
+        if (reconciled) {
+          validatedValue = reconciled;
+        } else if (!isTruncatedSelect || !validatedValue) {
           remainingUnresolved.push(question);
           continue;
         }
-        validatedValue = reconciled;
       }
     } else if (question.type === 'checkbox') {
       const lower = String(res.answer || '').trim().toLowerCase();
