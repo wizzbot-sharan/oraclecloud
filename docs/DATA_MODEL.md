@@ -33,6 +33,10 @@ The observed detail API response contains `client` and `additional_information`;
 | `sync_runs` | Trigger, source, start/end, counts, per-record failures; no raw client payload in logs. |
 | `audit_events` | Actor type and ID, client/application reference, action, time, redacted metadata; append-only intent. |
 
+For version 2 form maps, `stable_question_key` remains local to one scan version. The proposed question record also carries short visible heading text, section title, and an optional parent branch or repeater key. Repeatable trigger records carry the same context and their opened field schema. Candidate repeatable entries need separate instance keys under that trigger so two entries can answer the same child question independently. No SQL migration or real answer record is created by the local scanner/matcher task; the developer must review any later schema migration before applying it.
+
+The manual test fill uses a **local file record only**, not an `answer_mappings` row. Its immutable `answerSetId` identifies one `testClientKey`, fingerprint of the configured test mailbox, canonical posting key, frozen scan snapshot reference and SHA-256 digest, Save time, and typed `answers[]`. Each answer uses a scan-local `questionKey`; repeated entries additionally share an `entryKey` per item. Values are text/option labels, booleans or checkbox-label arrays, phone/date parts, or an opaque file reference. This record contains dummy values only, lives outside the repo, and is never treated as production approval. See [test fill design](TEST_FILL_DESIGN.md).
+
 ## State and invariants
 
 - A posting scan moves through `pending → scanning → needs_verification → verified`, or `blocked/failed`. A reviewed revision creates a new version; it does not rewrite an old one.

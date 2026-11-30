@@ -4,6 +4,10 @@ Status: DRAFT
 
 This document defines the empirical structure, component taxonomy, section grouping, and edge cases discovered during live in-browser DOM exploration across 8 diverse Oracle Recruiting Cloud (HCM) enterprise portals.
 
+## BNY and Shelby audit addendum — 2026-11-24
+
+BNY's four-page wizard and Shelby County's one-page form exposed three missing patterns: a disability `div.input-row--radiogroup[role="radiogroup"]` with three options, a standalone marketing checkbox whose native input has no name or ID, and an initial `siteLink-1` URL beside `button.candidate-links__add-link`. The last control adds numbered URL inputs inline; it has no career-form Save/Cancel editor. Zero-size checkbox and radio inputs use visible labels for activation, with native checked state as verification. New live scans captured the BNY link group and marketing checkbox and the Shelby link group, marketing checkbox, and three disability options; the first Shelby rescan exposed a prompt-as-option error, corrected in a later rescan. The viewer and dry-run filler have synthetic fixtures but no new live fill proof. A prior BNY draft retains an incomplete license validation item.
+
 ---
 
 ## 1. Topologies: Single-Page Application (SPA) vs. Multi-Page Wizard

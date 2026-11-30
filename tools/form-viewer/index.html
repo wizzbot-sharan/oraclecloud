@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Status: DRAFT -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -422,6 +423,13 @@
     <div><strong>Scan preview:</strong> Review these extracted fields against the live Oracle form before verification.</div>
     <div id="statusBadge" style="font-weight: 600;">Loading scans...</div>
   </div>
+  <div class="section-card" style="padding:18px">
+    <label class="form-label" for="testClientKey">Test client key</label>
+    <input id="testClientKey" class="form-control" value="test-client" pattern="[A-Za-z0-9_-]+" style="max-width:300px">
+    <button id="saveAnswerSet" class="btn-save" style="margin-top:12px">Save dummy answers</button>
+    <div style="margin-top:12px"><label class="form-label" for="loadAnswerSetId">Review saved answer set ID</label><input id="loadAnswerSetId" class="form-control" style="max-width:360px"><button id="loadAnswerSet" class="btn-cancel" style="margin-top:8px">Load saved answers</button></div>
+    <p id="saveStatus" role="status" style="margin-top:8px"></p>
+  </div>
 
   <div id="stepTrain" class="step-train">
     <!-- Populated dynamically -->
@@ -460,6 +468,18 @@ let scans = [];
 let currentPosting = 0;
 let currentSectionIdx = 0;
 let showMetadata = false;
+const answerDrafts = new Map();
+const repeaterEntries = new Map();
+let activeRepeater = null;
+let activeEntryKey = null;
+const draftKey = () => scans[currentPosting]?.scanFile;
+const answers = () => answerDrafts.get(draftKey()) || [];
+function setAnswer(questionKey, value, entryKey) {
+  const list = answers().filter(item => !(item.questionKey === questionKey && item.entryKey === entryKey));
+  if (value !== undefined && value !== '' && !(Array.isArray(value) && !value.length)) list.push({ questionKey, ...(entryKey ? { entryKey } : {}), value });
+  answerDrafts.set(draftKey(), list);
+}
+function answerFor(key, entryKey) { return answers().find(item => item.questionKey === key && item.entryKey === entryKey)?.value; }
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -467,40 +487,43 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function renderField(field) {
+function renderField(field, entryKey) {
   const name = escapeHtml(field.name || field.id || 'unidentified');
   const label = escapeHtml(field.label || field.name || 'Unlabeled field');
   const type = String(field.type || 'unknown');
   const required = field.required && !/\*\s*$/.test(String(field.label || '')) ? '<span class="required-star">*</span>' : '';
-  const metadata = `<div class="field-meta"><strong>key:</strong> ${name} | <strong>type:</strong> ${escapeHtml(type)} | <strong>required:</strong> ${Boolean(field.required)}</div>`;
+  const context = field.context || {};
+  const metadata = `<div class="field-meta"><strong>scan key:</strong> ${escapeHtml(field.key || 'legacy scan')} | <strong>Oracle name:</strong> ${name} | <strong>type:</strong> ${escapeHtml(type)} | <strong>required:</strong> ${Boolean(field.required)} | <strong>section:</strong> ${escapeHtml(context.sectionTitle || 'unknown')} | <strong>heading:</strong> ${escapeHtml(context.heading || 'none captured')}</div>`;
   const options = Array.isArray(field.options) ? field.options : [];
+  const key = escapeHtml(field.key || '');
+  const data = `data-question="${key}" ${entryKey ? `data-entry="${escapeHtml(entryKey)}"` : ''}`;
+  const value = answerFor(field.key, entryKey);
   let control;
   if (type === 'phone') {
-    control = `<div class="datepicker-grid">${(field.parts || []).map(part => `
-      <div><div class="text-muted">${escapeHtml(part.label)}</div><input type="text" class="form-control" readonly></div>`).join('')}</div>`;
+    control = `<div class="datepicker-grid"><div><span>Country</span><input class="form-control" ${data} data-part="country" value="${escapeHtml(value?.country || '')}"></div><div><span>Number</span><input class="form-control" ${data} data-part="number" value="${escapeHtml(value?.number || '')}"></div></div>`;
   } else if (type === 'checkbox_group') {
     control = options.length
-      ? `<div>${options.map(option => `<label class="form-label"><input type="checkbox" disabled> ${escapeHtml(option)}</label>`).join('')}</div>`
+      ? `<div>${options.map(option => `<label class="form-label"><input type="checkbox" ${data} data-option="${escapeHtml(option)}" ${(value || []).includes(option) ? 'checked' : ''}> ${escapeHtml(option)}</label>`).join('')}</div>`
       : '<div class="text-muted">Checkbox choices not captured</div>';
   } else if (type === 'radio_pills' || type === 'radio') {
     control = options.length
-      ? `<div class="pill-group">${options.map(option => `<button type="button" class="pill-btn">${escapeHtml(option)}</button>`).join('')}</div>`
+      ? `<div class="pill-group">${options.map(option => `<button type="button" class="pill-btn ${value === option ? 'selected' : ''}" ${data} data-option="${escapeHtml(option)}">${escapeHtml(option)}</button>`).join('')}</div>`
       : '<div class="text-muted">Choices not captured</div>';
   } else if (type === 'select') {
     control = options.length
-      ? `<select class="form-control"><option value="">Select an option...</option>${options.map(option => `<option>${escapeHtml(option)}</option>`).join('')}</select>`
-      : '<div class="text-muted">Dropdown choices not captured</div>';
+      ? `<select class="form-control" ${data}><option value="">Select an option...</option>${options.map(option => `<option ${value === option ? 'selected' : ''}>${escapeHtml(option)}</option>`).join('')}</select>`
+      : `<input class="form-control" ${data} value="${escapeHtml(value || '')}" placeholder="Exact Oracle choice text">`;
   } else if (type === 'datepicker') {
-    control = '<div class="text-muted">Date picker (components not captured)</div>';
+    control = `<div class="datepicker-grid">${['month','day','year'].map(part => `<div><span>${part}</span><input class="form-control" ${data} data-part="${part}" value="${escapeHtml(value?.[part] || '')}"></div>`).join('')}</div>`;
   } else if (type === 'textarea') {
-    control = '<textarea class="form-control" readonly></textarea>';
+    control = `<textarea class="form-control" ${data}>${escapeHtml(value || '')}</textarea>`;
   } else if (type === 'file') {
-    control = '<div class="text-muted">File upload</div>';
+    control = `<input type="url" class="form-control" ${data} placeholder="Dummy HTTPS S3 PDF or DOCX URL" value="${escapeHtml(value?.sourceUrl || '')}">`;
   } else if (type === 'checkbox') {
-    control = '<input type="checkbox" disabled>';
+    control = `<input type="checkbox" ${data} ${value === true ? 'checked' : ''}>`;
   } else {
     const inputType = ['email', 'url', 'tel', 'number'].includes(type) ? type : 'text';
-    control = `<input type="${inputType}" class="form-control" readonly>`;
+    control = `<input type="${inputType}" class="form-control" ${data} value="${escapeHtml(value || '')}">`;
   }
   return `<div class="form-group"><label class="form-label">${label} ${required}</label>${control}${metadata}</div>`;
 }
@@ -539,14 +562,18 @@ function renderSection() {
       <button type="button" class="btn-toggle-meta" data-branch="${index}" aria-expanded="${Boolean(branch.initiallyActive)}">
         ${escapeHtml(branch.parentPrompt || branch.parentQuestionKey)} → ${escapeHtml(branch.triggerOption)} (${(branch.revealedFields || []).length} revealed)${branch.initiallyActive ? ' · Active at scan start' : ''}
       </button>
-      <div id="branch-${index}" ${branch.initiallyActive ? '' : 'hidden'}>${(branch.revealedFields || []).map(renderField).join('')}</div>
+      <div id="branch-${index}">${(branch.revealedFields || []).map(field => renderField(field)).join('')}</div>
     </div>`).join('')}` : '';
+  for (const group of repeatables.filter(group => group.containerType === 'inline-links')) {
+    const key = `${draftKey()}:${group.key}`;
+    if (!(repeaterEntries.get(key) || []).length) repeaterEntries.set(key, [crypto.randomUUID()]);
+  }
   const repeatableHtml = repeatables.length ? `<h3>Repeatable forms (${repeatables.length})</h3>${repeatables.map((group, index) => `
     <div class="form-group"><button type="button" class="btn-toggle-meta" data-repeatable="${index}">
-      ${escapeHtml(group.triggerButtonText || group.entityName)} (${(group.subFields || []).length} fields)
-    </button></div>`).join('')}` : '';
+      ${escapeHtml(group.triggerButtonText || group.entityName)} (${(group.subFields || []).length} fields) · ${escapeHtml(group.context?.heading || 'Heading not captured')}
+    </button><div>${(repeaterEntries.get(`${draftKey()}:${group.key}`) || []).map((entryKey, entryIndex) => `<div class="repeatable-box" data-entry-card="${escapeHtml(entryKey)}">${(group.subFields || []).map(field => renderField(field, entryKey)).join('')}${group.containerType === 'inline-links' && entryIndex === 0 ? '' : `<button type="button" data-remove-entry="${escapeHtml(group.key)}" data-entry="${escapeHtml(entryKey)}">Remove entry</button>`}</div>`).join('')}</div></div>`).join('')}` : '';
   container.innerHTML = `<div class="section-card"><div class="section-header"><h2 class="section-title">${escapeHtml(section.sectionTitle || `Section ${currentSectionIdx + 1}`)}</h2></div>
-    ${(section.fields || []).map(renderField).join('')}${branchHtml}${repeatableHtml}</div>`;
+    ${(section.fields || []).map(field => renderField(field)).join('')}${branchHtml}${repeatableHtml}</div>`;
   const multi = posting.topology === 'multi-page';
   const last = currentSectionIdx === posting.sections.length - 1;
   document.getElementById('btnBack').style.display = multi && currentSectionIdx > 0 ? 'block' : 'none';
@@ -567,6 +594,15 @@ document.getElementById('stepTrain').addEventListener('click', event => {
   if (button) goToSection(Number(button.dataset.section));
 });
 document.getElementById('sectionContainer').addEventListener('click', event => {
+  const option = event.target.closest('.pill-btn[data-question]');
+  if (option) { setAnswer(option.dataset.question, option.dataset.option, option.dataset.entry); renderSection(); return; }
+  const remove = event.target.closest('[data-remove-entry]');
+  if (remove) {
+    const key = `${draftKey()}:${remove.dataset.removeEntry}`;
+    repeaterEntries.set(key, (repeaterEntries.get(key) || []).filter(item => item !== remove.dataset.entry));
+    answerDrafts.set(draftKey(), answers().filter(item => item.entryKey !== remove.dataset.entry));
+    renderSection(); return;
+  }
   const branchButton = event.target.closest('[data-branch]');
   if (branchButton) {
     const panel = document.getElementById(`branch-${branchButton.dataset.branch}`);
@@ -576,15 +612,98 @@ document.getElementById('sectionContainer').addEventListener('click', event => {
   const repeatButton = event.target.closest('[data-repeatable]');
   if (repeatButton) {
     const group = scans[currentPosting].sections[currentSectionIdx].repeatableGroups[Number(repeatButton.dataset.repeatable)];
-    document.getElementById('modalTitle').textContent = group.triggerButtonText || group.entityName;
-    document.getElementById('modalBody').innerHTML = (group.subFields || []).map(renderField).join('') || '<p>No subfields captured</p>';
+    if (group.containerType === 'inline-links') {
+      const key = `${draftKey()}:${group.key}`;
+      repeaterEntries.set(key, [...(repeaterEntries.get(key) || []), crypto.randomUUID()]);
+      renderSection(); return;
+    }
+    activeRepeater = group;
+    activeEntryKey = crypto.randomUUID();
+    document.getElementById('modalTitle').textContent = `${group.triggerButtonText || group.entityName} · ${group.context?.heading || 'Heading not captured'} · ${group.key || 'legacy scan'}`;
+    document.getElementById('modalBody').innerHTML = (group.subFields || []).map(field => renderField(field, activeEntryKey)).join('') || '<p>No subfields captured</p>';
     document.getElementById('repeatableModal').classList.add('open');
   }
 });
 function closeModal() { document.getElementById('repeatableModal').classList.remove('open'); }
 document.getElementById('btnModalClose').onclick = closeModal;
 document.getElementById('btnModalCancel').onclick = closeModal;
-document.getElementById('btnModalSave').onclick = closeModal;
+document.getElementById('btnModalSave').onclick = () => {
+  const key = `${draftKey()}:${activeRepeater.key}`;
+  repeaterEntries.set(key, [...(repeaterEntries.get(key) || []), activeEntryKey]);
+  closeModal(); renderSection();
+};
+function updateControl(target) {
+  if (!target.dataset.question) return;
+  const key = target.dataset.question, entry = target.dataset.entry;
+  if (target.dataset.part) {
+    const next = { ...(answerFor(key, entry) || {}), [target.dataset.part]: target.value };
+    setAnswer(key, Object.values(next).some(Boolean) ? next : undefined, entry);
+  } else if (target.dataset.option && target.type === 'checkbox') {
+    const next = new Set(answerFor(key, entry) || []);
+    if (target.checked) next.add(target.dataset.option); else next.delete(target.dataset.option);
+    setAnswer(key, [...next], entry);
+  } else if (target.type === 'checkbox') setAnswer(key, target.checked, entry);
+  else if (target.type === 'url' && target.placeholder.startsWith('Dummy HTTPS')) setAnswer(key, target.value ? { sourceUrl: target.value } : undefined, entry);
+  else setAnswer(key, target.value, entry);
+}
+document.getElementById('sectionContainer').addEventListener('change', event => updateControl(event.target));
+document.getElementById('modalBody').addEventListener('change', event => updateControl(event.target));
+document.getElementById('sectionContainer').addEventListener('input', event => updateControl(event.target));
+document.getElementById('modalBody').addEventListener('input', event => updateControl(event.target));
+function validateDraftAnswers() {
+  const fields = scans[currentPosting].sections.flatMap(section => [
+    ...(section.fields || []),
+    ...(section.conditionalBranches || []).flatMap(branch => branch.revealedFields || []),
+    ...(section.repeatableGroups || []).flatMap(group => group.subFields || []),
+  ]);
+  for (const answer of answers()) {
+    const field = fields.find(item => item.key === answer.questionKey);
+    if (!field) continue;
+    const label = field.label || field.key;
+    if (field.type === 'phone' && (!answer.value?.country?.trim() || !answer.value?.number?.trim())) {
+      throw new Error(`${label}: enter both country and number, or clear both to leave it unanswered`);
+    }
+    if (field.type === 'datepicker' && ['month', 'day', 'year'].some(part => !answer.value?.[part]?.trim())) {
+      throw new Error(`${label}: enter month, day, and year, or clear all three to leave it unanswered`);
+    }
+  }
+}
+document.getElementById('saveAnswerSet').onclick = async () => {
+  const status = document.getElementById('saveStatus');
+  status.textContent = 'Saving...';
+  try {
+    if (scans[currentPosting]?.readOnlySnapshot) throw new Error('Select a current scan to save a new answer set');
+    validateDraftAnswers();
+    const response = await fetch('/api/test-answer-sets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testClientKey: document.getElementById('testClientKey').value, scanFile: draftKey(), answers: answers() }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'save_failed');
+    const unanswered = scans[currentPosting].sections.flatMap(section => section.fields || []).filter(field => field.required && !answers().some(answer => answer.questionKey === field.key));
+    status.textContent = `Saved answer set ${result.answerSetId}. ${answers().length} answers. ${unanswered.length} captured required fields unanswered. Copy this ID for the terminal run.`;
+  } catch (error) { status.textContent = `Save failed: ${error.message}`; }
+};
+document.getElementById('loadAnswerSet').onclick = async () => {
+  const status = document.getElementById('saveStatus');
+  try {
+    const id = document.getElementById('loadAnswerSetId').value.trim();
+    if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error('Invalid answer set ID');
+    const response = await fetch(`/api/test-answer-sets/${encodeURIComponent(id)}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Saved answer set unavailable');
+    const { answerSet, scanMap } = await response.json();
+    const key = `saved:${id}`;
+    scans.unshift({ ...scanMap, scanFile: key, readOnlySnapshot: true });
+    answerDrafts.set(key, answerSet.answers);
+    for (const section of scanMap.sections || []) for (const group of section.repeatableGroups || []) {
+      const fieldKeys = new Set((group.subFields || []).map(field => field.key));
+      repeaterEntries.set(`${key}:${group.key}`, [...new Set(answerSet.answers.filter(answer => fieldKeys.has(answer.questionKey) && answer.entryKey).map(answer => answer.entryKey))]);
+    }
+    currentPosting = 0; currentSectionIdx = 0;
+    const select = document.getElementById('postingSelect');
+    select.innerHTML = `<option value="0">Saved answer set ${escapeHtml(id)}</option>` + select.innerHTML.replace(/value="(\d+)"/g, (_, number) => `value="${Number(number) + 1}"`);
+    document.getElementById('testClientKey').value = answerSet.testClientKey;
+    goToSection(0);
+    status.textContent = `Loaded saved answer set ${id} for review. Select a current scan to save new answers.`;
+  } catch (error) { status.textContent = `Load failed: ${error.message}`; }
+};
 document.getElementById('btnBack').onclick = () => goToSection(currentSectionIdx - 1);
 document.getElementById('btnNext').onclick = () => goToSection(currentSectionIdx + 1);
 document.getElementById('postingSelect').onchange = event => {

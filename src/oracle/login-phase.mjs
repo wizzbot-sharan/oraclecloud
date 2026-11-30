@@ -4,6 +4,7 @@ import { humanClick, humanType } from './browser-factory.mjs';
 
 const MAIL_BASE = 'https://zoho-mail-reader.onrender.com/api/zoho/ui';
 const STEP_MS = 10_000;
+const TRANSITION_MS = 25_000;
 const POLL_MS = 10_000;
 const MAIL_LIMIT_MS = 180_000;
 /** @typedef {import('playwright').Page} Page */
@@ -106,11 +107,14 @@ async function visible(page, role, name) {
   return page.getByRole(role, { name }).isVisible().catch(() => false);
 }
 
-/** @param {Page} page @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {Array<{status:number,url:string}>} [failedResponses] */
-async function waitForState(page, now, sleep, failedResponses = []) {
-  const deadline = now() + STEP_MS;
+/** @param {Page} page @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {Array<{status:number,url:string}>} [failedResponses] @param {number} [timeoutMs] */
+async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = TRANSITION_MS) {
+  const deadline = now() + timeoutMs;
   while (now() <= deadline) {
     if (isApplicationSection(page.url())) return 'section';
+    const hasFormSection = await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().isVisible().catch(() => false);
+    if (hasFormSection && !page.url().includes('/apply/email')) return 'section';
+
     if (await visible(page, 'heading', /confirm your identity|verify your identity|enter verification code/i)) return 'otp';
     if (await visible(page, 'textbox', /Last Name/i) && !page.url().endsWith('/section/1')) return 'last_name';
     if (await page.getByText(/Enter Email Address in the format/i).isVisible().catch(() => false)) throw new Error('email_validation');
@@ -183,7 +187,7 @@ async function clickApply(page, sleep) {
     const atBottom = await page.evaluate(() => {
       const { innerHeight, scrollY } = window;
       const { scrollHeight } = document.documentElement;
-      return innerHeight + scrollY >= scrollHeight - 60;
+      return scrollHeight > innerHeight + 100 && innerHeight + scrollY >= scrollHeight - 60;
     }).catch(() => false);
     if (atBottom) break;
 
@@ -301,10 +305,11 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
 
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: STEP_MS });
-    await sleep(600);
+    // Allow Oracle JET to complete initial page rendering and component hydration (10s)
+    await sleep(10_000);
     await dismissCookieBanner(page);
     await dismissPreEmailModal(page);
-    await sleep(400);
+    await sleep(600);
     if (!isEmailPage(page.url())) {
       await clickApply(page, sleep);
       await sleep(600);
@@ -351,7 +356,7 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
         await sleep(500);
         await page.getByRole('button', { name: /verify|confirm/i }).click({ timeout: STEP_MS });
         await sleep(500);
-        await page.getByRole('heading', { name: /confirm your identity|verify your identity|enter verification code/i }).waitFor({ state: 'hidden', timeout: STEP_MS }).catch(() => { throw new Error('otp_rejected'); });
+        await page.getByRole('heading', { name: /confirm your identity|verify your identity|enter verification code/i }).waitFor({ state: 'hidden', timeout: TRANSITION_MS }).catch(() => { throw new Error('otp_rejected'); });
         continue;
       }
       if (state === 'last_name' && !usedSurname && surname) {

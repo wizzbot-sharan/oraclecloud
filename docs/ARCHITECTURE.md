@@ -51,6 +51,12 @@ The Oracle navigator owns Apply, identity verification, page transitions, and kn
 
 Initial scans are manually checked question by question against live pages and captures. A verified scan can guide resolution. During filling, match against live labels, roles, questions, and choices; DOM ID or order changes alone do not invalidate a match. A new, missing, or materially changed question pauses that client and requires a reviewed scan revision. A scan from a test identity does not prove every returning-client branch.
 
+Version 2 scan maps also record a scan-local key, section, nearest visible heading, and conditional or repeater parent for each field. The key links an approved answer to a reviewed question; it is not an Oracle selector. A pure matcher compares a fresh live section to the reviewed version and requires one match for every field and repeater before a dry-run write. A same-label repeater is opened only after a unique context match, then its field schema is rechecked. Missing, changed, or ambiguous matches pause the fill. See [form matching design](FORM_MATCHING_DESIGN.md) and [ADR-061](decisions/ADR-061-contextual-form-matching.md).
+
+## Local manual-answer fill experiment
+
+Before production answer resolution, the owner will enter dummy answers in the local viewer and Save one immutable answer set for a test client alias, posting key, and frozen scan digest. A loopback server and private local store outside the repo support this test only; they do not replace the Supabase workflow records or CA/developer approval. The proposed CLI reuses `loginPhase`, the field reader and matcher, fills captured answered controls, reports unscanned live controls, captures each reached page, clicks Next only when Oracle permits, and stops with Submit visible if reachable. It never guesses omitted answers, clicks Submit, or queues work. A later-page blocker reports partial Oracle draft progress. See [test fill design](TEST_FILL_DESIGN.md), [task 004](../tasks/004-manual-test-fill.md), and [ADR-062](decisions/ADR-062-local-manual-test-fill.md).
+
 ## Scheduling and limits
 
 - Normalize each Oracle URL to lowercased tenant host without default `:443` plus requisition ID. Preserve original URLs; ignore language, site code, route alias, trailing slash, and tracking query for identity. If parsing is uncertain, pause for review.

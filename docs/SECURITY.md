@@ -28,6 +28,7 @@ Planning decisions only. This document does not certify the existing Supabase pr
 
 - Capture **every application page** for every fill, including later live fills. Initial dry runs get manual visual review. Captures may show PII and answers.
 - Local runs keep screenshots/DOM captures in a private laptop folder outside the repo; structured records and references stay in Supabase. CAs do not have access to the local-only review view.
+- The temporary manual fill experiment stores **dummy-only** test answer sets, frozen scans, downloaded dummy files, captures, and redacted reports in a private local directory outside the repo. This is an exception for browser testing, not a client-data store. Its viewer Save endpoint is loopback-only with same-origin checks and owner-only file permissions. Do not save or log the test mailbox, OTP, S3 signed URL, or source query string; download an allowed HTTPS S3 object immediately and keep only an opaque file reference. A real client record must use the reviewed Supabase path, not this test store.
 - Production captures go to a private Supabase Storage bucket, with references in Postgres and access restricted by application/client scope. Do not use public bucket URLs. Exact local folder permissions, bucket policies, and signed-link behavior need implementation proof.
 - The owner chose no automatic expiry; deletion is manual. This leaves indefinite-retention risk and no demonstrated complete-erasure procedure. Revisit before production and on a client deletion request. Videos/traces are not approved for default capture; their policy remains OPEN.
 
@@ -36,6 +37,7 @@ Planning decisions only. This document does not certify the existing Supabase pr
 - Log normal operational metadata only: client ID, CA ID, canonical job key, attempt/status, timestamps, and safe error code. Exclude names, emails, answers, resume text, OTP, bearer tokens, passwords, and raw HTML. Stage 8 proved pattern-based secret scanning; test runtime redaction with the approved application implementation.
 - Keep service credentials, one shared CA password, developer credentials, Supabase connection details, Claude API key, and future Zoho tokens outside source control. Environment separation and secret rotation are Stage 5/8 work.
 - Main threats: public upstream PII access; anonymous read/write of supplied Supabase tables; shared-password impersonation; stale sessions; cross-CA access; exposed captures; OTP leakage; prompt injection; mistaken live submission. The first three are already documented findings, not hypothetical controls.
+- The manual test runner remains hard-wired to dry run. Tests block/inspect submission requests, and the live runner stops with Submit visible. Clicking Next may persist earlier Oracle draft answers; record partial progress and require review before a retry.
 
 ## Current readiness
 

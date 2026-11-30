@@ -1,0 +1,76 @@
+- generic [active] [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e412] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e414]:
+      - banner [ref=e415]:
+        - generic [ref=e417]:
+          - link "Back to Job Details" [ref=e418] [cursor=pointer]:
+            - generic [ref=e419]: 
+          - tooltip "Vice President, Full-Stack Engineer ..." [ref=e420]:
+            - generic [ref=e421]:
+              - generic [ref=e422]: Vice President, Full-Stack Engineer
+              - generic [ref=e423]: ...
+        - heading "Vice President, Full-Stack Engineer application, step 3 of 4" [level=1] [ref=e1047]
+      - main "Job application form" [ref=e426]:
+        - heading "Job application form" [level=1] [ref=e427]
+        - generic [ref=e428]:
+          - generic [ref=e429]:
+            - generic [ref=e432]:
+              - text: Fields marked with an asterisk
+              - generic [ref=e433]:
+                - text: (
+                - generic [aria-hidden] [ref=e434]: "*"
+                - text: )
+              - text: are required.
+            - generic [ref=e435]:
+              - generic: 
+              - generic:   + * *   *             * ? * ? * ?
+              - generic: "* * * * *  *  * * * * * *  * * * * "
+              - region "Work and Education History Required" [ref=e1054]:
+                - generic [ref=e1055]:
+                  - heading "Work and Education History" [level=2] [ref=e1057]:
+                    - text: Work and Education History
+                    - generic [aria-hidden] [ref=e1058]: "*"
+                  - paragraph [ref=e1059]: Please enter details about your work experience and education.
+                - generic [ref=e1061]:
+                  - alert [ref=e1185]: You must add at least one experience and one education.
+                  - generic [ref=e1063]:
+                    - button "Add Experience" [ref=e1064] [cursor=pointer]
+                    - button "Add Education" [ref=e1066] [cursor=pointer]
+                  - generic [ref=e1189]:
+                    - generic [ref=e1190]: "2027"
+                    - generic [ref=e1192]: "2026"
+                    - generic [ref=e1194]: "2025"
+                    - generic [ref=e1196]: "2024"
+                    - generic [ref=e1198]: "2023"
+              - generic:  *   *
+              - generic [ref=e727]:
+                - button "Back" [ref=e977] [cursor=pointer]
+                - 'navigation "Application flow: page 3 of 4" [ref=e1083]':
+                  - list [ref=e731]:
+                    - listitem [ref=e732]:
+                      - link "1 Personal Info" [ref=e981] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "1"
+                    - listitem [ref=e733]:
+                      - link "2 Job Application Questions" [ref=e734] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "2"
+                    - listitem [ref=e735]:
+                      - link "3 Experience":
+                        - /url: "#"
+                        - text: "3"
+                    - listitem [ref=e737]:
+                      - link "4 More About You" [ref=e738] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "4"
+                - button "Next" [ref=e739] [cursor=pointer]
+          - status [ref=e743]
+      - alert [ref=e745]

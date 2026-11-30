@@ -1,0 +1,357 @@
+import { describe, it, expect } from 'vitest';
+import { mapDeterministicFacts, reconcileChoice } from '../../src/resolution/deterministic-mapper.mjs';
+import { aggregateCandidate } from '../../src/resolution/client-aggregator.mjs';
+import { matchOracleLocation } from '../../src/resolution/location-matcher.mjs';
+import { mockSyntheticCandidateData } from './fixtures/mock-candidate.mjs';
+
+describe('Deterministic Fact Mapper (Tier 1)', () => {
+  const candidate = aggregateCandidate(mockSyntheticCandidateData);
+  const location = matchOracleLocation(candidate.residentialAddress, {
+    cities: ['Falls Church, Falls Church City, VA'],
+    states: ['VA', 'CA'],
+    stateMap: { Virginia: 'VA' },
+    countries: ['United States'],
+    postalCodes: ['22046, Falls Church, Falls Church City, VA']
+  });
+
+  const mockScanMap = {
+    schemaVersion: 2,
+    sections: [
+      {
+        key: 's1',
+        sectionTitle: 'Contact Information',
+        fields: [
+          { key: 's1:f1', label: 'First Name *', type: 'input', required: true },
+          { key: 's1:f2', label: 'Last Name *', type: 'input', required: true },
+          { key: 's1:f3', label: 'Email Address *', type: 'email', required: true },
+          { key: 's1:f4', label: 'Phone Number *', type: 'phone', required: true },
+          { key: 's1:f5', label: 'Address Line 1 *', type: 'input', required: true },
+          { key: 's1:f6', label: 'City *', type: 'select', required: true },
+          { key: 's1:f7', label: 'State *', type: 'select', required: true, options: ['Virginia', 'California', 'Texas'] },
+          { key: 's1:f8', label: 'ZIP Code *', type: 'select', required: true },
+          { key: 's1:f9', label: 'Middle Name', type: 'input', required: false } // optional, should be skipped
+        ]
+      },
+      {
+        key: 's2',
+        sectionTitle: 'Experience',
+        repeatableGroups: [
+          {
+            key: 's2:r1',
+            triggerButtonText: 'Add Experience',
+            containerType: 'timeline-form',
+            subFields: [
+              { key: 's2:r1:f1', label: 'Employer *', type: 'input', required: true },
+              { key: 's2:r1:f2', label: 'Job Title *', type: 'input', required: true },
+              { key: 's2:r1:f3', label: 'Start Date *', type: 'datepicker', required: true }
+            ]
+          }
+        ],
+        fields: []
+      },
+      {
+        key: 's3',
+        sectionTitle: 'Questionnaire',
+        fields: [
+          {
+            key: 's3:f1',
+            label: 'Are you legally authorized to work in the United States?',
+            type: 'radio_pills',
+            required: true,
+            options: ['Yes', 'No']
+          },
+          {
+            key: 's3:f2',
+            label: 'Will you now or in the future require sponsorship?',
+            type: 'radio_pills',
+            required: true,
+            options: ['Yes', 'No']
+          },
+          {
+            key: 's3:f3',
+            label: 'Do you have an active security clearance?', // bespoke, should stay unresolved for Tier 2/3
+            type: 'radio_pills',
+            required: true,
+            options: ['Yes', 'No']
+          }
+        ]
+      },
+      {
+        key: 's4',
+        sectionTitle: 'Demographics',
+        fields: [
+          {
+            key: 's4:f1',
+            label: 'Select the races you identify with.',
+            type: 'checkbox_group',
+            required: true,
+            options: ['Asian', 'Black or African American', 'White']
+          },
+          {
+            key: 's4:f2',
+            label: 'Do you have a disability?',
+            type: 'radio_pills',
+            required: true,
+            options: [
+              'Yes, I have a disability, or have had one in the past',
+              'No, I do not have a disability and have not had one in the past',
+              'I do not want to answer'
+            ]
+          }
+        ]
+      }
+    ]
+  };
+
+  it('reconciles choices with options accurately', () => {
+    expect(reconcileChoice('Yes', ['Yes', 'No'])).toBe('Yes');
+    expect(reconcileChoice('Asian', ['Black', 'Asian', 'White'])).toBe('Asian');
+    expect(reconcileChoice('No, I do not have a disability', [
+      'Yes, I have a disability',
+      'No, I do not have a disability and have not had one in the past'
+    ])).toBe('No, I do not have a disability and have not had one in the past');
+  });
+
+  it('resolves required contact and address fields, skipping optional fields', () => {
+    const result = mapDeterministicFacts(mockScanMap, candidate, location);
+
+    const f1 = result.resolvedAnswers.find(a => a.questionKey === 's1:f1');
+    expect(f1?.value).toBe('Alex');
+
+    const f3 = result.resolvedAnswers.find(a => a.questionKey === 's1:f3');
+    expect(f3?.value).toBe('alex.morgan@testpersonal.com');
+
+    const f4 = result.resolvedAnswers.find(a => a.questionKey === 's1:f4');
+    expect(f4?.value).toEqual({ country: '+1', number: '5550192834' });
+
+    const f6 = result.resolvedAnswers.find(a => a.questionKey === 's1:f6');
+    expect(f6?.value).toBe('Falls Church, Falls Church City, VA');
+
+    const f7 = result.resolvedAnswers.find(a => a.questionKey === 's1:f7');
+    expect(f7?.value).toBe('Virginia'); // reconciled to options
+
+    // s1:f9 is optional (Middle Name), must not be resolved or unresolved
+    expect(result.resolvedAnswers.some(a => a.questionKey === 's1:f9')).toBe(false);
+    expect(result.unresolvedQuestions.some(q => q.key === 's1:f9')).toBe(false);
+  });
+
+  it('populates Experience cards for ALL resume entries with entryKeys', () => {
+    const result = mapDeterministicFacts(mockScanMap, candidate, location);
+
+    const exp1Answers = result.resolvedAnswers.filter(a => a.entryKey === 'exp-1');
+    expect(exp1Answers.find(a => a.questionKey === 's2:r1:f1')?.value).toBe('Acme Corp');
+    expect(exp1Answers.find(a => a.questionKey === 's2:r1:f2')?.value).toBe('Senior Software Engineer');
+    expect(exp1Answers.find(a => a.questionKey === 's2:r1:f3')?.value).toEqual({ year: '2021', month: '03', day: '01' });
+
+    const exp2Answers = result.resolvedAnswers.filter(a => a.entryKey === 'exp-2');
+    expect(exp2Answers.find(a => a.questionKey === 's2:r1:f1')?.value).toBe('Beta Systems');
+    expect(exp2Answers.find(a => a.questionKey === 's2:r1:f2')?.value).toBe('Software Developer');
+  });
+
+  it('resolves work authorization and demographics, leaving bespoke questions unresolved', () => {
+    const result = mapDeterministicFacts(mockScanMap, candidate, location);
+
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's3:f1')?.value).toBe('Yes');
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's3:f2')?.value).toBe('No');
+
+    // Demographics
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's4:f1')?.value).toEqual(['Asian']);
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's4:f2')?.value).toBe(
+      'No, I do not have a disability and have not had one in the past'
+    );
+
+    // s3:f3 (active security clearance) is required and bespoke -> MUST BE UNRESOLVED
+    expect(result.unresolvedQuestions.some(q => q.key === 's3:f3')).toBe(true);
+  });
+
+  it('skips duplicate country-codes-dropdown select when a composite phone field exists', () => {
+    const scanWithDuplicatePhone = {
+      schemaVersion: 2,
+      sections: [
+        {
+          key: 's1',
+          sectionTitle: 'Contact Information',
+          fields: [
+            { key: 's1:f1', id: 'phoneNumber', name: 'phoneNumber', label: 'Phone Number', type: 'phone', required: true },
+            { key: 's1:f4', id: 'country-codes-dropdownphoneNumber', name: 'phoneNumber', label: 'Phone Number', type: 'select', required: true }
+          ]
+        }
+      ]
+    };
+
+    const result = mapDeterministicFacts(scanWithDuplicatePhone, candidate, location);
+    expect(result.resolvedAnswers.some(a => a.questionKey === 's1:f1')).toBe(true);
+    expect(result.resolvedAnswers.some(a => a.questionKey === 's1:f4')).toBe(false);
+    expect(result.unresolvedQuestions.some(q => q.key === 's1:f4')).toBe(false);
+  });
+
+  it('disambiguates Employer City / Country from Employer Name and handles 2-part vs 3-part datepickers', () => {
+    const scanWithDisambiguation = {
+      schemaVersion: 2,
+      sections: [
+        {
+          key: 's1',
+          sectionTitle: 'Experience',
+          repeatableGroups: [
+            {
+              key: 's1:r1',
+              triggerButtonText: 'Add Experience',
+              containerType: 'timeline-form',
+              subFields: [
+                { key: 's1:r1:f1', label: 'Employer Name *', type: 'input', required: true },
+                { key: 's1:r1:f2', label: 'Employer City', type: 'input', required: false },
+                { key: 's1:r1:f3', label: 'Employer Country', type: 'select', options: ['United States', 'Canada'], required: false },
+                { key: 's1:r1:f4', label: 'Start Date *', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], required: true }
+              ]
+            },
+            {
+              key: 's1:r2',
+              triggerButtonText: 'Add Another Link',
+              containerType: 'inline-links',
+              subFields: [{ key: 's1:r2:f1', label: 'Link URL', type: 'url', required: false }]
+            }
+          ],
+          fields: []
+        }
+      ]
+    };
+
+    const enrichedCandidate = aggregateCandidate({
+      resumeParsed: mockSyntheticCandidateData.resumeParsed,
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        linkedin_url: 'https://linkedin.com/in/alex-morgan',
+        github_url: 'https://github.com/alex-morgan'
+      }
+    });
+
+    const result = mapDeterministicFacts(scanWithDisambiguation, enrichedCandidate, location);
+    const exp1 = result.resolvedAnswers.filter(a => a.entryKey === 'exp-1');
+    expect(exp1.find(a => a.questionKey === 's1:r1:f1')?.value).toBe('Acme Corp');
+    expect(exp1.find(a => a.questionKey === 's1:r1:f2')?.value).toBe('Richmond');
+    expect(exp1.find(a => a.questionKey === 's1:r1:f3')?.value).toBe('United States');
+    expect(exp1.find(a => a.questionKey === 's1:r1:f4')?.value).toEqual({ month: '03', year: '2021' });
+
+    const links = result.resolvedAnswers.filter(a => a.questionKey === 's1:r2:f1');
+    expect(links.map(l => ({ entryKey: l.entryKey, value: l.value }))).toEqual([
+      { entryKey: 'link-1', value: 'https://linkedin.com/in/alex-morgan' },
+      { entryKey: 'link-2', value: 'https://github.com/alex-morgan' }
+    ]);
+  });
+
+  it('gates conditionalBranches by parent answer (matching key or label) and resolves new Tier 1 rules', () => {
+    const scanWithBranches = {
+      schemaVersion: 2,
+      sections: [
+        {
+          key: 's1',
+          sectionTitle: 'Questions',
+          fields: [
+            { key: 's1:f1', label: 'Middle Name', type: 'input', required: true },
+            { key: 's1:f2', label: 'Are you willing to relocate for the role?', type: 'radio_pills', required: true, options: ['Yes', 'No'] },
+            { key: 's1:f3', label: 'Are you willing to travel?', type: 'radio_pills', required: true, options: ['Yes', 'No'] },
+            { key: 's1:f4', label: 'Have you ever been employed by WSP USA or any entity of WSP Global to your knowledge?', type: 'radio_pills', required: true, options: ['Yes', 'No'] },
+            { key: 's1:f5', label: 'When are you available to start?', type: 'textarea', required: true }
+          ],
+          conditionalBranches: [
+            {
+              key: 's1:c1',
+              parentQuestionKey: 'Have you ever been employed by WSP USA or any entity of WSP Global to your knowledge?',
+              triggerOption: 'Yes',
+              revealedFields: [
+                { key: 's1:c1:f1', label: 'If yes, please enter the company name:', type: 'textarea', required: true }
+              ]
+            },
+            {
+              key: 's1:c2',
+              parentQuestionKey: 's1:f2',
+              triggerOption: 'Yes',
+              revealedFields: [
+                { key: 's1:c2:f1', label: 'Preferred relocation region', type: 'input', required: true }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const enrichedCandidate = aggregateCandidate({
+      resumeParsed: mockSyntheticCandidateData.resumeParsed,
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        middle_name: 'J',
+        willing_to_relocate: true,
+        willing_to_travel: false,
+        worked_for_company_before: false,
+        desired_start_date: '2 weeks notice'
+      }
+    });
+
+    const result = mapDeterministicFacts(scanWithBranches, enrichedCandidate, location);
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:f1')?.value).toBe('J');
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:f2')?.value).toBe('Yes');
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:f3')?.value).toBe('No');
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:f4')?.value).toBe('No');
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:f5')?.value).toBe('2 weeks notice');
+
+    // s1:c1:f1 must NOT be in unresolvedQuestions because parent s1:f4 resolved to 'No'
+    expect(result.unresolvedQuestions.some(q => q.key === 's1:c1:f1')).toBe(false);
+    // s1:c2:f1 MUST be in unresolvedQuestions because parent s1:f2 resolved to 'Yes'
+    expect(result.unresolvedQuestions.some(q => q.key === 's1:c2:f1')).toBe(true);
+  });
+
+  it('parses Mon YYYY / Present dates, reconciles degree synonyms, decline options, and optional Upload Resume', () => {
+    expect(reconcileChoice('Master of Science in Computer & Information Sciences', [
+      "Bachelor's Degree",
+      "Master's Degree",
+      'Doctorate Degree'
+    ])).toBe("Master's Degree");
+    expect(reconcileChoice('I don’t wish to answer', [
+      'Declines to Self-Identify',
+      'Not a Protected Veteran'
+    ])).toBe('Declines to Self-Identify');
+
+    const scanWithRealFormats = {
+      schemaVersion: 2,
+      sections: [
+        {
+          key: 's1',
+          fields: [{ key: 's1:f1', label: 'Upload Resume', type: 'file', required: false }],
+          repeatableGroups: [
+            {
+              key: 's1:r1',
+              triggerButtonText: 'Add Experience',
+              containerType: 'timeline-form',
+              subFields: [
+                { key: 's1:r1:f1', label: 'Start Date', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], required: false },
+                { key: 's1:r1:f2', label: 'End Date', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], required: false },
+                { key: 's1:r1:f3', label: 'Current Job', type: 'checkbox', required: false }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const realFormatCandidate = aggregateCandidate({
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        work_experience: [
+          { employer: 'Current Co', job_title: 'Lead', start_date: 'Jan 2026', end_date: 'Present' }
+        ]
+      },
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo
+      }
+    });
+
+    const result = mapDeterministicFacts(scanWithRealFormats, realFormatCandidate, location);
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:f1')?.value).toEqual({ sourceUrl: realFormatCandidate.documents.resumeUrl });
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:r1:f1')?.value).toEqual({ month: '01', year: '2026' });
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:r1:f2')).toBeUndefined();
+    expect(result.resolvedAnswers.find(a => a.questionKey === 's1:r1:f3')?.value).toBe(true);
+  });
+});

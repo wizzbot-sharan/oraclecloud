@@ -1,0 +1,140 @@
+- generic [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e412] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e414]:
+      - banner [ref=e415]:
+        - generic [ref=e417]:
+          - link "Back to Job Details" [ref=e418] [cursor=pointer]:
+            - generic [ref=e419]: 
+          - tooltip "Vice President, Full-Stack Engineer ..." [ref=e420]:
+            - generic [ref=e421]:
+              - generic [ref=e422]: Vice President, Full-Stack Engineer
+              - generic [ref=e423]: ...
+        - heading "Vice President, Full-Stack Engineer application, step 4 of 4" [level=1] [ref=e1201]
+      - main "Job application form" [ref=e426]:
+        - heading "Job application form" [level=1] [ref=e427]
+        - generic [ref=e428]:
+          - generic [ref=e429]:
+            - generic [ref=e432]:
+              - text: Fields marked with an asterisk
+              - generic [ref=e433]:
+                - text: (
+                - generic [aria-hidden] [ref=e434]: "*"
+                - text: )
+              - text: are required.
+            - generic [ref=e435]:
+              - generic: 
+              - generic:   + * *   *             * ? * ? * ?
+              - generic: "* * * * *  *  * * * * * *  * * * * "
+              - generic: "*"
+              - generic [ref=e1204]:
+                - region "Licenses and Certificates" [ref=e1208]:
+                  - generic [ref=e1209]:
+                    - heading "Licenses and Certificates" [level=2] [ref=e1211]
+                    - paragraph [ref=e1212]: Please provide details about your licenses and certificates.
+                  - button "Add License" [active] [ref=e1217] [cursor=pointer]
+                - region "Veteran Information" [ref=e1222]:
+                  - heading "Veteran Information" [level=2] [ref=e1225]
+                  - generic [ref=e1229]:
+                    - generic "Veteran Status" [ref=e1231]
+                    - generic [ref=e1236]:
+                      - combobox "Veteran Status" [ref=e1238]
+                      - button "Open the drop-down list for Veteran Status." [ref=e1240] [cursor=pointer]: 
+                - region "Diversity Information" [ref=e1244]:
+                  - heading "Diversity Information" [level=2] [ref=e1247]
+                  - generic [ref=e1250]:
+                    - group "Ethnicity" [ref=e1251]:
+                      - generic "Ethnicity" [ref=e1253]
+                      - generic [ref=e1256]:
+                        - checkbox "I am Hispanic or Latino."
+                        - generic [ref=e1257]:
+                          - generic [ref=e1258] [cursor=pointer]
+                          - generic [ref=e1259] [cursor=pointer]: I am Hispanic or Latino.
+                    - group "Select the races you identify with." [ref=e1260]:
+                      - generic "Select the races you identify with." [ref=e1262]
+                      - generic [ref=e1264]:
+                        - generic [ref=e1265]:
+                          - checkbox "American Indian or Alaska Native"
+                          - generic [ref=e1266]:
+                            - generic [ref=e1267] [cursor=pointer]
+                            - generic [ref=e1268] [cursor=pointer]: American Indian or Alaska Native
+                        - generic [ref=e1269]:
+                          - checkbox "Asian"
+                          - generic [ref=e1270]:
+                            - generic [ref=e1271] [cursor=pointer]
+                            - generic [ref=e1272] [cursor=pointer]: Asian
+                        - generic [ref=e1273]:
+                          - checkbox "Black or African American"
+                          - generic [ref=e1274]:
+                            - generic [ref=e1275] [cursor=pointer]
+                            - generic [ref=e1276] [cursor=pointer]: Black or African American
+                        - generic [ref=e1277]:
+                          - checkbox "Native Hawaiian or other Pacific Islander"
+                          - generic [ref=e1278]:
+                            - generic [ref=e1279] [cursor=pointer]
+                            - generic [ref=e1280] [cursor=pointer]: Native Hawaiian or other Pacific Islander
+                        - generic [ref=e1281]:
+                          - checkbox "White"
+                          - generic [ref=e1282]:
+                            - generic [ref=e1283] [cursor=pointer]
+                            - generic [ref=e1284] [cursor=pointer]: White
+                    - generic [ref=e1285]:
+                      - generic "Gender" [ref=e1287]:
+                        - generic [aria-hidden] [ref=e1289]: "*"
+                      - generic [ref=e1293]:
+                        - combobox "Gender" [ref=e1295]
+                        - button "Open the drop-down list for Gender." [ref=e1297] [cursor=pointer]: 
+                - region [ref=e1301]:
+                  - generic [ref=e1306]:
+                    - checkbox "I agree to receive marketing communications"
+                    - generic [ref=e1307] [cursor=pointer]
+                    - generic [ref=e1311] [cursor=pointer]:
+                      - text: I agree to receive
+                      - link "marketing communications" [ref=e1312]:
+                        - /url: "#"
+                - region "E-Signature" [ref=e1316]:
+                  - heading "E-Signature" [level=2] [ref=e1319]
+                  - generic [ref=e1321]:
+                    - generic [ref=e1323]:
+                      - generic [ref=e1324]:
+                        - generic [ref=e1325]: Please read the following statement carefully, then acknowledge that you have read and approved it by providing the information requested at the bottom of the page. Please note that an esignature is the electronic equivalent of a hand-written signature.
+                        - generic [ref=e1327]: The information in your resume may be used in the applicant selection process and, as such, will be assumed to be a snapshot of your experience and qualifications at the time of submission. While certain parts of your profile may be updated after the time of submission, such as, address, phone, etc., if your resume information changes significantly in the future, and you wish to express interest in other jobs, you will be given the opportunity to submit a new resume.
+                        - generic [ref=e1329]: The company is not responsible for the verification of data provided and shall not be liable for any errors, factual, transcription or otherwise, contained in the information posted.
+                        - generic [ref=e1331]: By expressing interest, I am certifying that I have read and understand each of the above statements and agree to be bound by them.
+                      - button " Show More" [ref=e1333] [cursor=pointer]:
+                        - generic [ref=e1334]: 
+                        - generic [ref=e1335]: Show More
+                    - generic [ref=e1337]:
+                      - generic "Full Name" [ref=e1339]:
+                        - generic [aria-hidden] [ref=e1341]: "*"
+                      - textbox "Full Name" [ref=e1343]
+              - generic [ref=e727]:
+                - button "Back" [ref=e977] [cursor=pointer]
+                - 'navigation "Application flow: page 4 of 4" [ref=e1344]':
+                  - list [ref=e731]:
+                    - listitem [ref=e732]:
+                      - link "1 Personal Info" [ref=e981] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "1"
+                    - listitem [ref=e733]:
+                      - link "2 Job Application Questions" [ref=e734] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "2"
+                    - listitem [ref=e735]:
+                      - link "3 Experience" [ref=e736] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "3"
+                    - listitem [ref=e737]:
+                      - link "4 More About You":
+                        - /url: "#"
+                        - text: "4"
+                - button "Submit" [ref=e1345] [cursor=pointer]
+          - status [ref=e743]
+      - alert [ref=e745]

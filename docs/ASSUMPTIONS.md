@@ -14,6 +14,9 @@ Status: DRAFT
 | OPEN | Whether a scanner identity creates an external draft or other persistent candidate record. | First live scan |
 | CONFIRMED | Canonical Oracle posting key is normalized tenant host plus requisition ID; original URL is retained. | Stage 2 |
 | CONFIRMED | Initial scans require manual question-to-field verification; live fills recheck the form. | Stage 2 |
+| CONFIRMED | Manual fill testing uses a private local dummy-answer store bound to one test client alias, posting, and frozen scan; it stops at Submit without Supabase writes. | Task 004 |
+| VERIFY | The owner's dummy S3 file is reachable through an allowed HTTPS S3 object URL; `s3://` access and AWS credentials are outside the first test flow. | Before file-upload live proof |
+| VERIFY | The fifth dry-run fill's page 4 `fill_failed` may be an actionability timeout on Oracle's styled race checkbox. A synthetic fixture reproduces that failure and the writer now uses the visible label, but a new live report must confirm the original cause. | Task 004 live rerun |
 | OPEN | Form-map refresh interval and handling of unusual client-specific conditional questions. | Implementation |
 | CONFIRMED | Upstream APIs are the source for client and CA mapping data; `resume_parsed` wins overlapping field conflicts. | Stage 2 |
 | CONFIRMED | Local runs keep captures on the laptop for now. | Stage 2 |

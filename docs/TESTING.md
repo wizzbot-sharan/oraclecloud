@@ -4,6 +4,8 @@ Status: DRAFT
 
 The first implementation task sequence uses synthetic client, job, and form data. A selected real Oracle dry run follows owner review of that sequence. Tests support the real login, scan, resolver, dashboard, and fill review; they do not replace live inspection of Oracle's dynamic forms. See [answer policy](ANSWER_RESOLUTION.md) for the separate manual answer-quality decision.
 
+For the [manual dummy-answer fill task](../tasks/004-manual-test-fill.md), first prove Save/load and scan-digest binding in a private local store. Synthetic browser fixtures cover every supported control family, conditional reveal, same-label repeaters, multi-page Next traversal, final Submit stop, file upload, redacted reports, and a later-page failure after an earlier page was saved. Mock submission routes and assert zero submission clicks/requests. Only then use a fresh owner-selected Oracle URL and the test mailbox; compare each private page capture and the final visible form with the saved dummy answer set. No real client record or Supabase test-schema write is part of this task.
+
 | Layer | First useful checks | Data and network boundary |
 | --- | --- | --- |
 | Focused unit/integration | Oracle direct-to-section, OTP-at-unchanged-URL, and last-name state handling; skip hidden/honeypot fields; bounded waits and masked failure capture; canonical posting identity; required-question extraction and field association; resume/client/bank/Claude source order and option validation; developer access; queue idempotency and attempt states. | Synthetic records in a restricted test schema in the one Supabase database, or isolated in-memory inputs where sufficient. No production-row mutation. |

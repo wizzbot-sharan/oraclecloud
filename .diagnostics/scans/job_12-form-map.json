@@ -1,0 +1,2104 @@
+{
+  "schemaVersion": 2,
+  "url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/99099/apply/section/1",
+  "pageTitle": "Deputy Project Manager - Major Municipal Utility Programs - WSP Careers",
+  "topology": "single-page",
+  "totalSections": 1,
+  "totalFields": 51,
+  "sections": [
+    {
+      "key": "s1",
+      "stepNumber": 1,
+      "sectionTitle": "Job application form",
+      "fields": [
+        {
+          "id": "phoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "phone",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "parts": [
+            {
+              "label": "Country code",
+              "type": "select",
+              "locatorHints": {
+                "selector": ".phone-row input[role=\"combobox\"]"
+              }
+            },
+            {
+              "label": "Phone Number",
+              "type": "tel",
+              "locatorHints": {
+                "selector": ".phone-row input[type=\"tel\"]"
+              }
+            }
+          ],
+          "locatorHints": {
+            "selector": ".phone-row"
+          },
+          "key": "s1:f1"
+        },
+        {
+          "id": "Select the races you identify with.",
+          "name": "Select the races you identify with.",
+          "label": "Select the races you identify with.",
+          "type": "checkbox_group",
+          "required": false,
+          "options": [
+            "American Indian or Alaska Native",
+            "Asian",
+            "Black or African American",
+            "Native Hawaiian or other Pacific Islander",
+            "White"
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "locatorHints": {
+            "selector": ".input-row--radiogroup[role=\"group\"]"
+          },
+          "key": "s1:f2"
+        },
+        {
+          "id": "month-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-20",
+          "name": "US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1",
+          "label": "Newly Separated Veteran Discharge Date",
+          "type": "datepicker",
+          "parts": [
+            {
+              "label": "Month",
+              "type": "select",
+              "part": "month",
+              "locatorHints": {
+                "selector": "#month-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-20"
+              }
+            },
+            {
+              "label": "Day",
+              "type": "select",
+              "part": "day",
+              "locatorHints": {
+                "selector": "#day-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-20"
+              }
+            },
+            {
+              "label": "Year",
+              "type": "select",
+              "part": "year",
+              "locatorHints": {
+                "selector": "#year-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-20"
+              }
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": ".datepicker-row:has([name=\"US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1\"])"
+          },
+          "key": "s1:f3"
+        },
+        {
+          "id": "300011095236128",
+          "name": "300011095236128",
+          "label": "Have you ever been employed by WSP USA or any entity of WSP Global to your knowledge?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300011095236128\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f4"
+        },
+        {
+          "id": "300006094409675",
+          "name": "300006094409675",
+          "label": "Do you currently have any professional certifications that apply to the role?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409675\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f5"
+        },
+        {
+          "id": "300006094409737",
+          "name": "300006094409737",
+          "label": "Have you or do you currently work for a public agency or institution?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409737\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f6"
+        },
+        {
+          "id": "300006094409783",
+          "name": "300006094409783",
+          "label": "If you join WSP, will you also be involved in any other jobs, business investments, board memberships, municipal bodies or political positions?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409783\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f7"
+        },
+        {
+          "id": "300006094409715",
+          "name": "300006094409715",
+          "label": "Within the past 2 years have you supervised, approved, evaluated or awarded WSP work?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409715\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f8"
+        },
+        {
+          "id": "300006094409760",
+          "name": "300006094409760",
+          "label": "Would you be subject to any restrictions from a former employer upon joining WSP?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409760\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f9"
+        },
+        {
+          "id": "300011095236189",
+          "name": "300011095236189",
+          "label": "Do you have a close relative who is currently a public agency employee or an employee of WSP?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300011095236189\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f10"
+        },
+        {
+          "id": "300011095236209",
+          "name": "300011095236209",
+          "label": "Are you currently or have you been involved in a selection committee process awarding work to WSP?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300011095236209\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f11"
+        },
+        {
+          "id": "300011095236118",
+          "name": "300011095236118",
+          "label": "Did a WSP employee refer you to this job posting?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300011095236118\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f12"
+        },
+        {
+          "id": "300006094409695",
+          "name": "300006094409695",
+          "label": "Do you meet the minimum years of experience required for this role?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409695\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f13"
+        },
+        {
+          "id": "300006094409685",
+          "name": "300006094409685",
+          "label": "Are you willing to relocate for the role?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409685\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f14"
+        },
+        {
+          "id": "300006094409667",
+          "name": "300006094409667",
+          "label": "Are you willing to travel?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409667\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f15"
+        },
+        {
+          "id": "300006094409651",
+          "name": "300006094409651",
+          "label": "Do you currently or will you at any time in the future require sponsorship to work in the U.S?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300006094409651\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f16"
+        },
+        {
+          "id": "Do you have a disability?",
+          "name": "Do you have a disability?",
+          "label": "Do you have a disability?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Voluntary Self-Identification of Disability"
+          },
+          "required": false,
+          "options": [
+            "Yes, I have a disability, or have had one in the past",
+            "No, I do not have a disability and have not had one in the past",
+            "I do not want to answer"
+          ],
+          "locatorHints": {
+            "selector": ".input-row:has(.input-row__label:has-text(\"Do you have a disability?\"))",
+            "role": "radiogroup"
+          },
+          "key": "s1:f17"
+        },
+        {
+          "id": "title-39",
+          "name": "title",
+          "label": "Title",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"title\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Dr.",
+            "Miss.",
+            "Mr.",
+            "Mrs.",
+            "Ms.",
+            "Mx.",
+            "Prof."
+          ],
+          "key": "s1:f18"
+        },
+        {
+          "id": "country-codes-dropdownphoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"phoneNumber\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f19"
+        },
+        {
+          "id": "country-36",
+          "name": "country",
+          "label": "Country *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"country\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f20"
+        },
+        {
+          "id": "addressLine1-46",
+          "name": "addressLine1",
+          "label": "Address Line 1 *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"addressLine1\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f21"
+        },
+        {
+          "id": "city-50",
+          "name": "city",
+          "label": "City *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"city\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f22"
+        },
+        {
+          "id": "region1-51",
+          "name": "region1",
+          "label": "County *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"region1\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f23"
+        },
+        {
+          "id": "region2-52",
+          "name": "region2",
+          "label": "State *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"region2\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f24"
+        },
+        {
+          "id": "postalCode-53",
+          "name": "postalCode",
+          "label": "Postal Code *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"postalCode\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f25"
+        },
+        {
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-14",
+          "name": "US-STANDARD-ORA_GENDER-STANDARD",
+          "label": "Gender",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_GENDER-STANDARD\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Female",
+            "Male",
+            "Nonbinary"
+          ],
+          "key": "s1:f26"
+        },
+        {
+          "id": "US-DDF-VeteranSelfIdentification-PER_INFORMATION14-15",
+          "name": "US-DDF-VeteranSelfIdentification-PER_INFORMATION14",
+          "label": "Veteran Self-Identification Status",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-VeteranSelfIdentification-PER_INFORMATION14\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Declines to Self-Identify",
+            "Not a Protected Veteran",
+            "Protected Veteran Declines to Self-Identify"
+          ],
+          "key": "s1:f27"
+        },
+        {
+          "id": "lastName-37",
+          "name": "lastName",
+          "label": "Last Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"lastName\"]"
+          },
+          "key": "s1:f28"
+        },
+        {
+          "id": "firstName-38",
+          "name": "firstName",
+          "label": "First Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"firstName\"]"
+          },
+          "key": "s1:f29"
+        },
+        {
+          "id": "middleNames-40",
+          "name": "middleNames",
+          "label": "Middle Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"middleNames\"]"
+          },
+          "key": "s1:f30"
+        },
+        {
+          "id": "namInformation15-41",
+          "name": "namInformation15",
+          "label": "Preferred First Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"namInformation15\"]"
+          },
+          "key": "s1:f31"
+        },
+        {
+          "id": "namInformation16-42",
+          "name": "namInformation16",
+          "label": "Preferred Last Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"namInformation16\"]"
+          },
+          "key": "s1:f32"
+        },
+        {
+          "id": "email-43",
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"email\"]"
+          },
+          "key": "s1:f33"
+        },
+        {
+          "id": "addressLine2-47",
+          "name": "addressLine2",
+          "label": "Address Line 2",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine2\"]"
+          },
+          "key": "s1:f34"
+        },
+        {
+          "id": "addressLine3-48",
+          "name": "addressLine3",
+          "label": "Address Line 3",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine3\"]"
+          },
+          "key": "s1:f35"
+        },
+        {
+          "id": "addressLine4-49",
+          "name": "addressLine4",
+          "label": "Address Line 4",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine4\"]"
+          },
+          "key": "s1:f36"
+        },
+        {
+          "id": "longPostalCode-54",
+          "name": "longPostalCode",
+          "label": "Postal Code Extension",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"longPostalCode\"]"
+          },
+          "key": "s1:f37"
+        },
+        {
+          "id": "300006094409834-30",
+          "name": "300006094409834",
+          "label": "When are you available to start?",
+          "type": "textarea",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"300006094409834\"]"
+          },
+          "key": "s1:f38"
+        },
+        {
+          "id": "300006094409831-31",
+          "name": "300006094409831",
+          "label": "What are your salary expectations?",
+          "type": "textarea",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"300006094409831\"]"
+          },
+          "key": "s1:f39"
+        },
+        {
+          "id": "US-STANDARD-ORA_ACCOMMODATION_REQUEST-STANDARD-11",
+          "name": "US-STANDARD-ORA_ACCOMMODATION_REQUEST-STANDARD",
+          "label": "Reasonable Accommodation Request",
+          "type": "textarea",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Voluntary Self-Identification of Disability"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"US-STANDARD-ORA_ACCOMMODATION_REQUEST-STANDARD\"]"
+          },
+          "key": "s1:f40"
+        },
+        {
+          "id": "dq-option-4",
+          "name": "dq-option-4",
+          "label": "I am Hispanic or Latino.",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"dq-option-4\"]"
+          },
+          "key": "s1:f41"
+        },
+        {
+          "id": "af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-16",
+          "name": "af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-16",
+          "label": "Disabled Veteran",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-16\"]"
+          },
+          "key": "s1:f42"
+        },
+        {
+          "id": "af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-17",
+          "name": "af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-17",
+          "label": "Active Duty Wartime or Campaign Badge Veterans",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-17\"]"
+          },
+          "key": "s1:f43"
+        },
+        {
+          "id": "af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-18",
+          "name": "af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-18",
+          "label": "Armed Forces Service Medal Veteran",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-18\"]"
+          },
+          "key": "s1:f44"
+        },
+        {
+          "id": "af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-19",
+          "name": "af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-19",
+          "label": "Recently Separated Veteran",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-19\"]"
+          },
+          "key": "s1:f45"
+        },
+        {
+          "id": "attachment-upload-4",
+          "name": "attachment-upload",
+          "label": "Upload Resume",
+          "type": "file",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          },
+          "key": "s1:f46"
+        },
+        {
+          "id": "attachment-upload-5",
+          "name": "attachment-upload",
+          "label": "Upload Cover Letter",
+          "type": "file",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          },
+          "key": "s1:f47"
+        },
+        {
+          "id": "attachment-upload-6",
+          "name": "attachment-upload",
+          "label": "Upload Attachment",
+          "type": "file",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Miscellaneous Documents"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          },
+          "key": "s1:f48"
+        },
+        {
+          "id": "af-checkbox-wspDataRetention-45",
+          "name": "af-checkbox-wspDataRetention-45",
+          "label": "I Agree",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "DATA RETENTION"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-wspDataRetention-45\"]"
+          },
+          "key": "s1:f49"
+        },
+        {
+          "id": "I agree to receive  marketing communications",
+          "name": "I agree to receive  marketing communications",
+          "label": "I agree to receive marketing communications",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "DATA RETENTION"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": ".input-row__control-item:has(input[type=\"checkbox\"])"
+          },
+          "key": "s1:f50"
+        },
+        {
+          "id": "fullName-7",
+          "name": "fullName",
+          "label": "Full Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "E-Signature"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"fullName\"]"
+          },
+          "key": "s1:f51"
+        }
+      ],
+      "conditionalBranches": [
+        {
+          "parentQuestionKey": "Have you ever been employed by WSP USA or any entity of WSP Global to your knowledge?",
+          "parentPrompt": "Have you ever been employed by WSP USA or any entity of WSP Global to your knowledge?",
+          "triggerOption": "Yes",
+          "initiallyActive": false,
+          "revealedFields": [
+            {
+              "id": "month-300011095236133-55",
+              "name": "300011095236133",
+              "label": "End date of employment:",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-300011095236133-55"
+                  }
+                },
+                {
+                  "label": "Day",
+                  "type": "select",
+                  "part": "day",
+                  "locatorHints": {
+                    "selector": "#day-300011095236133-55"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-300011095236133-55"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c1"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"300011095236133\"])"
+              },
+              "key": "s1:c1:f1"
+            },
+            {
+              "id": "300011095236138-56",
+              "name": "300011095236138",
+              "label": "Title:",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c1"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300011095236138\"]"
+              },
+              "key": "s1:c1:f2"
+            },
+            {
+              "id": "300011095236141-57",
+              "name": "300011095236141",
+              "label": "If yes, please enter the company name:",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c1"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300011095236141\"]"
+              },
+              "key": "s1:c1:f3"
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "key": "s1:c1"
+        },
+        {
+          "parentQuestionKey": "Have you or do you currently work for a public agency or institution?",
+          "parentPrompt": "Have you or do you currently work for a public agency or institution?",
+          "triggerOption": "Yes",
+          "initiallyActive": false,
+          "revealedFields": [
+            {
+              "id": "300006094409747-58",
+              "name": "300006094409747",
+              "label": "Organization Name:",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c2"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300006094409747\"]"
+              },
+              "key": "s1:c2:f1"
+            },
+            {
+              "id": "300006094409753-59",
+              "name": "300006094409753",
+              "label": "Your Responsibilities",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c2"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300006094409753\"]"
+              },
+              "key": "s1:c2:f2"
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "key": "s1:c2"
+        },
+        {
+          "parentQuestionKey": "If you join WSP, will you also be involved in any other jobs, business investments, board memberships, municipal bodies or political positions?",
+          "parentPrompt": "If you join WSP, will you also be involved in any other jobs, business investments, board memberships, municipal bodies or political positions?",
+          "triggerOption": "Yes",
+          "initiallyActive": false,
+          "revealedFields": [
+            {
+              "id": "300006094409803-60",
+              "name": "300006094409803",
+              "label": "Your Involvement",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c3"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300006094409803\"]"
+              },
+              "key": "s1:c3:f1"
+            },
+            {
+              "id": "300006094409796-61",
+              "name": "300006094409796",
+              "label": "Organization Name:",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c3"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300006094409796\"]"
+              },
+              "key": "s1:c3:f2"
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "key": "s1:c3"
+        },
+        {
+          "parentQuestionKey": "Within the past 2 years have you supervised, approved, evaluated or awarded WSP work?",
+          "parentPrompt": "Within the past 2 years have you supervised, approved, evaluated or awarded WSP work?",
+          "triggerOption": "Yes",
+          "initiallyActive": false,
+          "revealedFields": [
+            {
+              "id": "300006094409731-62",
+              "name": "300006094409731",
+              "label": "Your role in Supervision/Approval:",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c4"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300006094409731\"]"
+              },
+              "key": "s1:c4:f1"
+            },
+            {
+              "id": "300006094409725-63",
+              "name": "300006094409725",
+              "label": "WSP Client Name (Supervision/Approval):",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c4"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300006094409725\"]"
+              },
+              "key": "s1:c4:f2"
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "key": "s1:c4"
+        },
+        {
+          "parentQuestionKey": "Would you be subject to any restrictions from a former employer upon joining WSP?",
+          "parentPrompt": "Would you be subject to any restrictions from a former employer upon joining WSP?",
+          "triggerOption": "Yes",
+          "initiallyActive": false,
+          "revealedFields": [
+            {
+              "id": "300006094409770-64",
+              "name": "300006094409770",
+              "label": "Organization Name (subject to restrictions)",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c5"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300006094409770\"]"
+              },
+              "key": "s1:c5:f1"
+            },
+            {
+              "id": "300006094409777-65",
+              "name": "300006094409777",
+              "label": "Nature of the Restriction:",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c5"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300006094409777\"]"
+              },
+              "key": "s1:c5:f2"
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "key": "s1:c5"
+        },
+        {
+          "parentQuestionKey": "Did a WSP employee refer you to this job posting?",
+          "parentPrompt": "Did a WSP employee refer you to this job posting?",
+          "triggerOption": "Yes",
+          "initiallyActive": false,
+          "revealedFields": [
+            {
+              "id": "300011095236123-66",
+              "name": "300011095236123",
+              "label": "Please enter WSP Employee Name:",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c6"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300011095236123\"]"
+              },
+              "key": "s1:c6:f1"
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "key": "s1:c6"
+        }
+      ],
+      "repeatableGroups": [
+        {
+          "entityName": "Links",
+          "triggerButtonText": "Add Another Link",
+          "containerType": "inline-links",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "subFields": [
+            {
+              "id": "siteLink",
+              "name": "siteLink",
+              "label": "Link URL",
+              "type": "url",
+              "required": false,
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Supporting Documents and URLs",
+                "parentKey": "s1:r1"
+              },
+              "locatorHints": {
+                "selector": "input[type=\"url\"][name^=\"siteLink-\"]"
+              },
+              "key": "s1:r1:f1"
+            }
+          ],
+          "key": "s1:r1"
+        },
+        {
+          "entityName": "Education",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Education"
+          },
+          "triggerButtonText": "Add Education",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add Education",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-70",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-startDate-70"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-startDate-70"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              },
+              "key": "s1:r2:f1"
+            },
+            {
+              "id": "month-endDate-71",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-endDate-71"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-endDate-71"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              },
+              "key": "s1:r2:f2"
+            },
+            {
+              "id": "contentItemId-67",
+              "name": "contentItemId",
+              "label": "Degree",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Associate's Degree",
+                "Bachelor's Degree",
+                "Certificate",
+                "High School Diploma / GED",
+                "Higher Degree",
+                "Master's Degree",
+                "Others",
+                "Phd",
+                "Trade or Technical School Diploma"
+              ],
+              "key": "s1:r2:f3"
+            },
+            {
+              "id": "educationalEstablishment-69",
+              "name": "educationalEstablishment",
+              "label": "School",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"educationalEstablishment\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "A.T. Still University",
+                "Aalborg University",
+                "Aalto University",
+                "Aaniiih Nakoda College (Fort Belknap College)",
+                "Abasyn University",
+                "Aberdeen College",
+                "Aberdeen Technical School",
+                "Abertay University",
+                "Aberystwyth University",
+                "Aberystwyth University / Prifysgol Aberystwyth",
+                "Abia State University",
+                "Abilene Christian University",
+                "ABM College of Health and Technology",
+                "Abraham Baldwin Agricultural College",
+                "Abu Dhabi University",
+                "Abu Dhabi Vocational Education & Training Institute",
+                "Academia de Muzica \"Gheorghe Dima\", Cluj-Napoca",
+                "Academia de Studii Economice a Moldovei",
+                "Academia de Studii Economice din București",
+                "Academia de Studii Economice, Bucuresti",
+                "Academia Politécnica Naval",
+                "Academy Canada",
+                "Academy College",
+                "Academy of Advanced Technology",
+                "Academy of Art University San Francisco",
+                "Academy of Contemporary Music",
+                "Academy of Draughting",
+                "Academy Of Learning Career College",
+                "Academy of Managers for Construction and Cities",
+                "Academy of Vocal Arts",
+                "Acadia University",
+                "Académie de Créteil",
+                "Académie de l'Entrepreneurship Québécois",
+                "Académie de la Guadeloupe",
+                "Académie de Lille",
+                "Académie de Lyon",
+                "Académie de Nantes",
+                "Académie de Rennes",
+                "Académie de Strasbourg",
+                "Académie de Toulouse",
+                "Accell Pty Ltd",
+                "Access Creative College",
+                "Accurate Institute of Management and Technology",
+                "ACE Engineering College",
+                "Acharya Nagarjuna University",
+                "Acharya Patashala Polytechnic",
+                "Acknowledge Education",
+                "ACPC University College",
+                "Acsenda School of Management",
+                "Adam Mickiewicz University",
+                "Adams State University",
+                "Adamson University",
+                "Addis Ababa University",
+                "Adelphi University",
+                "Adler Graduate School",
+                "Adler University",
+                "Adrian College",
+                "Advanced Technology Institute",
+                "Advantage Career Institute",
+                "AdventHealth University",
+                "AECC University College",
+                "Agence Nationale pour l’Emploi et le Travail International",
+                "AGH University of Science and Geology",
+                "AGH University of Science and Technology",
+                "Agnes Scott College",
+                "Agricultural University of Athens",
+                "Agro-Industrial Foundation College of the Philippines",
+                "AGS Consulting and Training",
+                "Ahsanullah University of Science and Technology",
+                "AIB College of Business",
+                "Aiken Technical College",
+                "AIMS Community College",
+                "Ain Shams University",
+                "Air Force Institute of Technology",
+                "Air University",
+                "Aix-Marseille Université",
+                "Ajay Kumar Garg Engineering College",
+                "Ajman University",
+                "Akademia Górniczo-Hutnicza im. Stanisława Staszica",
+                "Aklan State University",
+                "Al Faisal University",
+                "Al Falah Model School & College",
+                "Al Hosn University",
+                "Al-Ahliyya Amman University",
+                "Al-Baath University",
+                "Al-Balqa' Applied University",
+                "Al-Balqaʼ Applied University",
+                "Al-Falah University",
+                "Al-Furat University",
+                "Al-Khateeb Polytechnic College",
+                "Alabama A&M University",
+                "Alabama Aviation College",
+                "Alabama State University",
+                "Alagappa University",
+                "Alamance Community College",
+                "Alamo Community Colleges",
+                "Alaska Bible College",
+                "Alaska Pacific University",
+                "Albany College of Pharmacy and Health Sciences",
+                "Albany Law School",
+                "Albany Medical College",
+                "Albany State University",
+                "Albany Technical College",
+                "Albert Einstein College of Medicine",
+                "Albert-Ludwigs-Universität Freiburg",
+                "Alberta University of the Arts",
+                "Albertus Magnus College",
+                "Albion College",
+                "Albizu University",
+                "Albright College",
+                "Alcorn State University",
+                "Alderson Broaddus University",
+                "Alejandro Colleges",
+                "Alexander College",
+                "Alexandria Technical College",
+                "Alexandria University",
+                "Alfonso X el Sabio University",
+                "Alfred State College",
+                "Alfred State College SUNY College of Technology",
+                "Alfred University",
+                "Algoma University",
+                "Algonquin College",
+                "Alice Lloyd College",
+                "Aligarh Muslim University",
+                "Alison Learning Institute",
+                "All India Institute of Technology, Hyderabad",
+                "All India Technical Education Society",
+                "All Nations Christian College",
+                "Allameh Mohaddes Nouri University",
+                "Allameh Tabataba'i University",
+                "Allan Hancock College",
+                "Allegany College of Maryland",
+                "Allegheny College",
+                "Allegheny University of the Health Sciences",
+                "Allegheny Wesleyan College",
+                "Allen College",
+                "Allen Community College",
+                "Allen University",
+                "Alliance University",
+                "Alliant International University",
+                "Alma College",
+                "Alma Mater Studiorum - Università di Bologna",
+                "Almaty Management University",
+                "Almaty State Polytechnic College",
+                "Alpena Community College",
+                "Altierus (Everest University Florida Metropolitan University)",
+                "Alvernia University",
+                "Alverno College",
+                "Alvin Community College",
+                "AMA Computer University",
+                "Amal Jyothi College of Engineering",
+                "Amarillo College",
+                "Amberton University",
+                "Ambrose Alli University",
+                "Ambrose University (Alliance and Nazarene)",
+                "Amercian University in Cairo",
+                "American Academy Mcallister Institute",
+                "American Academy of Art College",
+                "American Academy of Dramatic Arts",
+                "American Baptist College",
+                "American Business & Technology University",
+                "American College of Education",
+                "American College of Financial Services",
+                "American College of Nurse Midwives",
+                "American Conservatory Theater",
+                "American David Livingstone University of Florida",
+                "American Film Institute",
+                "American Indian College of the Assemblies of God",
+                "American Intercontinental University",
+                "American International College",
+                "American Jewish University Los Angeles",
+                "American Military University",
+                "American Musical and Dramatic Academy",
+                "American National University",
+                "American Public University System",
+                "American River College",
+                "American University",
+                "American University in Dubai",
+                "American University in London",
+                "American University of Beirut",
+                "American University of Madaba",
+                "American University of Science and Technology",
+                "American University of Sharjah",
+                "American University Washington College of Law",
+                "American University Washington DC",
+                "Amet University",
+                "Amherst College",
+                "Amirkabir University of Technology",
+                "Amity Business School Noida",
+                "Amity University",
+                "Amity University, Noida",
+                "AMK Technological Polytechnic College",
+                "Ammosov North-Eastern Federal University",
+                "Amridge University",
+                "Amrita Vishwa Vidyapeetham",
+                "AMS Group Training",
+                "An-Najah National University",
+                "Anadolu University",
+                "Anand Agricultural University",
+                "Anderson University",
+                "Anderson University Indiana",
+                "Andhra University",
+                "Andover College (Cricklade College)",
+                "Andrew College",
+                "Andrews University",
+                "Angelina College",
+                "Angelo State University",
+                "Anglia Ruskin University",
+                "Anhalt University of Applied Sciences",
+                "Anhui Jianzhu University",
+                "Anhui Normal University",
+                "Anhui University of Technology",
+                "Anjuman Polytechnic",
+                "Ankara Technical University, Turkey",
+                "Ankara Üniversitesi",
+                "Anna Maria College",
+                "Anna University",
+                "Annamalai University",
+                "Anne Arundel Community College",
+                "Anniesland College",
+                "Anoka Ramsey Community College",
+                "Anoka Technical College",
+                "Anoka-Ramsey Community College",
+                "Antelope Valley College",
+                "Anthem College",
+                "Antioch College",
+                "Antioch University",
+                "Antioch University New England",
+                "Antioch University Seattle",
+                "Apex College London",
+                "Apex Institute of Education Pty Ltd",
+                "APJ Abdul Kalam Technological University",
+                "Appalachian Bible College",
+                "Appalachian College of Pharmacy",
+                "Appalachian School of Law",
+                "Appalachian State University",
+                "Applied Science Private University",
+                "Aptech Computer Education",
+                "Aquinas College",
+                "Aquinas College (Massachusetts)",
+                "Aquinas College (Michigan)",
+                "Aquinas College (Tennessee)",
+                "Aquinas College Tennessee",
+                "Aquinas Institute of Theology",
+                "Arab Academy for Management, Banking and Financial Sciences",
+                "Arab Academy for Science, Technology & Maritime Transport",
+                "Arab Academy for Science, Technology and Maritime Transport",
+                "Arak University",
+                "Arapahoe Community College",
+                "Arasan Ganesan Polytechnic College",
+                "Aravindar Polytecnic College",
+                "Arba Minch University",
+                "Arbutus College",
+                "Arcadia University",
+                "Architectural Association School of Architecture",
+                "Arden University",
+                "Aristotle University of Thessaloniki",
+                "Arizona Automotive Institute",
+                "Arizona Christian University",
+                "Arizona College",
+                "Arizona State University",
+                "Arizona Western College",
+                "Arkansas Baptist College",
+                "Arkansas Northeastern College",
+                "Arkansas State University",
+                "Arkansas State University Beebe",
+                "Arkansas State University Mid South",
+                "Arkansas State University Mid-South",
+                "Arkansas State University Mountain Home",
+                "Arkansas State University Newport",
+                "Arkansas State University Three Rivers",
+                "Arkansas Tech University",
+                "Arlington Baptist University",
+                "Art Academy of Cincinnati",
+                "Art Institute of Seattle",
+                "Art University of Isfahan",
+                "ArtCenter College of Design",
+                "Arts Educational Schools",
+                "Arts et Métiers ParisTech",
+                "Arts University Bournemouth",
+                "ARU Anglia Ruskin University",
+                "Arunachal University of Studies",
+                "Arvindbhai Patel Institute of Environmental Design",
+                "Aryabhatta Knowledge University",
+                "ASA College",
+                "Asansol Engineering College",
+                "Asbury Theological Seminary",
+                "Asbury University",
+                "Asheville Buncombe Technical Community College",
+                "Asheville-Buncombe Technical Community College",
+                "Ashland Community & Technical College",
+                "Ashland University",
+                "Ashley Institute of Training",
+                "Ashton College",
+                "Ashworth College",
+                "Asia Pacific University of Technology and Innovation",
+                "Asian College",
+                "Asian Institute Of Journalism And Communication",
+                "Asian Institute of Technology",
+                "Asnuntuck Community College",
+                "ASPIRA City College",
+                "Asset College",
+                "Assiniboine Community College",
+                "Assiut University",
+                "Assumption College",
+                "Assumption College for Sisters",
+                "Assumption University",
+                "Aston University",
+                "Ateneo de Davao University",
+                "Ateneo De Manila University",
+                "Ateneo de Naga University",
+                "Ateneo de Zamboanga University",
+                "Athabasca University",
+                "Athenaeum of Ohio",
+                "Athens State University",
+                "Athens Technical College",
+                "Atlanta College of Art",
+                "Atlanta Institute of Music and Media",
+                "Atlanta Metropolitan State College",
+                "Atlanta Technical College",
+                "Atlanta's John Marshall Law School",
+                "Atlantic Cape Community College",
+                "Atlantic International University",
+                "Atlantic School of Theology",
+                "Atlantic Technological University",
+                "Atlantic Union College",
+                "ATS Institute of Technology",
+                "Auburn University",
+                "Auburn University at Montgomery",
+                "Auckland College of Education",
+                "Auckland University of Technology",
+                "Augsburg University",
+                "Augusta Technical College",
+                "Augusta University",
+                "Augustana University",
+                "Augustana University College",
+                "Augusto Motta University Centre",
+                "Aurora College",
+                "Aurora University",
+                "Austin College",
+                "Austin Community College",
+                "Austin Peay State University",
+                "Austin Presbyterian Theological Seminary",
+                "Australasian Fire & Emergency Service Authorities Council",
+                "Australia International College of Business and Technology",
+                "Australian Careers Business College",
+                "Australian Catholic University",
+                "Australian College of Business Intelligence",
+                "Australian College of Information Technology",
+                "Australian College of Management and Innovation",
+                "Australian College of Technology and Business",
+                "Australian College of Theology",
+                "Australian Defence Force Academy",
+                "Australian Graduate School of Management",
+                "Australian Institute of Advanced Studies",
+                "Australian Institute of Business",
+                "Australian Institute of Entrepreneurship",
+                "Australian Institute of Language and Further Education",
+                "Australian Institute of Management",
+                "Australian Institute of Project Management",
+                "Australian Institute of Workplace Learning",
+                "Australian International Hotel School",
+                "Australian National University",
+                "Australian Online Institute",
+                "Australian Pacific College & English Unlimited",
+                "Australian University of Theology",
+                "Avans Hogeschool",
+                "Ave Maria School of Law",
+                "Ave Maria University",
+                "Averett University",
+                "Aviation Institute of Maintenance",
+                "Avignon Université",
+                "Avila University",
+                "AVN Institute of Engineering and Technology",
+                "Awadhesh Pratap Singh University",
+                "Axial Training",
+                "Ayrshire College (Ayr College)",
+                "Azad University Oxford",
+                "Azerbaijan State Economic University",
+                "Azusa Pacific University",
+                "B.M.S. College of Engineering",
+                "B.S. Abdur Rahman Crescent Institute of Science and Technology",
+                "Baba Banda Singh Bahadur Engineering College",
+                "Babasaheb Bhimrao Ambedkar Bihar University",
+                "Babasaheb Bhimrao Ambedkar University",
+                "Babol Noshirvani University of Technology",
+                "Babson College",
+                "Babu Banarasi Das University",
+                "Bacha Khan University",
+                "Back to Basics Training",
+                "Bacolod City College",
+                "Bacone College",
+                "Bahauddin Zakariya University",
+                "Bahir Dar University",
+                "Baker College",
+                "Baker University",
+                "Bakersfield College",
+                "Bakı Dövlət Universiteti",
+                "Baldwin Wallace University",
+                "Baliuag University",
+                "Ball State University",
+                "Ballet West Academy",
+                "Balsillie School of International Affairs",
+                "Baltimore City Community College",
+                "Baltimore Hebrew Institute",
+                "Baltimore International Academy",
+                "Banaras Hindu University",
+                "Banasthali Vidyapith",
+                "Bangalore Institute of Technology",
+                "Bangalore University",
+                "Bangladesh Agricultural University",
+                "Bangladesh Institute of Science and Technology",
+                "Bangladesh University of Engineering And Technology",
+                "Bangladesh University of Professionals",
+                "Bangor University",
+                "Bank Street College of Education",
+                "Baptist Bible College",
+                "Baptist College of Florida",
+                "Baptist Health Sciences University",
+                "Baptist School of Health Professions",
+                "Baptist University of the Americas",
+                "Bapuji Institute of Engineering and Technology",
+                "Bapurao Deshmukh College of Engineering",
+                "Bar-Ilan University",
+                "Barat College of the Sacred Heart",
+                "Barber Scotia College",
+                "Barclay College",
+                "Bard College",
+                "Bard College at Simon's Rock",
+                "Barkatullah University",
+                "Barnard College",
+                "Barnard College Columbia University",
+                "Barnet and Southgate College",
+                "Barnfield College",
+                "Barrington College Australia",
+                "Barry University",
+                "Barstow College",
+                "Barton College",
+                "Barton Community College",
+                "Baruch College",
+                "Basaveshwara Engineering College",
+                "Basingstoke College of Technology",
+                "Bastyr University",
+                "Bataan Peninsula State University",
+                "Batangas State University",
+                "Bates College",
+                "Bates Technical College",
+                "Bath College",
+                "Bath Spa University",
+                "Baton Rouge Community College",
+                "Bauder College",
+                "Bauman Moscow State Technical University",
+                "Bay Atlantic University",
+                "Bay College",
+                "Bay Mills Community College",
+                "Bay Path University",
+                "Bay State College",
+                "Baylor College of Medicine",
+                "Baylor University",
+                "Beacon College",
+                "Beal University",
+                "Beaufort County Community College",
+                "Beaux-Arts de Paris",
+                "Becker College",
+                "Beckfield College",
+                "Bedford College",
+                "Beihang University",
+                "Beijing Institute of Petrochemical Technology",
+                "Beijing Institute of Technology",
+                "Beijing International Studies University",
+                "Beijing Jiaotong University",
+                "Beijing Language and Culture University",
+                "Beijing Normal University",
+                "Beijing Science Technology and Management College",
+                "Beijing Technology and Business University",
+                "Beijing Union University",
+                "Beijing University of Chemical Technology",
+                "Beijing University of Civil Engineering and Architecture",
+                "Beijing University of Posts and Telecommunications",
+                "Beijing University of Technology",
+                "Beijing Vocational College of Finance and Commerce",
+                "Beijing Wuzi University",
+                "Beirut Arab University",
+                "Bel Rea Institute of Animal Technology",
+                "Belarusian National Technical University",
+                "Belarusian State University of Transport",
+                "Belfast College of Technology",
+                "Belfast Metropolitan College",
+                "Belhaven University",
+                "Bell College",
+                "Bellarmine University",
+                "Bellevue College",
+                "Bellevue University",
+                "Bellin College",
+                "Bellingham Technical College",
+                "Belmont (Technical) College",
+                "Belmont Abbey College",
+                "Belmont College",
+                "Belmont University",
+                "Beloit College"
+              ],
+              "key": "s1:r2:f4"
+            },
+            {
+              "id": "countryCode-72",
+              "name": "countryCode",
+              "label": "Country",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              },
+              "key": "s1:r2:f5"
+            },
+            {
+              "id": "major-68",
+              "name": "major",
+              "label": "Major",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"major\"]"
+              },
+              "key": "s1:r2:f6"
+            },
+            {
+              "id": "city-73",
+              "name": "city",
+              "label": "City",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"city\"]"
+              },
+              "key": "s1:r2:f7"
+            },
+            {
+              "id": "af-checkbox-graduatedFlag-74",
+              "name": "af-checkbox-graduatedFlag-74",
+              "label": "Graduated",
+              "type": "checkbox",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-graduatedFlag-74\"]"
+              },
+              "key": "s1:r2:f8"
+            }
+          ],
+          "key": "s1:r2"
+        },
+        {
+          "entityName": "Experience",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Experience"
+          },
+          "triggerButtonText": "Add Experience",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add Experience",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-77",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-startDate-77"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-startDate-77"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              },
+              "key": "s1:r3:f1"
+            },
+            {
+              "id": "month-endDate-78",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-endDate-78"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-endDate-78"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              },
+              "key": "s1:r3:f2"
+            },
+            {
+              "id": "countryCode-80",
+              "name": "countryCode",
+              "label": "Employer Country",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              },
+              "key": "s1:r3:f3"
+            },
+            {
+              "id": "employerName-75",
+              "name": "employerName",
+              "label": "Employer Name",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"employerName\"]"
+              },
+              "key": "s1:r3:f4"
+            },
+            {
+              "id": "jobTitle-76",
+              "name": "jobTitle",
+              "label": "Job Title",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"jobTitle\"]"
+              },
+              "key": "s1:r3:f5"
+            },
+            {
+              "id": "af-checkbox-currentJobFlag-79",
+              "name": "af-checkbox-currentJobFlag-79",
+              "label": "Current Job",
+              "type": "checkbox",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-currentJobFlag-79\"]"
+              },
+              "key": "s1:r3:f6"
+            }
+          ],
+          "key": "s1:r3"
+        }
+      ],
+      "hasSubmitButton": true,
+      "hasNextButton": false
+    }
+  ],
+  "scannedAt": "2026-11-25T07:24:33.182Z",
+  "jobKey": "job_12"
+}

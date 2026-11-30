@@ -3,8 +3,8 @@ Status: DRAFT
 
 # Project state
 
-- **Phase/current stage:** Stages 1–10 drafted; deep interactive DOM exploration completed across Oracle postings (conditional trees & ODA repeatables in `docs/ORACLE_FORM_SPEC.md`). Planning-baseline approval wording remains open.
-- **Date:** 2026-11-22 (Asia/Kolkata).
+- **Phase/current stage:** Milestone 1 (Selected real-client dry run). Single-URL scanning and 4-tier Answer Resolution functionally complete for Milestone 1; ready for filler 2-part datepicker / multi-select updates and live dry-run.
+- **Date:** 2026-11-30 (Asia/Kolkata).
 
 ## Done
 
@@ -17,7 +17,7 @@ Status: DRAFT
 - Compressed plan amendment recorded: [ADR-053](docs/decisions/ADR-053-compress-foundation-stages-for-walking-skeleton.md); deferred skills in [backlog](docs/BACKLOG.md).
 - Stage 6 agent protocol confirmed: [AGENTS.md](AGENTS.md), [task template](tasks/_TEMPLATE.md), [PR template](.github/PULL_REQUEST_TEMPLATE.md), [ADR-054](docs/decisions/ADR-054-agent-approval-and-session-protocol.md). `CLAUDE.md` was removed at the owner's request.
 - Stage 7 written: [session-handoff](skills/session-handoff/SKILL.md), [plan-before-code](skills/plan-before-code/SKILL.md), ADR-055/056. `project-rules` deferred: [ADR-057](docs/decisions/ADR-057-defer-project-rules-skill.md).
-- Stage 8 local tooling and enforcement written: [tooling](docs/TOOLING.md), [enforcement](docs/ENFORCEMENT.md), [ADR-058](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md). `corepack pnpm verify` passed (9 tests); `corepack pnpm prove:enforcement` passed 10 negative proofs; frozen install passed.
+- Stage 8 local tooling and enforcement written: [tooling](docs/TOOLING.md), [enforcement](docs/ENFORCEMENT.md), [ADR-058](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md). `corepack pnpm verify` passed; 10 negative proofs passed; frozen install passed.
 - Stage 9 builder/reviewer prompts written: [roles](docs/AGENT_ROLES.md), [ADR-059](docs/decisions/ADR-059-parallel-chats-and-review-ownership.md). Parallel builders use separate worktrees after Git setup; the integrator owns shared state.
 - Stage 10 consistency audit written: [foundation audit](docs/FOUNDATION_AUDIT.md). Stale pointers corrected; five remaining gaps recorded. No application code.
 - Deep interactive exploration completed across Carrier and American Express: proved active conditional branching (up to 9 revealed fields on "Yes"), ODA work summary dialogs on repeatables, and visibility-scoping traversal.
@@ -25,23 +25,23 @@ Status: DRAFT
 
 ## In progress
 
-- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Scanner, Visual Review Dashboard, and Stealth Browser Factory implemented and verified (33 unit tests pass). Global submission gate locked.
+- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Single-URL scanning functionally complete for Milestone 1 (`job_413` & `job_12` rescans capture `options[]`, `multiple: true`, `datepicker` `parts`; `test/oracle-scan-phase.test.ts` 16/16 passing). Unseen-tenant variants remain Milestone 3.
+- [Task 004 manual test fill](tasks/004-manual-test-fill.md): `s1` (`job_413`) completed (`next_complete`); post-`Next` `sectionWaitMs` & `failure` reporting added. Pending: `fill-controls.mjs` 2-part `datepicker` + `multiple: true` support and full live dry-run to `Submit`.
+- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Resolver Upgrade implemented (`client_onboarding_details` 69-column scope, canonical normalizer, conditional branch gating, `multiple: true`, 2-part/Mon-YYYY dates, degree synonyms, `claude-haiku-5-5`). Verified `38/38` tests + live `AWL-45416` on `job_413` (`61` resolved, `0` unresolved; `resume_url` S3 `403` skipped gracefully).
 
 ## Next step
 
-- Run scanner CLI on target Oracle posting with stealth browser; open Visual Review Dashboard via 'pnpm viewer'.
+- Update `fill-controls.mjs` for 2-part `datepicker` and `select` `multiple: true`, then run `fill:dry-run --headed` on `job_413` (`AWL-45416`) and inspect in `corepack pnpm viewer`.
 
 ## Open questions and blockers
 
 - See [assumptions](docs/ASSUMPTIONS.md): daily volume, exact `jobs`/CA schemas, test-role isolation, backup/restore, scan refresh, Zoho API access control, submission proof, model spending limits.
 - Critical security findings: public upstream client and CA-email APIs; unauthenticated Zoho inbox/message reads; supplied `resume_parsed`/`question_bank` anonymous grants without RLS; shared CA password permits impersonation. See [issues](docs/SECURITY_ISSUES.md). No live service configuration or database changed; Oracle-side draft creation is unverified.
-- Agent pre-edit/destructive-command controls and per-action approval for Railway/Supabase MCP remain VERIFY. Playwright MCP lacks `--isolated`; the live walkthrough used temporary isolated local browser contexts. The project has no Git repository yet, so GitHub CI has not run.
+- Agent pre-edit/destructive-command controls and per-action approval for Railway/Supabase MCP remain VERIFY. Playwright MCP lacks `--isolated`; the live walkthrough used temporary isolated local browser contexts. Git exists locally, but hosted CI proof is not recorded.
 
 ## Recent decisions
 
-- [One database and test schema](docs/decisions/ADR-044-one-database-and-test-schema.md); [manual triggers and Apply queue](docs/decisions/ADR-045-manual-phase-triggers-and-apply-queue.md); [focused tests](docs/decisions/ADR-046-focused-tests-plus-live-oracle-review.md); [owner-applied SQL](docs/decisions/ADR-047-owner-applied-versioned-sql.md).
-- [Minimal tooling and MCP boundaries](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md).
-- [Oracle login-phase state and pacing](docs/decisions/ADR-060-oracle-login-phase-state-and-pacing.md).
+- [ADR-044](docs/decisions/ADR-044-one-database-and-test-schema.md); [ADR-045](docs/decisions/ADR-045-manual-phase-triggers-and-apply-queue.md); [ADR-046](docs/decisions/ADR-046-focused-tests-plus-live-oracle-review.md); [ADR-047](docs/decisions/ADR-047-owner-applied-versioned-sql.md); [ADR-058](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md); [ADR-060](docs/decisions/ADR-060-oracle-login-phase-state-and-pacing.md); [ADR-062](docs/decisions/ADR-062-local-manual-test-fill.md).
 
 ## Gotchas
 
@@ -52,8 +52,7 @@ Status: DRAFT
 - Answer quality is manual-only initially; the 0.80 score is not calibrated and no golden answer eval exists. Stage 8 must not claim truthfulness is automated.
 - Claude Code is not used; the Claude API answer resolver remains in the confirmed Stage 3 design.
 - Owner accepted shared CA password, no session/artifact expiry, and manual deletion; these are recorded risks, not proof of secure production readiness. Jurisdiction, consent scope, and employer terms remain VERIFY.
-- Stage 6 replaced the minimal `AGENTS.md`. There is still no Git repository; Stage 8 configured local checks and a CI workflow, but hosted proof awaits owner Git/GitHub setup. One Supabase database serves local and Railway; there is no staging project.
 - `AGENTS.md` now requires owner approval for a named change set before edits or new decisions. Read-only inspection can proceed; new scope needs another approval.
 - Owner asked to mark the foundation approved and work iteratively; clarify whether this means the planning baseline or every file status. OPEN security and compliance items remain unresolved in either case.
-- With parallel chats, each builder updates its own task handoff; the integrator updates `STATE.md` after reviewed merges. Until Git exists, edit tasks sequentially.
+- With parallel chats, each builder updates its own task handoff; the integrator updates `STATE.md` after reviewed merges.
 - Run `corepack pnpm verify` and `corepack pnpm prove:enforcement` sequentially; the proof harness creates temporary failure fixtures. The generated pnpm lockfile cannot carry a DRAFT marker without breaking pnpm's parser.

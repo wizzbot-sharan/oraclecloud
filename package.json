@@ -21,6 +21,10 @@
     "probe:dom": "node scripts/oracle-dom-probe.mjs",
     "probe:interactive": "node scripts/oracle-interactive-probe.mjs",
     "scan": "node scripts/oracle-scan-cli.mjs",
+    "sync:jobs": "node scripts/sync-jobs.mjs",
+    "sync:clients": "node scripts/sync-clients.mjs",
+    "resolve": "node scripts/resolve-cli.mjs",
+    "fill:dry-run": "node scripts/oracle-fill-cli.mjs",
     "viewer": "node scripts/serve-viewer.mjs",
     "verify": "eslint . && tsc --noEmit && vitest run && secretlint \"**/*\" && node scripts/check-docs.mjs && node scripts/check-tracked.mjs"
   },

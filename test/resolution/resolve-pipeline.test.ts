@@ -1,0 +1,118 @@
+import { describe, it, expect } from 'vitest';
+import { resolveApplicationPipeline } from '../../src/resolution/resolve-pipeline.mjs';
+import { mockSyntheticCandidateData } from './fixtures/mock-candidate.mjs';
+
+describe('Resolution Pipeline Orchestrator', () => {
+  const mockScanMap = {
+    schemaVersion: 2,
+    sections: [
+      {
+        key: 's1',
+        sectionTitle: 'Contact',
+        fields: [
+          { key: 's1:f1', label: 'First Name *', type: 'input', required: true },
+          { key: 's1:f2', label: 'Last Name *', type: 'input', required: true },
+          { key: 's1:f3', label: 'Email *', type: 'email', required: true },
+          { key: 's1:f4', label: 'Address Line 1 *', type: 'input', required: true },
+          { key: 's1:f5', label: 'City *', type: 'select', required: true }
+        ]
+      },
+      {
+        key: 's2',
+        sectionTitle: 'Experience',
+        repeatableGroups: [
+          {
+            key: 's2:r1',
+            triggerButtonText: 'Add Experience',
+            containerType: 'timeline-form',
+            subFields: [
+              { key: 's2:r1:f1', label: 'Employer *', type: 'input', required: true },
+              { key: 's2:r1:f2', label: 'Job Title *', type: 'input', required: true }
+            ]
+          }
+        ],
+        fields: []
+      },
+      {
+        key: 's3',
+        sectionTitle: 'Custom Questions',
+        fields: [
+          {
+            key: 's3:f1',
+            label: 'Do you have an active security clearance?',
+            type: 'radio_pills',
+            required: true,
+            options: ['Yes', 'No']
+          },
+          {
+            key: 's3:f2',
+            label: 'Provide an example of an AI application you built',
+            type: 'textarea',
+            required: true
+          }
+        ]
+      }
+    ]
+  };
+
+  const mockBankRows = [
+    {
+      id: 'qb-1',
+      applywizz_id: 'AWL-TEST-001',
+      question_label: 'Do you have an active security clearance?',
+      field_type: 'select',
+      value: 'No',
+      source: 'manual',
+      confidence: 1.0
+    }
+  ];
+
+  const mockAiOptions = {
+    mockResponse: {
+      resolutions: [
+        {
+          questionId: 's3:f2',
+          answer: 'I built a distributed RAG pipeline with Node.js and vector embeddings.',
+          confidence: 0.92,
+          evidence: 'Resume lists Node.js and distributed workflow systems.'
+        }
+      ]
+    }
+  };
+
+  it('runs Tiers 1, 2, and 3 seamlessly and formats output for filler', async () => {
+    const pipeline = await resolveApplicationPipeline({
+      scanMap: mockScanMap,
+      rawCandidateData: mockSyntheticCandidateData,
+      candidateBankRows: mockBankRows,
+      locationMetadata: {
+        cities: ['Falls Church, Falls Church City, VA'],
+        states: ['VA']
+      },
+      aiOptions: mockAiOptions
+    });
+
+    // Breakdown check
+    expect(pipeline.breakdown.tier1Count).toBeGreaterThan(5); // Contact + 2 Experience cards
+    expect(pipeline.breakdown.tier2Count).toBe(1); // Security clearance from bank
+    expect(pipeline.breakdown.tier3Count).toBe(1); // AI essay from Claude
+    expect(pipeline.breakdown.unresolvedCount).toBe(0);
+
+    // Answers structure check (must match filler expectations)
+    expect(Array.isArray(pipeline.answers)).toBe(true);
+    for (const ans of pipeline.answers) {
+      expect(typeof ans.questionKey).toBe('string');
+      expect(ans.value).toBeDefined();
+    }
+
+    // Verify Experience repeatables have entryKey
+    const expAnswers = pipeline.answers.filter(a => a.questionKey.startsWith('s2:r1'));
+    expect(expAnswers.some(a => (a as { entryKey?: string }).entryKey === 'exp-1')).toBe(true);
+    expect(expAnswers.some(a => (a as { entryKey?: string }).entryKey === 'exp-2')).toBe(true);
+
+    // Verify Claude auto-save upsert was generated
+    expect(pipeline.bankUpserts.length).toBe(1);
+    expect(pipeline.bankUpserts[0].questionLabel).toBe('Provide an example of an AI application you built');
+    expect(pipeline.bankUpserts[0].source).toBe('ai');
+  });
+});

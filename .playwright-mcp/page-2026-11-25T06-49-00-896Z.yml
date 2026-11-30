@@ -1,0 +1,178 @@
+- generic [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e412] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e414]:
+      - banner [ref=e415]:
+        - generic [ref=e417]:
+          - link "Back to Job Details" [ref=e418] [cursor=pointer]:
+            - generic [ref=e419]: 
+          - tooltip "Vice President, Full-Stack Engineer ..." [ref=e420]:
+            - generic [ref=e421]:
+              - generic [ref=e422]: Vice President, Full-Stack Engineer
+              - generic [ref=e423]: ...
+        - heading "Vice President, Full-Stack Engineer application, step 2 of 4" [level=1] [ref=e767]
+      - main "Job application form" [ref=e426]:
+        - heading "Job application form" [level=1] [ref=e427]
+        - generic [ref=e428]:
+          - generic [ref=e429]:
+            - generic [ref=e432]:
+              - text: Fields marked with an asterisk
+              - generic [ref=e433]:
+                - text: (
+                - generic [aria-hidden] [ref=e434]: "*"
+                - text: )
+              - text: are required.
+            - generic [ref=e435]:
+              - generic: 
+              - generic:   + * *   *             * ? * ? * ?
+              - region "Application Questions" [ref=e774]:
+                - generic [ref=e775]:
+                  - heading "Application Questions" [level=2] [ref=e777]
+                  - paragraph [ref=e778]: Please answer the following questions.
+                - generic [ref=e780]:
+                  - generic [ref=e781]:
+                    - generic "Do you now or will you in the future require sponsorship for employment visa status in the country within which this position is based?" [ref=e783]:
+                      - generic [aria-hidden] [ref=e785]: "*"
+                    - radiogroup "Do you now or will you in the future require sponsorship for employment visa status in the country within which this position is based?" [ref=e788]:
+                      - radio "Yes" [ref=e789] [cursor=pointer]
+                      - radio "No" [checked] [ref=e791] [cursor=pointer]
+                  - generic [ref=e793]:
+                    - generic "Are you eligible to work in the country within which this position is based?" [ref=e795]:
+                      - generic [aria-hidden] [ref=e797]: "*"
+                    - radiogroup "Are you eligible to work in the country within which this position is based?" [ref=e800]:
+                      - radio "Yes" [checked] [ref=e801] [cursor=pointer]
+                      - radio "No" [ref=e803] [cursor=pointer]
+                  - generic [ref=e805]:
+                    - generic "Have you ever been suspended or barred from being associated with any entity or issuer by the Public Company Accounting Oversight Board?" [ref=e807]:
+                      - generic [aria-hidden] [ref=e809]: "*"
+                    - radiogroup "Have you ever been suspended or barred from being associated with any entity or issuer by the Public Company Accounting Oversight Board?" [ref=e812]:
+                      - radio "Yes" [ref=e813] [cursor=pointer]
+                      - radio "No" [checked] [ref=e815] [cursor=pointer]
+                  - generic [ref=e817]:
+                    - generic "Do you currently or have you previously held any license or professional certification?" [ref=e819]:
+                      - generic [aria-hidden] [ref=e821]: "*"
+                    - radiogroup "Do you currently or have you previously held any license or professional certification?" [ref=e824]:
+                      - radio "Yes" [ref=e825] [cursor=pointer]
+                      - radio "No" [checked] [ref=e827] [cursor=pointer]
+                  - generic [ref=e829]:
+                    - generic "Salary Expectation in Local Currency" [ref=e831]:
+                      - generic [aria-hidden] [ref=e833]: "*"
+                    - generic [ref=e835]:
+                      - generic [ref=e837]:
+                        - combobox "Salary Expectation in Local Currency" [expanded] [active] [ref=e839]
+                        - button "Close the drop-down list for Salary Expectation in Local Currency." [expanded] [ref=e982] [cursor=pointer]: 
+                        - listbox "Salary Expectation in Local Currency" [ref=e986]:
+                          - option "Euro" [ref=e987]
+                          - option "Pound Sterling" [ref=e990]
+                          - option "Irish Pound" [ref=e993]
+                          - option "Indian Rupee" [ref=e996]
+                          - option "UAE Dirham" [ref=e999]
+                          - option "Australian Dollar" [ref=e1002]
+                          - option "Brazilian Real" [ref=e1005]
+                          - option "Canadian Dollar" [ref=e1008]
+                          - option "US Dollar" [ref=e1011]
+                          - option "Polish Zloty" [ref=e1014]
+                          - option "Hong Kong Dollar" [ref=e1017]
+                          - option "Singapore Dollar" [ref=e1020]
+                          - option "Israeli Shekel" [ref=e1023]
+                      - status [ref=e1026]: 13 matches found
+                  - generic [ref=e842]:
+                    - generic "Please select your total compensation expectations (including base and bonus)." [ref=e844]:
+                      - generic [aria-hidden] [ref=e846]: "*"
+                    - generic [ref=e850]:
+                      - combobox "Please select your total compensation expectations (including base and bonus)." [ref=e852]
+                      - button "Open the drop-down list for Please select your total compensation expectations (including base and bonus).." [ref=e854] [cursor=pointer]: 
+                  - generic [ref=e855]:
+                    - generic [ref=e857]:
+                      - generic [aria-hidden] [ref=e859]: "*"
+                    - radiogroup [ref=e862]:
+                      - radio "Yes" [ref=e863] [cursor=pointer]
+                      - radio "No" [checked] [ref=e865] [cursor=pointer]
+                  - generic [ref=e867]:
+                    - generic "Have you worked at a public accounting firm (KPMG, PwC, EY, Deloitte, or other) in the past 3 years?" [ref=e869]:
+                      - generic [aria-hidden] [ref=e871]: "*"
+                    - radiogroup "Have you worked at a public accounting firm (KPMG, PwC, EY, Deloitte, or other) in the past 3 years?" [ref=e874]:
+                      - radio "Yes" [ref=e875] [cursor=pointer]
+                      - radio "No" [checked] [ref=e877] [cursor=pointer]
+                  - generic [ref=e879]:
+                    - generic "At BNY we remain committed to equity for all. As an Equal Employment Opportunity employer, we will provide reasonable accommodations for qualified individuals with disabilities in the job application procedures. All requests will be submitted directly to our internal accommodation’s team. Our experts will work with the Recruiting team to make every reasonable effort to allow each applicant the opportunity to the best of their capability. Would you like to formally request an accommodation during the recruitment process?" [ref=e881]:
+                      - generic [aria-hidden] [ref=e883]: "*"
+                    - radiogroup "At BNY we remain committed to equity for all. As an Equal Employment Opportunity employer, we will provide reasonable accommodations for qualified individuals with disabilities in the job application procedures. All requests will be submitted directly to our internal accommodation’s team. Our experts will work with the Recruiting team to make every reasonable effort to allow each applicant the opportunity to the best of their capability. Would you like to formally request an accommodation during the recruitment process?" [ref=e886]:
+                      - radio "Yes" [ref=e887] [cursor=pointer]
+                      - radio "No" [checked] [ref=e889] [cursor=pointer]
+                  - generic [ref=e891]:
+                    - generic "Have you previously been employed by Company or any of its acquired business?" [ref=e893]:
+                      - generic [aria-hidden] [ref=e895]: "*"
+                    - radiogroup "Have you previously been employed by Company or any of its acquired business?" [ref=e898]:
+                      - radio "Yes" [ref=e899] [cursor=pointer]
+                      - radio "No" [checked] [ref=e901] [cursor=pointer]
+                  - generic [ref=e903]:
+                    - 'generic "The following question is in relation ONLY to financial regulatory agencies, banking securities or investment activities: Have you ever, or at this time are any administrative or regulatory charges pending against you; been fined, or a had a license revoked; subject to order, judgement, decree or sanction arising out of any banking, securities or investment activities?" [ref=e905]':
+                      - generic [aria-hidden] [ref=e907]: "*"
+                    - 'radiogroup "The following question is in relation ONLY to financial regulatory agencies, banking securities or investment activities: Have you ever, or at this time are any administrative or regulatory charges pending against you; been fined, or a had a license revoked; subject to order, judgement, decree or sanction arising out of any banking, securities or investment activities?" [ref=e910]':
+                      - radio "Yes" [ref=e911] [cursor=pointer]
+                      - radio "No" [checked] [ref=e913] [cursor=pointer]
+                  - generic [ref=e915]:
+                    - generic "Do any of the following apply to you?" [ref=e917]:
+                      - generic [aria-hidden] [ref=e919]: "*"
+                    - generic [ref=e921]:
+                      - generic [ref=e923]:
+                        - combobox "Do any of the following apply to you?" [ref=e925]
+                        - button "Open the drop-down list for Do any of the following apply to you?." [ref=e927] [cursor=pointer]: 
+                      - list
+                  - generic [ref=e928]:
+                    - 'generic "During the past two years, have you made US based contributions to any of the following?: A candidate for State or Local elective office; A state or local official seeking other elective office; bond ballot campaign committee; or inaugural committee" [ref=e930]':
+                      - generic [aria-hidden] [ref=e932]: "*"
+                    - 'radiogroup "During the past two years, have you made US based contributions to any of the following?: A candidate for State or Local elective office; A state or local official seeking other elective office; bond ballot campaign committee; or inaugural committee" [ref=e935]':
+                      - radio "Yes" [ref=e936] [cursor=pointer]
+                      - radio "No" [checked] [ref=e938] [cursor=pointer]
+                  - generic [ref=e940]:
+                    - 'generic "Are any of your relatives or members of your household employed by the Company? Note: For purposes of this Application, the term \"relatives\" includes both \"Immediate Family Members\" and \"Other Family Members.\" These are defined as follows: Immediate Family Members includes spouse, domestic partner, (step)parent, (step)child, (step)grandchild, (step)sibling, or a closely associated person who has assumed the responsibility normally shouldered by immediate family or for whom one has accepted such responsibility Other Family Members includes aunt, uncle, cousin, niece, nephew, parent-in-law, brother-in-law and sister-in-law Members of your household includes anyone who lives with you such as roommate or renter." [ref=e942]':
+                      - generic [aria-hidden] [ref=e944]: "*"
+                    - 'radiogroup "Are any of your relatives or members of your household employed by the Company? Note: For purposes of this Application, the term \"relatives\" includes both \"Immediate Family Members\" and \"Other Family Members.\" These are defined as follows: Immediate Family Members includes spouse, domestic partner, (step)parent, (step)child, (step)grandchild, (step)sibling, or a closely associated person who has assumed the responsibility normally shouldered by immediate family or for whom one has accepted such responsibility Other Family Members includes aunt, uncle, cousin, niece, nephew, parent-in-law, brother-in-law and sister-in-law Members of your household includes anyone who lives with you such as roommate or renter." [ref=e947]':
+                      - radio "Yes" [ref=e948] [cursor=pointer]
+                      - radio "No" [checked] [ref=e950] [cursor=pointer]
+                  - generic [ref=e952]:
+                    - generic "Are any of your close personal associates serving or have served as a Government Official at any time during the past five years? OR Were you referred to BNY by a Government Official or an employee of an entity known, by you, to be an actual or prospective BNY Client?" [ref=e954]:
+                      - generic [aria-hidden] [ref=e956]: "*"
+                    - radiogroup "Are any of your close personal associates serving or have served as a Government Official at any time during the past five years? OR Were you referred to BNY by a Government Official or an employee of an entity known, by you, to be an actual or prospective BNY Client?" [ref=e959]:
+                      - radio "Yes" [ref=e960] [cursor=pointer]
+                      - radio "No" [checked] [ref=e962] [cursor=pointer]
+                  - generic [ref=e964]:
+                    - generic "Please select your minimum annual base salary requirement." [ref=e966]:
+                      - generic [aria-hidden] [ref=e968]: "*"
+                    - generic [ref=e972]:
+                      - combobox "Please select your minimum annual base salary requirement." [ref=e974]
+                      - button "Open the drop-down list for Please select your minimum annual base salary requirement.." [ref=e976] [cursor=pointer]: 
+              - generic: "*"
+              - generic:  *   *
+              - generic [ref=e727]:
+                - button "Back" [ref=e977] [cursor=pointer]
+                - 'navigation "Application flow: page 2 of 4" [ref=e980]':
+                  - list [ref=e731]:
+                    - listitem [ref=e732]:
+                      - link "1 Personal Info" [ref=e981] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "1"
+                    - listitem [ref=e733]:
+                      - link "2 Job Application Questions":
+                        - /url: "#"
+                        - text: "2"
+                    - listitem [ref=e735]:
+                      - link "3 Experience" [ref=e736] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "3"
+                    - listitem [ref=e737]:
+                      - link "4 More About You" [ref=e738] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "4"
+                - button "Next" [ref=e739] [cursor=pointer]
+          - status [ref=e743]
+      - alert [ref=e745]

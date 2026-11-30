@@ -94,3 +94,11 @@ Status: DRAFT
   - `test/browser-stealth.test.ts`: Added synthetic below-fold scroll-and-click test.
 - **Verification:** `corepack pnpm verify` passed with 34 unit tests, 0 lint/typecheck errors, secret, and doc checks.
 - **Next action:** Re-run smoke runner against Atlantic Health to confirm seamless navigation to `/apply/email`.
+
+## Control-gap repair — approved 2026-11-24
+
+The owner approved the BNY/Shelby gap repair in the [implementation plan](../docs/superpowers/plans/2026-11-24-oracle-control-gaps.md). Synthetic scanner fixtures now capture a three-option `div` radio group, a standalone checkbox with no name or ID, and an inline additional-links group. Existing race, title, and career-repeater fixtures still pass. Live rescans of the selected BNY and Shelby postings completed: BNY's new map contains one inline links group and the marketing checkbox; Shelby's contains one inline links group, the marketing checkbox, and disability status with exactly three options. The first Shelby rescan exposed prompt text as a false radio option; a focused fixture and second correction removed it. The prior maps were overwritten by these rescans; the external audit and chat report remain the historical comparison. Full visual review of all fields and a fresh-posting fill remain pending.
+
+## Fresh posting scan and viewer check — 2026-11-24
+
+The owner supplied posting `ibtcjb-44354` for a new test. Login and scan completed on a four-page wizard and saved `.diagnostics/scans/ibtcjb-44354-form-map.json`: 36 base fields, four repeatable groups (three career groups, one inline links group), and one conditional branch. The final page map contains the race group, three-choice disability question, marketing consent, and signature field. A read-only check of the already-running loopback viewer selected this scan, rendered the link and final-page controls, and saw no page errors. The owner will compare all fields visually in the viewer; no fill or Submit action was taken. The audit script's previously reported lint/type issues were corrected under the owner's approval, and `corepack pnpm verify` passed 80 tests and all configured checks.

@@ -1,9 +1,11 @@
 // Status: DRAFT
 import { afterEach, describe, expect, it } from 'vitest';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadScanMaps } from '../scripts/serve-viewer.mjs';
+import { chromium } from 'playwright';
+import { createViewerServer, loadScanMaps } from '../scripts/serve-viewer.mjs';
+import { createTestAnswerStore } from '../src/oracle/test-answer-store.mjs';
 
 const directories: string[] = [];
 
@@ -37,5 +39,176 @@ describe('local scan viewer', () => {
     expect(maps).toHaveLength(2);
     expect(maps.map(map => map.scanFile)).toEqual(['newer-form-map.json', 'howmet-form-map.json']);
     expect(maps[1]).toMatchObject({ sections: [{ fields: [{ label: 'First Name' }] }] });
+  });
+
+  it('shows saved heading context for duplicate repeaters', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(2000);
+      page.on('pageerror', error => { throw error; });
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      await page.route('http://viewer.test/**', route => route.fulfill(route.request().url().endsWith('/api/scans')
+        ? { contentType: 'application/json', body: JSON.stringify([{ pageTitle: 'Synthetic posting', topology: 'single-page', totalFields: 0, sections: [{ sectionTitle: 'Form', fields: [], conditionalBranches: [], repeatableGroups: [
+          { key: 's1:r1', triggerButtonText: 'Add License/Certificate', context: { sectionTitle: 'Form', heading: 'Current license' }, subFields: [] },
+          { key: 's1:r2', triggerButtonText: 'Add License/Certificate', context: { sectionTitle: 'Form', heading: 'Previous license' }, subFields: [] },
+        ] }] }]) }
+        : { contentType: 'text/html', body: html }));
+      await page.goto('http://viewer.test/');
+      expect(await page.locator('[data-repeatable]').allTextContents()).toEqual([
+        expect.stringContaining('Current license'),
+        expect.stringContaining('Previous license'),
+      ]);
+    } finally {
+      await browser.close();
+    }
+  });
+
+  it('edits captured fields across sections and saves a partial answer set', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(2000);
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      const saved: {answers?: {questionKey:string,value:unknown,entryKey?:string}[]} = {};
+      await page.route('http://127.0.0.1:3333/**', async route => {
+        const url = route.request().url();
+        if (url.endsWith('/api/scans')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ scanFile: 'test-form-map.json', schemaVersion: 2, pageTitle: 'Synthetic', topology: 'multi-page', sections: [
+          { sectionTitle: 'Identity', fields: [{ key: 's1:f1', label: 'First Name', type: 'text', required: true }], conditionalBranches: [], repeatableGroups: [] },
+          { sectionTitle: 'Qualifications', fields: [{ key: 's2:f1', label: 'Choice', type: 'radio_pills', options: ['Yes', 'No'] }], conditionalBranches: [], repeatableGroups: [{ key: 's2:r1', triggerButtonText: 'Add License', context: { heading: 'License' }, subFields: [{ key: 's2:r1:f1', label: 'License name', type: 'text' }] }] },
+        ] }]) });
+        if (url.endsWith('/api/test-answer-sets')) {
+          Object.assign(saved, JSON.parse(route.request().postData() || '{}'));
+          return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ answerSetId: 'dummy-id' }) });
+        }
+        return route.fulfill({ contentType: 'text/html', body: html });
+      });
+      await page.goto('http://127.0.0.1:3333/');
+      await page.locator('[data-question="s1:f1"]').fill('Test');
+      await page.locator('#btnNext').click();
+      await page.locator('[data-question="s2:f1"][data-option="Yes"]').click();
+      await page.locator('[data-repeatable="0"]').click();
+      expect(await page.locator('#repeatableModal').getAttribute('class')).toContain('open');
+      await page.locator('#modalBody [data-question="s2:r1:f1"]').fill('Synthetic license');
+      await page.locator('#btnModalSave').click();
+      await page.locator('[data-repeatable="0"]').click();
+      await page.locator('#modalBody [data-question="s2:r1:f1"]').fill('Second license');
+      await page.locator('#btnModalSave').click();
+      await page.locator('#saveAnswerSet').click();
+      await expect.poll(() => saved.answers?.length).toBe(4);
+      expect(new Set(saved.answers?.filter(answer => answer.questionKey === 's2:r1:f1').map(answer => answer.entryKey)).size).toBe(2);
+      await expect.poll(() => page.locator('#saveStatus').textContent()).toContain('dummy-id');
+    } finally { await browser.close(); }
+  }, 15000);
+
+  it('adds and removes inline link entries before saving', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      let saved: {answers:{questionKey:string,entryKey:string,value:string}[]} | undefined;
+      await page.route('http://127.0.0.1:3344/**', route => {
+        if (route.request().url().endsWith('/api/scans')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ scanFile: 'test-form-map.json', schemaVersion: 2, pageTitle: 'Synthetic', topology: 'single-page', sections: [{ sectionTitle: 'Application', fields: [], conditionalBranches: [], repeatableGroups: [{ key: 's1:r1', containerType: 'inline-links', triggerButtonText: 'Add Another Link', context: { heading: 'Supporting Links' }, subFields: [{ key: 's1:r1:f1', label: 'Link URL', type: 'url' }] }] }] }]) });
+        if (route.request().url().endsWith('/api/test-answer-sets')) { saved = JSON.parse(route.request().postData() || '{}'); return route.fulfill({ status: 201, contentType: 'application/json', body: '{"answerSetId":"dummy-id"}' }); }
+        return route.fulfill({ contentType: 'text/html', body: html });
+      });
+      await page.goto('http://127.0.0.1:3344/');
+      await page.locator('[data-question="s1:r1:f1"]').fill('https://example.test/one');
+      await page.locator('[data-repeatable="0"]').click();
+      await page.locator('[data-question="s1:r1:f1"]').nth(1).fill('https://example.test/two');
+      await page.locator('#saveAnswerSet').click();
+      await expect.poll(() => saved?.answers.length).toBe(2);
+      expect(saved?.answers.map(answer => answer.value)).toEqual(['https://example.test/one', 'https://example.test/two']);
+      await page.locator('[data-remove-entry="s1:r1"]').click();
+      expect(await page.locator('[data-question="s1:r1:f1"]').count()).toBe(1);
+    } finally { await browser.close(); }
+  }, 15000);
+
+  it('serializes choice, composite, conditional and file intents as typed values', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      let submitted: {answers:{questionKey:string,value:unknown}[]} | undefined;
+      await page.route('http://127.0.0.1:3334/**', route => {
+        if (route.request().url().endsWith('/api/scans')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ scanFile: 'typed-form-map.json', schemaVersion: 2, pageTitle: 'Synthetic', topology: 'single-page', sections: [{ sectionTitle: 'Form', fields: [
+          { key: 's1:f1', label: 'Consent', type: 'checkbox' }, { key: 's1:f2', label: 'Licenses', type: 'checkbox_group', options: ['A', 'B'] },
+          { key: 's1:f3', label: 'Country', type: 'select' }, { key: 's1:f4', label: 'Phone', type: 'phone' },
+          { key: 's1:f5', label: 'Start', type: 'datepicker' }, { key: 's1:f6', label: 'Resume', type: 'file' },
+        ], conditionalBranches: [{ parentPrompt: 'Consent', triggerOption: 'Yes', revealedFields: [{ key: 's1:c1:f1', label: 'Details', type: 'text' }] }], repeatableGroups: [] }] }]) });
+        if (route.request().url().endsWith('/api/test-answer-sets')) { submitted = JSON.parse(route.request().postData() || '{}'); return route.fulfill({ status: 201, contentType: 'application/json', body: '{"answerSetId":"test-id"}' }); }
+        return route.fulfill({ contentType: 'text/html', body: html });
+      });
+      await page.goto('http://127.0.0.1:3334/');
+      await page.locator('[data-question="s1:f1"]').check();
+      await page.locator('[data-question="s1:f2"][data-option="B"]').check();
+      await page.locator('[data-question="s1:f3"]').fill('Canada');
+      await page.locator('[data-question="s1:f4"][data-part="country"]').fill('Canada');
+      await page.locator('[data-question="s1:f4"][data-part="number"]').fill('5550101');
+      for (const [part, value] of Object.entries({ month: '01', day: '02', year: '2000' })) await page.locator(`[data-question="s1:f5"][data-part="${part}"]`).fill(value);
+      await page.locator('[data-question="s1:f6"]').fill('https://bucket.s3.amazonaws.com/resume.pdf');
+      await page.locator('[data-question="s1:c1:f1"]').fill('Synthetic');
+      await page.locator('#saveAnswerSet').click();
+      await expect.poll(() => submitted?.answers.length).toBe(7);
+      expect(submitted?.answers).toEqual(expect.arrayContaining([
+        { questionKey: 's1:f1', value: true }, { questionKey: 's1:f2', value: ['B'] },
+        { questionKey: 's1:f4', value: { country: 'Canada', number: '5550101' } },
+        { questionKey: 's1:f5', value: { month: '01', day: '02', year: '2000' } },
+        { questionKey: 's1:f6', value: { sourceUrl: 'https://bucket.s3.amazonaws.com/resume.pdf' } },
+      ]));
+    } finally { await browser.close(); }
+  }, 15000);
+
+  it('identifies an incomplete composite field before Save', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      let saveRequests = 0;
+      await page.route('http://127.0.0.1:3335/**', route => {
+        if (route.request().url().endsWith('/api/scans')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ scanFile: 'test-form-map.json', schemaVersion: 2, pageTitle: 'Synthetic', topology: 'single-page', sections: [{ sectionTitle: 'Form', fields: [{ key: 's1:f1', label: 'Phone Number', type: 'phone' }, { key: 's1:f2', label: 'Start Date', type: 'datepicker' }], conditionalBranches: [], repeatableGroups: [] }] }]) });
+        if (route.request().url().endsWith('/api/test-answer-sets')) { saveRequests++; return route.fulfill({ status: 201, contentType: 'application/json', body: '{"answerSetId":"test-id"}' }); }
+        return route.fulfill({ contentType: 'text/html', body: html });
+      });
+      await page.goto('http://127.0.0.1:3335/');
+      await page.locator('[data-question="s1:f1"][data-part="country"]').fill('United States');
+      await page.locator('#saveAnswerSet').click();
+      expect(await page.locator('#saveStatus').textContent()).toContain('Phone Number');
+      expect(await page.locator('#saveStatus').textContent()).toContain('number');
+      expect(saveRequests).toBe(0);
+      await page.locator('[data-question="s1:f1"][data-part="number"]').fill('5550101');
+      await page.locator('[data-question="s1:f2"][data-part="month"]').fill('01');
+      await page.locator('#saveAnswerSet').click();
+      expect(await page.locator('#saveStatus').textContent()).toContain('Start Date');
+      expect(saveRequests).toBe(0);
+    } finally { await browser.close(); }
+  });
+
+  it('saves dummy answers through the loopback viewer and rejects a foreign origin', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'oracle-viewer-save-'));
+    directories.push(root);
+    const scans = join(root, '.diagnostics', 'scans');
+    await mkdir(scans, { recursive: true });
+    await writeFile(join(scans, 'tenant-123-form-map.json'), JSON.stringify({ schemaVersion: 2, url: 'https://tenant.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/123/apply/section/1', sections: [{ key: 's1', sectionTitle: 'Form', fields: [{ key: 's1:f1', label: 'First Name', type: 'text', context: { sectionTitle: 'Form', heading: 'Identity' } }], conditionalBranches: [], repeatableGroups: [] }] }));
+    const store = createTestAnswerStore({ directory: join(root, 'private'), scanDirectory: scans });
+    const server = createViewerServer(root, { store, testEmail: 'dummy@example.test' });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const port = (server.address() as {port:number}).port;
+      const base = `http://127.0.0.1:${port}`;
+      const body = JSON.stringify({ testClientKey: 'test-client-1', scanFile: 'tenant-123-form-map.json', answers: [{ questionKey: 's1:f1', value: 'Dummy' }] });
+      const blocked = await fetch(`${base}/api/test-answer-sets`, { method: 'POST', headers: { origin: 'https://other.example', 'content-type': 'application/json' }, body });
+      expect(blocked.status).toBe(403);
+      const saved = await fetch(`${base}/api/test-answer-sets`, { method: 'POST', headers: { origin: base, 'content-type': 'application/json' }, body });
+      expect(saved.status).toBe(201);
+      const { answerSetId } = await saved.json();
+      const loaded = await store.load(answerSetId, { testEmail: 'dummy@example.test' });
+      expect(loaded.answerSet.answers).toEqual([{ questionKey: 's1:f1', value: 'Dummy' }]);
+      const review = await fetch(`${base}/api/test-answer-sets/${answerSetId}`);
+      expect(review.status).toBe(200);
+      expect((await review.json()).answerSet.answers).toEqual(loaded.answerSet.answers);
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
   });
 });

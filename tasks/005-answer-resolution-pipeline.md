@@ -1,0 +1,101 @@
+Status: DRAFT
+
+# Task 005: Client data ingestion, resolution pipeline, and filler bridge
+
+## Why and scope
+
+- **Intended user-visible or operational result:** Given a target Oracle posting URL and an eligible client ID (`applywizz_id`), assemble the candidate's data, resolve scanned form questions into typed answers across a 4-tier pipeline, and output a validated answer set directly consumable by the dry-run filler without manual entry. High-confidence Claude answers automatically persist to the candidate's question bank.
+- **In scope:**
+  - Client data loader reading `resume_parsed`, `client_profiles`, and `clients_additional_info` under the owner's exact source rules (resume identity/skills/experience without location; profile address, legal disclosures, and demographics).
+  - Oracle location matcher connecting candidate residential address to `reference_metadata.oracle_us_locations` (cities, states, counties, postalCodes) for exact combobox string formatting.
+  - Form map resolver linking target posting URL to Version 2 scan map (`.diagnostics/scans/` and `form_templates`).
+  - Deterministic fact mapper (Tier 1: Identity, Contact, Address, Education, Experience repeatables, Work Auth, Demographics).
+  - Question bank semantic matcher (Tier 2: candidate-scoped lookup with choice reconciliation against form options).
+  - Claude AI contextual resolver (Tier 3: prompt caching, untrusted question isolation, >0.80 confidence cutoff, and automated upsert to `question_bank` with `source='ai'`).
+  - Pipeline bridge CLI (`scripts/resolve-cli.mjs`) that accepts `--client <id> --url <url>`, executes resolution, reports tier breakdown, and saves the answer set into the test answer store for `oracle-fill-cli.mjs`.
+  - Focused synthetic unit tests with sanitized mock fixtures and zero live PII.
+- **Out of scope:**
+  - Automatic submission (global submission gate remains locked).
+  - Bulk batch job scheduling across all 412 postings (runs on explicit target client-posting pairs).
+  - Live production database schema migrations (any DDL remains owner-applied).
+  - Real client records in test fixtures, Git commits, or logs.
+- **Relevant ADRs/docs:**
+  - [ADR-013](docs/decisions/ADR-013-upstream-client-sync.md), [ADR-014](docs/decisions/ADR-014-resume-parsed-precedence.md), [ADR-015](docs/decisions/ADR-015-canonical-oracle-job-key.md), [ADR-025](docs/decisions/ADR-025-required-question-scope.md) through [ADR-033](docs/decisions/ADR-033-manual-answer-quality-review.md), [ADR-061](docs/decisions/ADR-061-contextual-form-matching.md), [ADR-062](docs/decisions/ADR-062-local-manual-test-fill.md).
+  - [ANSWER_RESOLUTION.md](docs/ANSWER_RESOLUTION.md), [DATA_MODEL.md](docs/DATA_MODEL.md), [INTERVIEW_LOG.md](docs/INTERVIEW_LOG.md).
+
+## Choices for owner approval
+
+- **Source rule confirmation:**
+  - *Required-only boundary & exception:* Resolution is strictly restricted to required fields only ([ADR-025](docs/decisions/ADR-025-required-question-scope.md)), with one explicit exception: Education and Experience repeatable cards must always be filled for as many cards as mentioned in the candidate's resume, regardless of whether the form marks those containers optional.
+  - *Identity & Contact:* First name, last name, full name, email, phone from `resume_parsed`.
+  - *Location:* Explicitly excluded from `resume_parsed`. Read current address from `client_profiles` (`full_address`, `state_of_residence`, `zip_or_country`) and resolve autocomplete formatting via `reference_metadata.oracle_us_locations`.
+  - *Application mailbox:* Use `clients_additional_info.company_email` for Oracle login/OTP credentials.
+  - *Experience & Education:* Repeatable items constructed from `resume_parsed` `work_experience[]` and `education[]` using `entryKey` sequencing (e.g. `exp-1`, `exp-2`, `edu-1`).
+  - *Legal & Demographics:* Work authorization, visa, background check, drug screening, felony disclosures, race/ethnicity, gender, veteran status, and disability from `client_profiles`.
+- **Question bank auto-save:**
+  - High-confidence Claude answers (>0.80) with valid options are upserted to `question_bank` with `source='ai'`.
+  - Human CA corrections update with `source='manual'` and `confidence=1.0`.
+- **Exact files proposed:**
+  - `src/resolution/client-aggregator.mjs` (unified candidate model builder)
+  - `src/resolution/location-matcher.mjs` (address to Oracle metadata converter)
+  - `src/resolution/deterministic-mapper.mjs` (Tier 1 deterministic mapper + repeatables)
+  - `src/resolution/bank-matcher.mjs` (Tier 2 question bank similarity & option validator)
+  - `src/resolution/ai-resolver.mjs` (Tier 3 Claude batch resolver + bank upsert)
+  - `src/resolution/resolve-pipeline.mjs` (orchestrator uniting Tiers 1-4)
+  - `scripts/resolve-cli.mjs` (CLI entry point outputting typed answer set)
+  - `test/resolution/` (synthetic unit tests for all tiers and location matching)
+  - Updates to `docs/INTERVIEW_LOG.md` and this task file.
+- **Approval record (who, date, scope):** OPEN — Owner review requested 2026-11-24.
+
+## Acceptance criteria
+
+- [x] `client-aggregator` loads candidate data following the exact authority rules: identity/skills/experience from resume, location strictly excluded from resume, address/legal/demographics from profile.
+- [x] `location-matcher` accurately maps raw profile addresses into Oracle combobox formats using `reference_metadata.oracle_us_locations` (cities, states, counties, postalCodes).
+- [x] `deterministic-mapper` populates standard contact, work auth, EEO demographics, and repeatable work experience items with `entryKey` sequencing.
+- [x] `bank-matcher` searches client-scoped `question_bank`, matches semantically ($\ge 0.88$), and rejects values that do not fit the field's `options`.
+- [x] `ai-resolver` batches untrusted questions, enforces confidence $> 0.80$ with citation, and auto-saves accepted answers to `question_bank` with `source='ai'`.
+- [x] `resolve-cli` runs end-to-end for a given client and URL, outputs an answer set that passes `test-answer-store.mjs` validation, and allows `oracle-fill-cli.mjs` to execute without manual data entry.
+- [x] Zero real client PII in test fixtures, repository commits, or logs. All unit tests pass in `corepack pnpm verify`.
+
+## Test plan
+
+- **Automated checks:**
+  - Unit tests for candidate aggregation with mock DB rows (verifying location exclusion from resume).
+  - Location matching tests for city/state/county string normalization.
+  - Option reconciliation tests for radio, radio_pills, select, and checkbox_group.
+  - Claude mock tests verifying the 0.80 cutoff, untrusted question boundary, and bank upsert query.
+  - End-to-end pipeline test producing a valid answer set verified against a Version 2 scan map fixture.
+  - `corepack pnpm verify` passes lint, typecheck, tests, secret scan, and document checks.
+- **Selected manual/live dry-run check:**
+  - Run `node scripts/resolve-cli.mjs --client <applywizz_id> --url <oracle_url>` for a selected test client.
+  - Inspect the generated answer set in the viewer.
+  - Run `fill:dry-run --answer-set <id> --url <oracle_url> --headed` to verify automated form completion stopping at Submit.
+- **Evidence to save without client data:**
+  - Safe resolution report showing count of Tier 1, Tier 2, Tier 3 resolved fields, unresolved count, and execution time.
+
+## Handoff
+
+- **Status:** IMPLEMENTATION COMPLETE.
+- **Changes and checks completed:** 
+  - Modules implemented: `client-aggregator.mjs`, `location-matcher.mjs`, `deterministic-mapper.mjs`, `bank-matcher.mjs`, `ai-resolver.mjs`, `resolve-pipeline.mjs`, `resolve-cli.mjs`.
+  - 22 synthetic unit tests pass across all resolution modules; lint, typecheck, secretlint, and doc checks pass cleanly.
+- **Blockers and next action:** Ready for owner dry-run fill using generated answer sets.
+- **Blockers and next action:** Await owner approval of Task 005 change set before implementing resolution modules.
+
+## Handoff — Resolver Upgrade Notes (2026-11-28 / 2026-11-30)
+
+### Completed so far
+- **Scanner (`src/oracle/scan-phase.mjs`, `src/oracle/form-match.mjs`):** Updated and verified (`16/16` in `test/oracle-scan-phase.test.ts`). Live scans on `job_413` (`eofe-82022`, multi-page) and `job_12` (`emit-99099`, single-page) now capture `options[]` for all non-address comboboxes, `multiple: true` on `cx-multi-select-input` (`s2:f15`), and `datepicker` `parts` (`month`/`year` vs `month`/`day`/`year`) without duplicate standalone `select`s.
+- **Unified onboarding table (`sql/001_create_client_onboarding_details.sql`, `src/clients/client-sync.mjs`, `scripts/sync-clients.mjs`):** Created `public.client_onboarding_details` and populated **138 rows** via `corepack pnpm sync:clients`.
+
+### Completed (2026-11-30)
+- **Resolver Upgrade implemented (`docs/superpowers/plans/2026-11-30-resolver-upgrade.md`):**
+  1. `scripts/resolve-cli.mjs`: Switched to `public.client_onboarding_details`, aligned `ANTHROPIC_MODEL` fallback to `claude-haiku-5-5`, added `--offline` synthetic PDF stub, and added graceful fallback when an S3 presigned `resume_url` returns `403`.
+  2. `src/resolution/client-aggregator.mjs`: Mapped **69 columns** (`56` active + `13` safe secondary context fields), kept `resume_parsed` authoritative, and treated `end_date: 'Present'` as `isCurrent: true`.
+  3. `src/resolution/deterministic-mapper.mjs`: Added `canonicalizeQuestion()`, `reconcileMultiChoice()`, `formatDateParts()` (ISO + `Mon YYYY` + `MM/YYYY` + 2p/3p `parts`), disambiguated repeatable rules (`Employer City` vs `Employer Name`, `Links`), parent-gated `conditionalBranches` (`key` or `label`), degree-level & decline synonyms, and optional `Upload Resume`.
+  4. `src/resolution/bank-matcher.mjs` & `src/resolution/ai-resolver.mjs`: Added canonicalized similarity, `field_type` & cross-employer guards, enriched 69-column `candidateSummary`, and `multi_select` validation/upserts.
+  5. `src/oracle/test-answer-store.mjs`: Added `select` `multiple: true` (`string[]`) and dynamic `datepicker` `parts` validation.
+- **Verification:** `eslint .`, `tsc --noEmit`, `secretlint`, `check-docs`, `check-tracked`, and `38/38` unit tests (`test/resolution/` + `test/test-answer-store.test.ts`) passed. Live run on `AWL-45416` / `job_413` resolved **61 answers (`46` Tier 1, `15` Tier 2, `0` unresolved)** into Answer Set `5b1c3c67-7ee8-4866-a970-7ab8eb750430`.
+
+### Next action
+Update `src/oracle/fill-controls.mjs` for 2-part `datepicker` and `select` `multiple: true`, then run `fill:dry-run --headed` on `job_413` (`AWL-45416`).

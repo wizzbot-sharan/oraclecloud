@@ -140,3 +140,30 @@ Status: DRAFT
 - **Owner scope:** Test the reusable login function on four supplied public Oracle postings with the designated test mailbox, stopping at the first form. No application fields, uploads, later pages, or submission were authorized.
 - **Result:** UCM 6648, IP Global 2004975, DP World 28277, and Subaru 2406 all reached a visible `/apply/section/1` on final runs. UCM, IP Global, and Subaru used OTP; DP World entered directly. Initial attempts exposed consent/cookie label variants, Zoho's HTML-escaped recipient, and a post-Verify loading transition; the task handoff records these findings and safe outcomes. No OTP, message body, or raw page capture was saved in the repo.
 - **Remaining:** Returning-candidate last-name and concurrent mail from the same sender domain were not exercised live. SEC-019 remains OPEN; no submission or live service configuration change occurred.
+
+## Answer resolution pipeline and client flow — 2026-11-24
+
+- **Owner direction:** Establish the end-to-end flow first (URL + client -> scan map -> resolution -> typed filler answer set) before refining advanced resolution algorithms, following the walking-skeleton principle.
+- **Source rules confirmed:**
+  - Resolution is restricted to required fields only ([ADR-025](decisions/ADR-025-required-question-scope.md)), with one explicit exception: Education and Experience repeatable cards must be populated for as many cards as mentioned in the candidate's parsed resume.
+  - Read identity, contact (name, email, phone), education, work experience, and skills from `resume_parsed`.
+  - **Location rule:** Explicitly exclude location from `resume_parsed`. Current address, state, city, and zip are taken from `client_profiles` and matched against `reference_metadata.oracle_us_locations` for exact Oracle combobox string formatting.
+  - `clients_additional_info.company_email` is the Zoho application identity for Oracle login/OTP verification.
+  - Legal facts, work authorization, and demographic self-identification are taken from `client_profiles` and `clients_additional_info`.
+  - Historical verified client answers are queried from `question_bank`.
+  - Remaining unresolved required questions go to Claude with prompt caching and untrusted question isolation. High-confidence answers (>0.80) are automatically upserted into `question_bank` with `source='ai'` so they persist permanently.
+  - CA corrections update `question_bank` with `source='manual'` and `confidence=1.0`.
+- **Task file:** [005 Answer resolution pipeline](../tasks/005-answer-resolution-pipeline.md) drafted for owner review. No live database migration or application code is authorized until approved.
+
+## Job intake, Claude Haiku 5.5 resolution, and Oracle address cascade — 2026-11-25
+
+- **Job intake & scan persistence:** Implemented `sync:jobs` (`src/jobs/job-sync.mjs`, `scripts/sync-jobs.mjs`) to assign sequential `job_<N>` keys from `oracle_jobs` into `jobs` and backfill `oracle_jobs`. Wired `oracle-scan-cli.mjs` to wait 20s for Oracle JET hydration and upsert scanned `FormMap` records directly into `public.form_templates`.
+- **Resolution & Claude Haiku 5.5 (`> 0.70` gate):**
+  - Reverse-parsed OpenStreetMap-style `client_profiles.full_address` strings into street, city, county, state, and 5-digit ZIP, matching against `reference_metadata.oracle_us_locations`.
+  - Updated Tier 3 (`src/resolution/ai-resolver.mjs`) to use native `fetch` with GA prompt caching, `claude-haiku-5-5` with `thinking: { type: 'disabled' }`, `max_tokens: 4096`, and a `0.70` confidence cutoff (resolving 21 screening questions on `job_413` and saving them to `public.question_bank`).
+  - Skipped duplicate `country-codes-dropdown*` `select` scan artifacts in `deterministic-mapper.mjs` when a composite `phone` field is present.
+  - Authored `scripts/seed-phone-country-codes.mjs` (245 Oracle phone country code options) for the owner to run against the migrated AWS Postgres database.
+- **Filler & Oracle address cascade architecture:**
+  - Increased section hydration wait to 20s (`oracle-fill-cli.mjs`) and combobox option wait to 5s (`fill-controls.mjs`).
+  - Treated `addressLine1` as free text (`fill` + `Tab`, because `Escape` clears uncommitted `cx-select` values).
+  - Enforced cascading fill order (`Country` -> `Address Line 1` -> `Address Line 2` -> `ZIP Code` -> `City` -> `County` -> `State`) with a 3s post-ZIP/City cascade wait, skipping downstream fields already autofilled by Oracle, and verifying exact `reference_metadata` dropdown selections against Oracle's kept first token.
