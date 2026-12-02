@@ -24,8 +24,8 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
   /** @type {{answerSetId:string, postingKey:string, status:string, sections:any[], error:string|null}} */
   const report = { answerSetId: answerSet.answerSetId, postingKey: answerSet.postingKey, status: 'started', sections: [], error: null };
   for (const [index, section] of scanMap.sections.entries()) {
-    /** @type {{key:string, filledKeys:string[], skippedKeys:string[], unmappedLive:string[], capture:string|null, status:string, failure?:{questionKey:string,controlType:string,stage:string,completedKeys:string[]}}} */
-    const sectionReport = { key: section.key, filledKeys: [], skippedKeys: [], unmappedLive: [], capture: null, status: 'started' };
+    /** @type {{key:string, filledKeys:string[], prefilledKeys:string[], skippedKeys:string[], unmappedLive:string[], capture:string|null, status:string, failure?:{questionKey:string,controlType:string,stage:string,completedKeys:string[]}}} */
+    const sectionReport = { key: section.key, filledKeys: [], prefilledKeys: [], skippedKeys: [], unmappedLive: [], capture: null, status: 'started' };
     report.sections.push(sectionReport);
     try {
       const answers = answerSet.answers.filter((/** @type {any} */ answer) => [
@@ -35,6 +35,7 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
       ].some((/** @type {any} */ field) => field.key === answer.questionKey));
       const result = await dryRunFillCurrentSection(page, section, answers, { resolveFile: ref => store.resolveFile(ref), humanPace });
       sectionReport.filledKeys = result.filledKeys;
+      sectionReport.prefilledKeys = result.prefilledKeys || [];
       sectionReport.skippedKeys = result.skippedKeys;
       sectionReport.unmappedLive = result.unmappedLive;
       sectionReport.capture = await store.saveCapture(page);
@@ -62,6 +63,7 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
       sectionReport.status = 'blocked';
       if (!sectionReport.capture) sectionReport.capture = await store.saveCapture(page).catch(() => null);
       const code = error instanceof Error ? error.message : 'fill_failed';
+      console.error(`[DRY-RUN BLOCKED] ${section.key}: ${error instanceof Error ? error.message.split('\n')[0] : code}`);
       report.error = /^[a-z_]+$/.test(code) ? code : 'fill_failed';
       if (error && typeof error === 'object' && 'failure' in error) {
         const failure = error.failure;
@@ -142,7 +144,7 @@ async function main(args) {
     const report = await runDryRunOnPage(session.page, scanMap, answerSet, store, { sectionWaitMs: 5000, humanPace: true });
     const reportFile = await store.saveReport(report);
     console.log(`Dry-run status: ${report.status}${report.error ? ` (${report.error})` : ''}`);
-    for (const section of report.sections) console.log(`${section.key}: ${section.status}, filled ${section.filledKeys.length}, skipped ${section.skippedKeys.length}, unmapped live ${section.unmappedLive.length}, capture ${section.capture || 'unavailable'}`);
+    for (const section of report.sections) console.log(`${section.key}: ${section.status}, filled ${section.filledKeys.length} (prefilled ${section.prefilledKeys.length}), skipped ${section.skippedKeys.length}, unmapped live ${section.unmappedLive.length}, capture ${section.capture || 'unavailable'}`);
     console.log(`Private report: ${join(store.directory, 'reports', reportFile)}`);
     console.log(`Private captures: ${join(store.directory, 'captures')}`);
     if (headed) {

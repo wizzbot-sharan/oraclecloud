@@ -1,0 +1,209 @@
+- generic [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e118] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e120]:
+      - banner [ref=e121]:
+        - generic [ref=e123]:
+          - link "Back to Job Details" [ref=e124] [cursor=pointer]:
+            - generic [ref=e125]: 
+          - tooltip "Vice President, Full-Stack Engineer ..." [ref=e126]:
+            - generic [ref=e127]:
+              - generic [ref=e128]: Vice President, Full-Stack Engineer
+              - generic [ref=e129]: ...
+        - heading "Vice President, Full-Stack Engineer application, step 3 of 4" [level=1] [ref=e683]
+      - main "Job application form" [ref=e132]:
+        - heading "Job application form" [level=1] [ref=e133]
+        - generic [ref=e134]:
+          - generic [ref=e135]:
+            - generic [ref=e138]:
+              - text: Fields marked with an asterisk
+              - generic [ref=e139]:
+                - text: (
+                - generic [aria-hidden] [ref=e140]: "*"
+                - text: )
+              - text: are required.
+            - generic [ref=e141]:
+              - generic: 
+              - generic:    + * *   *             * ? * ? * ?
+              - generic: "* * * * *   *   * * * * * *   * * * *  "
+              - region "Work and Education History Required" [ref=e690]:
+                - generic [ref=e691]:
+                  - heading "Work and Education History" [level=2] [ref=e693]:
+                    - text: Work and Education History
+                    - generic [aria-hidden] [ref=e694]: "*"
+                  - paragraph [ref=e695]: Please enter details about your work experience and education.
+                - generic [ref=e697]:
+                  - generic [ref=e699]:
+                    - button "Add Experience" [active] [ref=e700] [cursor=pointer]
+                    - button "Add Education" [ref=e702] [cursor=pointer]
+                  - generic [ref=e705]:
+                    - generic [ref=e706]:
+                      - group [ref=e707]:
+                        - generic [ref=e709]:
+                          - generic [ref=e710]: Software Developer
+                          - generic [ref=e711]: Tartan Supply Company
+                          - generic [ref=e712]: From January 2026 to No date provided
+                      - group [ref=e713]:
+                        - generic [ref=e715]:
+                          - generic [ref=e716]: Software Developer
+                          - generic [ref=e717]: Tartan Supply Company
+                          - generic [ref=e718]: From January 2026 to No date provided
+                      - group [ref=e719]:
+                        - generic [ref=e721]:
+                          - generic [ref=e722]: Software Developer
+                          - generic [ref=e723]: Tartan Supply Company
+                          - generic [ref=e724]: From January 2026 to No date provided
+                      - group [ref=e725]:
+                        - generic [ref=e727]:
+                          - generic [ref=e728]: Software Developer
+                          - generic [ref=e729]: Tartan Supply Company
+                          - generic [ref=e730]: From January 2026 to No date provided
+                      - group [ref=e731]:
+                        - generic [ref=e733]:
+                          - generic [ref=e734]: Software Developer
+                          - generic [ref=e735]: Tartan Supply Company
+                          - generic [ref=e736]: From January 2026 to No date provided
+                      - group [ref=e737]:
+                        - generic [ref=e739]:
+                          - generic [ref=e740]: Software Developer
+                          - generic [ref=e741]: Tartan Supply Company
+                          - generic [ref=e742]: From January 2026 to No date provided
+                      - group [ref=e743]:
+                        - generic [ref=e745]:
+                          - generic [ref=e746]: Software Developer
+                          - generic [ref=e747]: Tartan Supply Company
+                          - generic [ref=e748]: From January 2026 to No date provided
+                      - group [ref=e749]:
+                        - generic [ref=e751]:
+                          - generic [ref=e752]: Software Developer
+                          - generic [ref=e753]: Tartan Supply Company
+                          - generic [ref=e754]: From January 2026 to No date provided
+                      - group [ref=e755]:
+                        - generic [ref=e757]:
+                          - generic [ref=e758]: Software Developer
+                          - generic [ref=e759]: Tartan Supply Company
+                          - generic [ref=e760]: From January 2026 to No date provided
+                      - group [ref=e761]:
+                        - generic [ref=e762]: 
+                        - generic [ref=e764]:
+                          - generic [ref=e765]: Unnamed Job Title
+                          - generic [ref=e767]: From No date provided to No date provided
+                      - group [ref=e768]:
+                        - generic [ref=e769]: 
+                        - generic [ref=e771]:
+                          - generic [ref=e772]: Unnamed Job Title
+                          - generic [ref=e774]: From No date provided to No date provided
+                      - group [ref=e775]:
+                        - generic [ref=e776]: 
+                        - generic [ref=e778]:
+                          - generic [ref=e779]: Unnamed Job Title
+                          - generic [ref=e781]: From No date provided to No date provided
+                      - group [ref=e782]:
+                        - generic [ref=e783]: 
+                        - generic [ref=e785]:
+                          - generic [ref=e786]: Unnamed Job Title
+                          - generic [ref=e788]: From No date provided to No date provided
+                      - group [ref=e789]:
+                        - generic [ref=e790]: 
+                        - generic [ref=e792]:
+                          - generic [ref=e793]: Unnamed Job Title
+                          - generic [ref=e795]: From No date provided to No date provided
+                      - group [ref=e796]:
+                        - generic [ref=e798]:
+                          - generic [ref=e799]: Business System Developer & ERP Lead
+                          - generic [ref=e800]: From July 2024 to December 2024
+                      - group [ref=e801]:
+                        - generic [ref=e803]:
+                          - generic [ref=e804]: Business System Developer & ERP Lead
+                          - generic [ref=e805]: From July 2024 to December 2024
+                      - group [ref=e806]:
+                        - generic [ref=e808]:
+                          - generic [ref=e809]: Business System Developer & ERP Lead
+                          - generic [ref=e810]: From July 2024 to December 2024
+                      - group [ref=e811]:
+                        - generic [ref=e812]: 
+                        - generic [ref=e814]:
+                          - generic [ref=e815]: Unnamed Job Title
+                          - generic [ref=e817]: From July 2024 to No date provided
+                      - group [ref=e818]:
+                        - generic [ref=e819]: 
+                        - generic [ref=e821]:
+                          - generic [ref=e822]: Unnamed Job Title
+                          - generic [ref=e824]: From July 2024 to No date provided
+                      - group [ref=e825]:
+                        - generic [ref=e826]: 
+                        - generic [ref=e828]:
+                          - generic [ref=e829]: Unnamed Job Title
+                          - generic [ref=e831]: From July 2024 to No date provided
+                      - group [ref=e832]:
+                        - generic [ref=e834]:
+                          - generic [ref=e835]: Software Developer
+                          - generic [ref=e836]: eSwift Softwares
+                          - generic [ref=e837]: From July 2020 to August 2023
+                      - group [ref=e838]:
+                        - generic [ref=e840]:
+                          - generic [ref=e841]: Software Developer
+                          - generic [ref=e842]: eSwift Softwares
+                          - generic [ref=e843]: From July 2020 to August 2023
+                      - group [ref=e844]:
+                        - generic [ref=e846]:
+                          - generic [ref=e847]: Software Developer
+                          - generic [ref=e848]: eSwift Softwares
+                          - generic [ref=e849]: From July 2020 to August 2023
+                      - group [ref=e850]:
+                        - generic [ref=e852]:
+                          - generic [ref=e853]: Software Developer Trainee
+                          - generic [ref=e854]: eSwift Softwares
+                          - generic [ref=e855]: From July 2019 to June 2020
+                      - group [ref=e856]:
+                        - generic [ref=e858]:
+                          - generic [ref=e859]: Software Developer Trainee
+                          - generic [ref=e860]: eSwift Softwares
+                          - generic [ref=e861]: From July 2019 to June 2020
+                    - generic [ref=e862]:
+                      - generic [ref=e863]: "2027"
+                      - generic [ref=e865]: "2026"
+                      - generic [ref=e867]: "2025"
+                      - generic [ref=e869]: "2024"
+                      - generic [ref=e871]: "2023"
+                      - generic [ref=e873]: "2022"
+                      - generic [ref=e875]: "2021"
+                      - generic [ref=e877]: "2020"
+                      - generic [ref=e879]: "2019"
+                    - group [ref=e882]:
+                      - generic [ref=e884]:
+                        - generic [ref=e885]: Computer & Information Sciences
+                        - generic [ref=e887]: From August 2023 to October 2025
+              - generic:  *   *
+              - generic [ref=e442]:
+                - button "Back" [ref=e678] [cursor=pointer]
+                - 'navigation "Application flow: page 3 of 4" [ref=e888]':
+                  - list [ref=e446]:
+                    - listitem [ref=e447]:
+                      - link "1 Personal Info" [ref=e682] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "1"
+                    - listitem [ref=e448]:
+                      - link "2 Job Application Questions" [ref=e449] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "2"
+                    - listitem [ref=e450]:
+                      - link "3 Experience":
+                        - /url: "#"
+                        - text: "3"
+                    - listitem [ref=e452]:
+                      - link "4 More About You" [ref=e453] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "4"
+                - button "Next" [ref=e454] [cursor=pointer]
+          - status [ref=e458]
+      - generic:
+        - generic [ref=e459]: Link
+        - alert [ref=e460]

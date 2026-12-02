@@ -201,3 +201,28 @@ Status: DRAFT
   - After email/OTP/Last Name, `/easy-apply` (`"Let's make this quick"`) prompts for Resume/LinkedIn/Indeed import or `<a class="quick-apply-flow__manually--link">manually</a>` to redirect to `/apply/section/1`.
   - `job_415` renders a `"Cookie Consent Message"` dialog with plain `"Accept"` / `"Decline"` buttons.
 - **Owner rule & implementation:** Plan in `docs/superpowers/plans/2026-11-30-login-flow-easy-apply-resilience.md`. Updated `src/oracle/login-phase.mjs`: `findEmailField` (`#primary-email-0` / `name="primary-email"` / `/email/i`, skipping `#honey-pot-1`), `isEmailPage` & `isApplicationSection` (`/easy-apply/` support), `dismissCookieBanner` (`/^Decline$/i`, `/^Accept$/i`), `clickNext` (`theme-color-1` chevron priority), and `isEasyApplyPage` + `clickManualApply` in `waitForState`/`loginPhase` so `loginPhase` always clicks `manually` and waits for `/section/1` before the 20s scan/fill hydration wait. `corepack pnpm verify` passed (`21` files, `158/158` tests).
+
+## Location deny, prefill equivalence, and ZIP combobox scoping — 2026-12-01
+
+- **Observations (Playwright MCP live audit on `job_413` & `job_414`):**
+  - `job_414` triggered a native Chrome `"Know your location"` prompt and showed two spaced/unspaced ZIP options (`"75070, Mc Kinney, Collin, TX"` and `"75070, McKinney, Collin, TX"`) inside `#postalCode-27-listbox` (`aria-busy`).
+  - `job_413` prefilled rows carry `.input-row--filled`; `cx-multi-select-input` reports `input.value === ""` while rendering selected text inside `.cx-multi-select`; phone country shows `"+1"`; `State` shows 2-letter `"WI"`; radio pills set `aria-checked="true"` + `.cx-select-pill-section--selected`; timeline cards render as `div[role="group"][data-profile-item-tile="true"].beautiful-timeline-item`.
+- **Owner decisions & implementation:** Plans in `docs/superpowers/plans/2026-12-01-location-deny-and-prefill-handling.md` and `docs/superpowers/plans/2026-12-01-zip-combobox-disambiguation.md`.
+  - Added `--deny-permission-prompts` and `permissions: []` in `src/oracle/browser-factory.mjs`, and removed synthetic `dispatchEvent('change')` from `humanType`.
+  - Added `isControlPrefilledEquivalent` in `src/oracle/fill-controls.mjs` (always returning `false` for `file`) and `prefilledKeys` reporting in `src/oracle/fill-phase.mjs` and `scripts/oracle-fill-cli.mjs`.
+  - Added heading/block-scoped repeatable summary-card and `inline-links` deduplication in `src/oracle/fill-phase.mjs`.
+  - Scoped `commitCombo` to `aria-controls` + `aria-busy !== "true"` and added `cityHint`/`stateHint` + normalized-ZIP fallback (`pickComboCandidate`).
+  - `corepack pnpm verify` passed (`21/21` files, `174/174` tests).
+
+## Job 415 viewport centering, address cascade, Education dates, and tile deduplication — 2026-12-01/02
+
+- **Observations (Playwright MCP live audit on `job_415` / `fa-evmr-saasfaprod1-42147`):**
+  - Combobox popups use `role="grid"`, `role="row"`, `role="gridcell"`, and `.cx-select__list-item` (`#country-codes-dropdownphoneNumber-listbox`, `#region2-34-listbox`, `#city-32-listbox`, `#postalCode-36-listbox`).
+  - In the US Address block, `State *` (`region2`) expects full state names (`"Kansas"` not `"KS"`), does not autofill other fields, and scopes `City *` and `Postal Code *`. `City *` (`"Overland Park"`) autofills `County *` (`"Johnson"`), reducing `Postal Code *` (`"66223"`) from 3 matches to 1 (`"66223, Overland Park, Johnson, Kansas"`).
+  - Timeline Experience/Education tiles and inline Skills tiles both carry `[data-profile-item-tile="true"]`. Valid Experience tiles with optional `Job Title` blank show `"Unnamed Job Title"` + employer name; Education tiles show `"Bachelor’s degree"` (curly apostrophe) + school name without `Major`.
+- **Owner decisions & implementation:**
+  - `src/oracle/browser-factory.mjs`: Added ancestor-aware `centerInViewport(locator)` (compensating for sticky headers and inner scroll containers) and `5s` `boundingBox` timeout guard in `humanClick`.
+  - `src/oracle/fill-controls.mjs`: Added `COMBO_OPTION_SELECTOR` (`[role="gridcell"]`, `.cx-select__list-item`), shared `clickComboOption` DOM `mousedown`/`mouseup`/`click` fallback, and `buildComboQueries` + `US_STATE_MAP` (`KS` ↔ `Kansas`, `Overland Park, KS` → `Overland Park`) with `2000ms` `humanPace` option settle.
+  - `src/oracle/fill-phase.mjs`: Reordered `addressCascadeRank` to `Country → Address Line 1 → Address Line 2 → State → City → County → Postal Code`, added `openRepeaterForEntry` + `safeWriteError` wrapping for repeatables, and updated `isRepeaterEntryPrefilled` to match Experience by employer name only and Education by degree only (via `degreeTokens` synonyms).
+  - `src/resolution/client-aggregator.mjs` & `src/resolution/deterministic-mapper.mjs`: Scanned `full_address` from the end for 5/6-digit postal codes, set August (`08`) end-month default and `-2y` (Master's) / `-4y` (Bachelor's) Education `startDate` derivation, and surfaced all missing required Experience/Education repeatable sub-fields in `unresolvedQuestions`.
+  - `corepack pnpm verify` passed (`21/21` files, `195/195` tests).

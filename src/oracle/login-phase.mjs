@@ -126,7 +126,9 @@ async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = 
     const hasFormSection = await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().isVisible().catch(() => false);
     if (hasFormSection && !isEmailPage(page.url()) && !isEasyApplyPage(page.url())) return 'section';
 
-    if (await visible(page, 'heading', /confirm your identity|verify your identity|enter verification code/i)) return 'otp';
+    if (await visible(page, 'heading', /confirm your identity|verify your identity|verify it'?s you|enter (your )?verification code|verify your email/i)) return 'otp';
+    if (await page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i }).first().isVisible().catch(() => false)) return 'otp';
+    if (await page.getByRole('button', { name: /send new code|resend code/i }).first().isVisible().catch(() => false)) return 'otp';
     if (await visible(page, 'textbox', /Last Name/i) && !page.url().endsWith('/section/1')) return 'last_name';
     if (await page.locator('a.quick-apply-flow__manually--link').first().isVisible().catch(() => false)) return 'easy_apply';
     if (await page.getByText(/Enter Email Address in the format/i).isVisible().catch(() => false)) throw new Error('email_validation');
@@ -382,7 +384,11 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
         await sleep(500);
         await page.getByRole('button', { name: /verify|confirm/i }).click({ timeout: STEP_MS });
         await sleep(500);
-        await page.getByRole('heading', { name: /confirm your identity|verify your identity|enter verification code/i }).waitFor({ state: 'hidden', timeout: TRANSITION_MS }).catch(() => { throw new Error('otp_rejected'); });
+        await page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i }).first()
+          .or(page.getByRole('heading', { name: /confirm your identity|verify your identity|verify it'?s you|enter (your )?verification code|verify your email/i }))
+          .first()
+          .waitFor({ state: 'hidden', timeout: TRANSITION_MS })
+          .catch(() => { throw new Error('otp_rejected'); });
         continue;
       }
       if (state === 'last_name' && !usedSurname && surname) {

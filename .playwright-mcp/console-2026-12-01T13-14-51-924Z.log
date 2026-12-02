@@ -1,0 +1,41 @@
+[    2460ms] [WARNING] BASE_URL_ATTR "data-base-url" not found @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2463ms] [INFO] No translation for key: apply-flow.communication-channel.sms-button-label (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2463ms] [INFO] No translation for key: apply-flow.communication-channel.whatsapp-button-label (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2468ms] [INFO] No translation for key: apply-flow.validation.duplicate-prefered-skill (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2470ms] [INFO] No translation for key: admin.site-editor.search-settings.suggestion-panel-message (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - ORA_IRC_CE_GJS_ENABLED @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - ORA_IRC_USER_TRACKING_ENABLE @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - ORA_IRC_NUMBER_OF_JOBS_TO_BE_LOADED_ON_MAP @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - ORA_IRC_FALLBACK_TO_SPRING @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - IRC_CE_USE_MODERN_TEMPLATE @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - ORA_IRC_EXWKR_CWKEXT_CITIZENSHIP_UPDATE_RECRUITER @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - IRC_CE_AGENT_STARTER_MESSAGE @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - IRC_CE_CAREER_COACH_AGENT_CODE @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2794ms] [WARNING] Unknown global setting - IRC_CE_ENHANCE_MODE_ENABLED @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    2804ms] [INFO] No translation for key: admin.ai-assistant-editor.header-background-color-label (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    3178ms] [INFO] No translation for key: Skip to main content. (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[    4932ms] [INFO] styles loading... @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[   18739ms] GeolocationPositionError
+[   72418ms] [INFO] No translation for key: Skip to main content. (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[   72798ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[   72799ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[   72800ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  126675ms] [INFO] No translation for key: Skip to main content. (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  133482ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEDictionaries/1/lov/profileRatingLevels?finder=findByRatingModelId;RatingModelId=&onlyData=true&limit=500#ceCacheLang=en:1
+[  133486ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  133486ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  133487ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  134441ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://www.linkedin.com/li/track:1
+[  134956ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEDictionaries/1/lov/profileRatingLevels?finder=findByRatingModelId;RatingModelId=&onlyData=true&limit=500#ceCacheLang=en:1
+[  135767ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEDictionaries/1/lov/profileRatingLevels?finder=findByRatingModelId;RatingModelId=&onlyData=true&limit=500#ceCacheLang=en:1
+[  137207ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEDictionaries/1/lov/profileRatingLevels?finder=findByRatingModelId;RatingModelId=&onlyData=true&limit=500#ceCacheLang=en:1
+[  137208ms] [ERROR] {statusCode: 400, response: Attribute pRatingModelId is required.} @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  137209ms] [ERROR] {statusCode: 400, response: Attribute pRatingModelId is required.} @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  137209ms] [ERROR] {statusCode: 400, response: Attribute pRatingModelId is required.} @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  137209ms] [ERROR] {statusCode: 400, response: Attribute pRatingModelId is required.} @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  143090ms] [ERROR] undefined @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  143770ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  143771ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  143773ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  143774ms] [INFO] No translation for key: false (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2
+[  143963ms] [INFO] No translation for key: apply-flow.a11y.dependency-fields-loading (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2607.26.262300322/js/main-minimal.js:2

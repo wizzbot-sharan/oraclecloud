@@ -1,0 +1,437 @@
+- generic [active] [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e97] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e99]:
+      - banner [ref=e113]:
+        - generic [ref=e115]:
+          - link "Back to Job Details" [ref=e116] [cursor=pointer]:
+            - generic [ref=e117]: 
+          - tooltip "Staff Software Engineer ..." [ref=e118]:
+            - generic [ref=e119]:
+              - generic [ref=e120]: Staff Software Engineer
+              - generic [ref=e121]: ...
+        - heading "Staff Software Engineer application, step 1 of 4" [level=1] [ref=e122]
+        - navigation "Application Flow Navigation" [ref=e123]:
+          - button "Open menu" [ref=e127] [cursor=pointer]
+          - text:  
+      - main "Job application form" [ref=e100]:
+        - heading "Job application form" [level=1] [ref=e101]
+        - generic [ref=e102]:
+          - generic [ref=e103]:
+            - generic [ref=e106]:
+              - text: Fields marked with an asterisk
+              - generic [ref=e107]:
+                - text: (
+                - generic [aria-hidden] [ref=e108]: "*"
+                - text: )
+              - text: are required.
+            - generic [ref=e140]:
+              - region "Import your information" [ref=e147]:
+                - generic [ref=e149]:
+                  - generic [ref=e150]:
+                    - heading "Import your information" [level=2] [ref=e151]
+                    - paragraph [ref=e152]: Click one of the options below to import your name, contact information, work experience, education & certifications so it is pre-filled.
+                  - list [ref=e153]:
+                    - listitem "Apply with LinkedIn frame" [ref=e154]:
+                      - iframe [ref=e156]:
+                        - main [ref=f3e2]:
+                          - button "Apply With LinkedIn" [ref=f3e3] [cursor=pointer]
+                    - listitem [ref=e157]:
+                      - button "Apply with Indeed" [ref=e159] [cursor=pointer]:
+                        - generic [ref=e162]:
+                          - text: Apply with
+                          - generic [ref=e163]: 
+                  - status
+              - generic [ref=e167]:
+                - region "Address" [ref=e171]:
+                  - group "Address Please enter your home address.This block contains dependent drop-down lists. Note that if you change a value for one of the fields, a value for another one in the block may automatically change. To change values in some drop-downs lists, you may need to edit the value in their parent drop-down list." [ref=e173]:
+                    - generic "Address Please enter your home address.This block contains dependent drop-down lists. Note that if you change a value for one of the fields, a value for another one in the block may automatically change. To change values in some drop-downs lists, you may need to edit the value in their parent drop-down list." [ref=e174]:
+                      - heading "Address" [level=3] [ref=e176]
+                      - paragraph [ref=e177]: Please enter your home address.
+                    - generic [ref=e180]:
+                      - generic [ref=e182]:
+                        - generic [ref=e183]: Country *
+                        - generic [ref=e188]:
+                          - combobox "Country" [ref=e190]: United States
+                          - generic [ref=e191]:
+                            - button "Remove value for the Country field." [ref=e192] [cursor=pointer]: 
+                            - button "Open the drop-down list for Country." [ref=e193] [cursor=pointer]: 
+                      - generic [ref=e194]:
+                        - generic [ref=e195]:
+                          - generic [ref=e196]: Address Line 1 *
+                          - generic [ref=e198]:
+                            - combobox "Address Line 1" [ref=e203]: 5960, Stacy Road
+                            - paragraph [ref=e204]: Enter your street name and other address details to see suggestions
+                        - generic [ref=e205]:
+                          - generic "Address Line 2" [ref=e207]
+                          - textbox "Address Line 2" [ref=e210]
+                        - generic [ref=e211]:
+                          - generic [ref=e212]: ZIP Code *
+                          - generic [ref=e217]:
+                            - combobox "ZIP Code" [ref=e219]
+                            - button "Open the drop-down list for ZIP Code." [ref=e221] [cursor=pointer]: 
+                        - generic [ref=e222]:
+                          - generic [ref=e223]: City *
+                          - generic [ref=e228]:
+                            - combobox "City" [ref=e230]
+                            - button "Open the drop-down list for City." [ref=e232] [cursor=pointer]: 
+                        - generic [ref=e233]:
+                          - generic [ref=e234]: State *
+                          - generic [ref=e239]:
+                            - combobox "State" [ref=e241]
+                            - button "Open the drop-down list for State." [ref=e243] [cursor=pointer]: 
+                        - generic [ref=e244]:
+                          - generic [ref=e245]: County *
+                          - generic [ref=e250]:
+                            - combobox "County" [ref=e252]
+                            - button "Open the drop-down list for County." [ref=e254] [cursor=pointer]: 
+                - region "Contact Information" [ref=e258]:
+                  - generic [ref=e259]:
+                    - heading "Contact Information" [level=3] [ref=e261]
+                    - paragraph [ref=e262]: Please enter your contact information.
+                  - generic [ref=e265]:
+                    - generic [ref=e266]:
+                      - generic "First Name" [ref=e268]:
+                        - generic [aria-hidden] [ref=e270]: "*"
+                      - textbox "First Name" [ref=e272]
+                    - generic [ref=e273]:
+                      - generic "Last Name" [ref=e275]:
+                        - generic [aria-hidden] [ref=e277]: "*"
+                      - textbox "Last Name" [ref=e279]
+                    - generic [ref=e280]:
+                      - generic "Middle Name" [ref=e282]
+                      - textbox "Middle Name" [ref=e285]
+                    - generic [ref=e286]:
+                      - generic "Preferred First Name" [ref=e288]:
+                        - generic [aria-hidden] [ref=e290]: "*"
+                      - textbox "Preferred First Name" [ref=e292]
+                    - generic [ref=e293]:
+                      - generic "Title" [ref=e295]
+                      - generic [ref=e300]:
+                        - combobox "Title" [ref=e302]
+                        - button "Open the drop-down list for Title." [ref=e304] [cursor=pointer]: 
+                    - generic [ref=e306]:
+                      - generic "Email Address" [ref=e308]
+                      - generic [ref=e311]:
+                        - textbox "Email Address" [ref=e312]: lokesh.matla@applywizard.ai
+                        - button "Edit email address" [ref=e313] [cursor=pointer]:
+                          - emphasis [ref=e314]: 
+                    - generic [ref=e315]:
+                      - generic "Phone Number" [ref=e317]
+                      - group "Phone Number" [ref=e320]:
+                        - generic [ref=e324]:
+                          - generic [ref=e325]:
+                            - generic: Country code
+                            - combobox "Country code" [ref=e326]: "+1"
+                          - generic [ref=e327]:
+                            - button "Remove value for the Country code field." [ref=e328] [cursor=pointer]: 
+                            - button "Open the drop-down list for Country code." [ref=e329] [cursor=pointer]: 
+                        - generic [ref=e330]:
+                          - generic [ref=e331]: Phone Number
+                          - textbox "Phone Number" [ref=e332]
+                - region "Resume/CV" [ref=e336]:
+                  - generic [ref=e337]:
+                    - heading "Resume/CV" [level=3] [ref=e339]
+                    - paragraph [ref=e340]: Please add your resume/CV and any other documents.
+                  - generic [ref=e341]:
+                    - generic [ref=e342]:
+                      - application [ref=e346]:
+                        - generic:
+                          - generic:
+                            - text: 
+                            - generic: Drop Resume Here
+                          - generic [ref=e347]:
+                            - generic [ref=e348]: Or
+                            - generic [ref=e349]:
+                              - button "Upload Resume" [ref=e350]
+                              - generic [ref=e351] [cursor=pointer]: Upload Resume
+                      - application [ref=e355]:
+                        - generic:
+                          - generic:
+                            - text: 
+                            - generic: Drop Cover Letter Here
+                          - generic [ref=e356]:
+                            - generic [ref=e357]: Or
+                            - generic [ref=e358]:
+                              - button "Upload Cover Letter" [ref=e359]
+                              - generic [ref=e360] [cursor=pointer]: Upload Cover Letter
+                    - generic [ref=e362]:
+                      - generic [ref=e365]:
+                        - generic "Link 1" [ref=e367]
+                        - textbox "Address Link 1" [ref=e370]
+                      - button "+ Add Another Link" [ref=e371] [cursor=pointer]
+              - region "Application Questions" [ref=e378]:
+                - generic [ref=e379]:
+                  - heading "Application Questions" [level=3] [ref=e381]
+                  - paragraph [ref=e382]: Please answer the following questions.
+                - generic [ref=e384]:
+                  - generic [ref=e385]:
+                    - generic "Are you currently legally authorized to work in the country in which this job is located?" [ref=e387]:
+                      - generic [aria-hidden] [ref=e389]: "*"
+                    - radiogroup "Are you currently legally authorized to work in the country in which this job is located?" [ref=e392]:
+                      - radio "Yes" [checked] [ref=e393] [cursor=pointer]
+                      - radio "No" [ref=e395] [cursor=pointer]
+                  - generic [ref=e397]:
+                    - generic "Can you perform the essential functions for the job for which you are applying, with or without reasonable accommodation?" [ref=e399]:
+                      - generic [aria-hidden] [ref=e401]: "*"
+                    - radiogroup "Can you perform the essential functions for the job for which you are applying, with or without reasonable accommodation?" [ref=e404]:
+                      - radio "Yes" [ref=e405] [cursor=pointer]
+                      - radio "No" [checked] [ref=e407] [cursor=pointer]
+                  - generic [ref=e409]:
+                    - generic "Upon hire are you willing to complete and participate in a criminal background check process?" [ref=e411]:
+                      - generic [aria-hidden] [ref=e413]: "*"
+                    - radiogroup "Upon hire are you willing to complete and participate in a criminal background check process?" [ref=e416]:
+                      - radio "Yes" [checked] [ref=e417] [cursor=pointer]
+                      - radio "No" [ref=e419] [cursor=pointer]
+                  - generic [ref=e421]:
+                    - generic "Have you been previously employed by RB Global, including under contract or part-time?" [ref=e423]:
+                      - generic [aria-hidden] [ref=e425]: "*"
+                    - radiogroup "Have you been previously employed by RB Global, including under contract or part-time?" [ref=e428]:
+                      - radio "Yes" [ref=e429] [cursor=pointer]
+                      - radio "No" [checked] [ref=e431] [cursor=pointer]
+                  - generic [ref=e433]:
+                    - generic "Are you 18 years or over in age?" [ref=e435]:
+                      - generic [aria-hidden] [ref=e437]: "*"
+                    - radiogroup "Are you 18 years or over in age?" [ref=e440]:
+                      - radio "Yes" [ref=e441] [cursor=pointer]
+                      - radio "No" [checked] [ref=e443] [cursor=pointer]
+              - generic [ref=e447]:
+                - region "Work Experience" [ref=e451]:
+                  - generic [ref=e452]:
+                    - heading "Work Experience" [level=3] [ref=e454]
+                    - paragraph [ref=e455]: If you imported your information using LinkedIn or Indeed, you only need to review and correct errors. If you did not import your information using LinkedIn or Indeed, please provide details about your work experience.
+                  - button "Add Experience" [ref=e460] [cursor=pointer]
+                - region "Education" [ref=e465]:
+                  - generic [ref=e466]:
+                    - heading "Education" [level=3] [ref=e468]
+                    - paragraph [ref=e469]: If you imported your information using LinkedIn or Indeed, you only need to review and correct errors. If you did not import your information using LinkedIn or Indeed, please provide details about your education.
+                  - generic [ref=e472]:
+                    - group [ref=e473]:
+                      - listitem [ref=e474]:
+                        - group "Unnamed Major" [ref=e475]:
+                          - generic [ref=e476]:
+                            - generic [ref=e477]: Unnamed Major
+                            - generic [ref=e478]: "Fields to fix: 1"
+                          - generic [ref=e479]:
+                            - button "Edit" [ref=e480] [cursor=pointer]: 
+                            - button "Delete" [ref=e481] [cursor=pointer]: 
+                    - button "Add Education" [ref=e483] [cursor=pointer]
+                - region "Licenses and Certificates" [ref=e488]:
+                  - generic [ref=e489]:
+                    - heading "Licenses and Certificates" [level=3] [ref=e491]
+                    - paragraph [ref=e492]: If you imported your information using LinkedIn or Indeed, you only need to review and correct errors. If you did not import your information using LinkedIn or Indeed, please provide details about your licenses & certifications..
+                  - button "Add License" [ref=e497] [cursor=pointer]
+              - generic [ref=e501]:
+                - region "Diversity Information" [ref=e505]:
+                  - heading "Diversity Information" [level=3] [ref=e508]
+                  - generic [ref=e511]:
+                    - group "Ethnicity" [ref=e512]:
+                      - generic "Ethnicity" [ref=e514]
+                      - generic [ref=e517]:
+                        - checkbox "I am Hispanic or Latino."
+                        - generic [ref=e518]:
+                          - generic [ref=e519] [cursor=pointer]
+                          - generic [ref=e520] [cursor=pointer]: I am Hispanic or Latino.
+                    - group "Select the races you identify with." [ref=e521]:
+                      - generic "Select the races you identify with." [ref=e523]
+                      - generic [ref=e525]:
+                        - generic [ref=e526]:
+                          - checkbox "American Indian or Alaska Native"
+                          - generic [ref=e527]:
+                            - generic [ref=e528] [cursor=pointer]
+                            - generic [ref=e529] [cursor=pointer]: American Indian or Alaska Native
+                        - generic [ref=e530]:
+                          - checkbox "Asian"
+                          - generic [ref=e531]:
+                            - generic [ref=e532] [cursor=pointer]
+                            - generic [ref=e533] [cursor=pointer]: Asian
+                        - generic [ref=e534]:
+                          - checkbox "Black or African American"
+                          - generic [ref=e535]:
+                            - generic [ref=e536] [cursor=pointer]
+                            - generic [ref=e537] [cursor=pointer]: Black or African American
+                        - generic [ref=e538]:
+                          - checkbox "Native Hawaiian or other Pacific Islander"
+                          - generic [ref=e539]:
+                            - generic [ref=e540] [cursor=pointer]
+                            - generic [ref=e541] [cursor=pointer]: Native Hawaiian or other Pacific Islander
+                        - generic [ref=e542]:
+                          - checkbox "White"
+                          - generic [ref=e543]:
+                            - generic [ref=e544] [cursor=pointer]
+                            - generic [ref=e545] [cursor=pointer]: White
+                    - generic [ref=e546]:
+                      - generic "Gender" [ref=e548]
+                      - generic [ref=e553]:
+                        - combobox "Gender" [ref=e555]
+                        - button "Open the drop-down list for Gender." [ref=e557] [cursor=pointer]: 
+                - region "Disability Information" [ref=e561]:
+                  - heading "Disability Information" [level=3] [ref=e564]
+                  - generic [ref=e566]:
+                    - generic [ref=e568]:
+                      - heading "Voluntary Self-Identification of Disability" [level=1] [ref=e569]:
+                        - generic [ref=e570]: Voluntary
+                        - generic [ref=e572]: Self-Identification
+                        - generic [ref=e574]: of
+                        - generic [ref=e576]: Disability
+                      - paragraph [ref=e577]: Form CC-305
+                      - paragraph [ref=e578]: OMB Control Number 1250-0005
+                      - paragraph [ref=e579]: Expires 07/31/2029
+                      - paragraph [ref=e580]: Page 1 of 1
+                      - paragraph [ref=e581]: "Name:"
+                      - paragraph [ref=e582]: "Employee ID:"
+                      - paragraph [ref=e583]: (if applicable)
+                      - paragraph [ref=e584]: "Date: 12/1/2026"
+                      - paragraph [ref=e585]
+                      - table [ref=e586]:
+                        - rowgroup [ref=e587]:
+                          - row [ref=e588]:
+                            - cell "Why are you being asked to complete this form?" [ref=e589]:
+                              - paragraph [ref=e590]:
+                                - generic [ref=e591]: Why
+                                - generic [ref=e593]: are
+                                - generic [ref=e595]: you
+                                - generic [ref=e597]: being
+                                - generic [ref=e598]: asked
+                                - generic [ref=e599]: to
+                                - generic [ref=e600]: complete
+                                - generic [ref=e602]: this
+                                - generic [ref=e604]: form?
+                      - paragraph [ref=e605]
+                      - paragraph [ref=e606]: We are a federal contractor or subcontractor. The law requires us to provide equal employment opportunity to qualified people with disabilities. We have a goal of having at least 7% of our workers as people with disabilities. The law says we must measure our progress towards this goal. To do this, we must ask applicants and employees if they have a disability or have ever had one. People can become disabled, so we need to ask this question at least every five years.
+                      - paragraph [ref=e607]
+                      - paragraph [ref=e608]:
+                        - text: Completing this form is voluntary, and we hope that you will choose to do so. Your answer is confidential. No one who makes hiring decisions will see it. Your decision to complete the form and your answer will not harm you in any way. If you want to learn more about the law or this form, visit the U.S. Department of Labor's Office of Federal Contract Compliance Programs (OFCCP) website at
+                        - link "www.dol.gov/ofccp" [ref=e609] [cursor=pointer]:
+                          - /url: https://www.dol.gov/agencies/ofccp
+                        - text: .
+                      - paragraph [ref=e610]
+                      - table [ref=e611]:
+                        - rowgroup [ref=e612]:
+                          - row [ref=e613]:
+                            - cell "How do you know if you have a disability?" [ref=e614]:
+                              - paragraph [ref=e615]:
+                                - generic [ref=e616]: How
+                                - generic [ref=e618]: do
+                                - generic [ref=e619]: you
+                                - generic [ref=e620]: know
+                                - generic [ref=e622]: if
+                                - generic [ref=e623]: you
+                                - generic [ref=e625]: have
+                                - generic [ref=e626]: a
+                                - generic [ref=e627]: disability?
+                      - paragraph [ref=e628]
+                      - paragraph [ref=e629]:
+                        - text: A disability is a condition that substantially limits one or more of your "major life activities." If you have or have ever had such a condition, you are a person with a disability.
+                        - generic [ref=e630]: "Disabilities include, but are not limited to:"
+                      - paragraph [ref=e631]
+                      - table [ref=e632]:
+                        - rowgroup [ref=e633]:
+                          - row [ref=e634]:
+                            - cell [ref=e635]:
+                              - list [ref=e636]:
+                                - listitem [ref=e637]:
+                                  - paragraph [ref=e638]: Alcohol or other substance use disorder (not currently using drugs illegally)
+                                - listitem [ref=e639]:
+                                  - paragraph [ref=e640]: Autoimmune disorder, for example, lupus, fibromyalgia, rheumatoid arthritis, HIV/AIDS
+                                - listitem [ref=e641]:
+                                  - paragraph [ref=e642]: Blind or low vision
+                                - listitem [ref=e643]:
+                                  - paragraph [ref=e644]: Cancer (past or present)
+                                - listitem [ref=e645]:
+                                  - paragraph [ref=e646]: Cardiovascular or heart disease
+                                - listitem [ref=e647]:
+                                  - paragraph [ref=e648]: Celiac disease
+                                - listitem [ref=e649]:
+                                  - paragraph [ref=e650]: Cerebral palsy
+                                - listitem [ref=e651]:
+                                  - paragraph [ref=e652]: Deaf or serious difficulty hearing
+                                - listitem [ref=e653]:
+                                  - paragraph [ref=e654]: Diabetes
+                                - listitem [ref=e655]:
+                                  - paragraph [ref=e656]: Disfigurement, for example, disfigurement caused by burns, wounds, accidents, or congenital disorders
+                                - listitem [ref=e657]:
+                                  - paragraph [ref=e658]: Epilepsy or other seizure disorder
+                                - listitem [ref=e659]:
+                                  - paragraph [ref=e660]: Gastrointestinal disorders, for example, Crohn's Disease, irritable bowel syndrome
+                                - listitem [ref=e661]:
+                                  - paragraph [ref=e662]: Intellectual or developmental disability
+                                - listitem [ref=e663]:
+                                  - paragraph [ref=e664]: Mental health conditions, for example, depression, bipolar disorder, anxiety disorder, schizophrenia, PTSD
+                                - listitem [ref=e665]:
+                                  - paragraph [ref=e666]: Missing limbs or partially missing limbs
+                                - listitem [ref=e667]:
+                                  - paragraph [ref=e668]: Mobility impairment, benefiting from the use of a wheelchair, scooter, walker, leg brace(s) and/or other supports
+                                - listitem [ref=e669]:
+                                  - paragraph [ref=e670]: Nervous system condition, for example, migraine headaches, Parkinson's disease, multiple sclerosis (MS)
+                                - listitem [ref=e671]:
+                                  - paragraph [ref=e672]: Neurodivergence, for example, attention-deficit/hyperactivity disorder (ADHD), autism spectrum disorder, dyslexia, dyspraxia, other learning disabilities
+                                - listitem [ref=e673]:
+                                  - paragraph [ref=e674]: Partial or complete paralysis (any cause)
+                                - listitem [ref=e675]:
+                                  - paragraph [ref=e676]: Pulmonary or respiratory conditions, for example, tuberculosis, asthma, emphysema
+                                - listitem [ref=e677]:
+                                  - paragraph [ref=e678]: Short stature (dwarfism)
+                                - listitem [ref=e679]:
+                                  - paragraph [ref=e680]: Traumatic brain injury
+                      - paragraph [ref=e681]
+                      - table [ref=e682]:
+                        - rowgroup [ref=e683]:
+                          - row [ref=e684]:
+                            - cell "Please check one of the boxes below:" [ref=e685]:
+                              - paragraph [ref=e686]:
+                                - generic [ref=e687]: "Please check one of the boxes below:"
+                      - paragraph [ref=e688]
+                    - radiogroup "Do you have a disability?" [ref=e690]:
+                      - generic [ref=e691]:
+                        - radio "Yes, I have a disability, or have had one in the past"
+                        - generic [ref=e692]:
+                          - generic [aria-hidden] [ref=e693] [cursor=pointer]
+                          - generic [aria-hidden] [ref=e694] [cursor=pointer]: Yes, I have a disability, or have had one in the past
+                        - radio "No, I do not have a disability and have not had one in the past"
+                        - generic [ref=e695]:
+                          - generic [aria-hidden] [ref=e696] [cursor=pointer]
+                          - generic [aria-hidden] [ref=e697] [cursor=pointer]: No, I do not have a disability and have not had one in the past
+                        - radio "I do not want to answer"
+                        - generic [ref=e698]:
+                          - generic [aria-hidden] [ref=e699] [cursor=pointer]
+                          - generic [aria-hidden] [ref=e700] [cursor=pointer]: I do not want to answer
+                    - generic [ref=e701]:
+                      - paragraph [ref=e702]
+                      - paragraph [ref=e703]: "PUBLIC BURDEN STATEMENT: According to the Paperwork Reduction Act of 1995 no persons are required to respond to a collection of information unless such collection displays a valid OMB control number. This survey should take about 5 minutes to complete."
+                      - paragraph [ref=e704]
+                      - table [ref=e705]:
+                        - rowgroup [ref=e708]:
+                          - row [ref=e709]:
+                            - 'cell "For Employer Use Only Employers may modify this section of the form as needed for recordkeeping purposes. For example: Job Title: Date of Hire:" [ref=e710]':
+                              - paragraph [ref=e711]
+                              - paragraph [ref=e712]:
+                                - generic [ref=e713]: For Employer Use Only
+                              - paragraph [ref=e714]
+                              - paragraph [ref=e715]: Employers may modify this section of the form as needed for recordkeeping purposes.
+                              - paragraph [ref=e716]: "For example:"
+                              - paragraph [ref=e717]: "Job Title:"
+                              - paragraph [ref=e718]: "Date of Hire:"
+                              - paragraph [ref=e719]
+                      - paragraph [ref=e720]
+                - region [ref=e724]:
+                  - generic [ref=e729]:
+                    - checkbox "I agree to receive marketing communications"
+                    - generic [ref=e730] [cursor=pointer]
+                    - generic [ref=e731] [cursor=pointer]: I agree to receive marketing communications
+                - region "E-Signature" [ref=e738]:
+                  - heading "E-Signature" [level=3] [ref=e741]
+                  - generic [ref=e745]:
+                    - generic "Full Name" [ref=e747]:
+                      - generic [aria-hidden] [ref=e749]: "*"
+                    - textbox "Full Name" [ref=e751]
+              - button "Submit" [ref=e755] [cursor=pointer]
+          - status [ref=e110]
+      - alert [ref=e112]

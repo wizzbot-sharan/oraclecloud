@@ -1,0 +1,226 @@
+- generic [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e8] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=e10]:
+      - generic [ref=e11]:
+        - banner [ref=e13]:
+          - banner [ref=e16]:
+            - navigation [ref=e17]:
+              - link "Go to Home Page" [ref=e20] [cursor=pointer]:
+                - /url: https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/
+            - generic [ref=e21]:
+              - button "I am an employee" [ref=e23] [cursor=pointer]:
+                - generic [ref=e24]: 
+              - link "My Account" [ref=e28] [cursor=pointer]:
+                - /url: https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/my-profile/sign-in
+                - generic [ref=e29]: 
+              - button "Change Site Language American English" [ref=e34] [cursor=pointer]:
+                - generic [ref=e35]: American English
+                - generic [ref=e36]: 
+        - main [ref=e38]:
+          - generic [ref=e45]:
+            - generic [ref=e48]:
+              - button "Copy Link" [ref=e53] [cursor=pointer]:
+                - emphasis [ref=e54]: 
+              - button "Add Job to My Job Selections" [ref=e56] [cursor=pointer]: 
+              - link "View More Jobs" [ref=e58] [cursor=pointer]:
+                - /url: https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+                - generic [ref=e59]:
+                  - text: 
+                  - generic [ref=e60]: View More Jobs
+            - article [ref=e61]:
+              - generic [ref=e65]:
+                - generic [ref=e67]:
+                  - heading "HW Product Line Manager" [level=1] [ref=e74]
+                  - generic [ref=e78]:
+                    - generic [ref=e79]: United States (Hybrid)
+                    - paragraph [ref=e84]:
+                      - strong [ref=e85]: Family Description
+                      - text: Product, Portfolio & Solution Management (PP) covers the provision of input to the complete set of all products / services related to design, production, maintenance, and termination information processes. Ensures the optimal allocation of resources between different products / services and areas of potential improvement to balance the products / services mix and maintain alignment between Nokia's products / services and the overall business strategy. Ensures a successful launch of the products / services in the market applying go-to-market strategy. Translates key market, business and customer needs into products / services and solutions.
+                      - strong [ref=e86]: Subfamily Description
+                      - text: Product Management (PRM) ensures the management of specific products / services as they progress along their lifecycle with both operational and strategic responsibility. Comprises positioning of the product / service in the respective markets, defined business models, segmentation, and pricing. Contains implementation of strategies set by portfolio management and ensures that products / services are developed or updated accordingly to the portfolio and in close linkage of R&D, technology, and markets (operators, end-users).
+                  - generic [ref=e92]:
+                    - heading "Your responsibilities" [level=2] [ref=e93]
+                    - generic [ref=e94]:
+                      - paragraph [ref=e95]: "Key Responsibilities:"
+                      - list [ref=e96]:
+                        - listitem [ref=e97]: Lead and define the long-term hardware product roadmap in alignment with regional, engineering, and executive teams.
+                        - listitem [ref=e98]: Engage directly with customers to gather insights and translate needs into actionable product requirements.
+                        - listitem [ref=e99]: Collaborate across functions—including Product Management, Engineering, Product Marketing, and Procurement—to deliver high-impact product initiatives.
+                        - listitem [ref=e100]: Drive the development of Product Requirements Documents (PRDs), feature definitions, and customer-facing collateral.
+                        - listitem [ref=e101]: Monitor industry and technology trends to inform strategy and maintain competitive differentiation.
+                        - listitem [ref=e102]: Provide strategic input to Engineering to ensure product features align with customer needs and business goals.
+                        - listitem [ref=e103]: Develop and deliver high-quality, customer-facing presentations that articulate product value.
+                        - listitem [ref=e104]: Partner with Sales and Marketing Communications to support go-to-market activities and create compelling sales collateral.
+                        - listitem [ref=e105]: Lead and mentor a team of hardware product managers, ensuring alignment with business unit objectives.
+                  - generic [ref=e111]:
+                    - heading "Your skills and experience" [level=2] [ref=e112]
+                    - generic [ref=e113]:
+                      - paragraph [ref=e114]: "Required Skills & Experience:"
+                      - list [ref=e115]:
+                        - listitem [ref=e116]: Deep expertise in Routing and Switching technologies.
+                        - listitem [ref=e117]: Proven track record in product management, including roadmap development and competitive positioning.
+                        - listitem [ref=e118]: Strong communication, collaboration, and interpersonal skills.
+                        - listitem [ref=e119]: Experience working with cross-functional teams and across organizational boundaries.
+                        - listitem [ref=e120]: Ability to translate complex technical concepts into clear, compelling value propositions.
+                        - listitem [ref=e121]: Exceptional decision-making and problem-solving abilities.
+                        - listitem [ref=e122]: Comfortable in a fast-paced, dynamic environment with competing priorities.
+                      - paragraph [ref=e123]
+                      - paragraph [ref=e124]: "Qualifications:"
+                      - list [ref=e125]:
+                        - listitem [ref=e126]: 8+ years of product management experience in Carrier Service Provider, Data Center, and/or Mission-Critical networking environments.
+                        - listitem [ref=e127]: Bachelor's degree in Engineering, Computer Science, Mathematics, or a related technical discipline.
+                        - listitem [ref=e128]: MBA is a strong plus.
+                        - listitem [ref=e129]: Experience building high-performing teams.
+                        - listitem [ref=e130]: Strong background in creating PRDs, user stories, and sales/marketing assets.
+                  - generic [ref=e136]:
+                    - heading "More information" [level=2] [ref=e137]
+                    - generic [ref=e138]:
+                      - generic [ref=e139]:
+                        - text: Some of our benefits in
+                        - link "US" [ref=e140] [cursor=pointer]:
+                          - /url: https://www.nokia.com/careers/our-locations/united-states/
+                        - text: ":"
+                      - list [ref=e142]:
+                        - listitem [ref=e143]: Corporate Retirement Savings Plan
+                        - listitem [ref=e144]: Health and dental benefits
+                        - listitem [ref=e145]: Short-term disability, and long-term disability
+                        - listitem [ref=e146]: Life insurance, and AD&D – Company paid 2x base pay
+                        - listitem [ref=e147]: Optional or Supplemental life and AD&D insurance (Employee/Spouse/Child)
+                        - listitem [ref=e148]: Paid time off for holidays and Vacation
+                        - listitem [ref=e149]: Employee Stock Purchase Plan
+                        - listitem [ref=e150]: Tuition Assistance Plan
+                        - listitem [ref=e151]: Adoption assistance
+                        - listitem [ref=e152]: Employee Assistance Program/Work Life Resource Program
+                      - generic [ref=e154]: The above benefits exclude students.
+                      - generic [ref=e157]: Disclaimer for US/Canada
+                      - generic [ref=e159]: Nokia Maintains broad annual base salary ranges for its roles in order to account for variations in knowledge, skills, experience and market conditions, and with consideration to internal peer equity. Check the salary ranges in the job info section for this role.
+                      - generic [ref=e161]: All North America job posts will post for a minimum of 7 calendar days and up to 180 days or until candidate/s identified.
+                  - generic [ref=e167]:
+                    - heading "About Us" [level=2] [ref=e168]
+                    - generic [ref=e169]:
+                      - generic [ref=e170]: Advancing connectivity to secure a brighter world.
+                      - paragraph [ref=e172]: Nokia is a global leader in connectivity for the AI era. With expertise across fixed, mobile and transport networks, powered by the innovation of Nokia Bell Labs, we’re advancing connectivity to secure a brighter world.
+                      - generic [ref=e173]:
+                        - link "Learn more about life at Nokia" [ref=e174] [cursor=pointer]:
+                          - /url: https://www.nokia.com/careers/life-at-nokia/
+                        - text: .
+                      - generic [ref=e177]:
+                        - paragraph [ref=e178]: Our recruitment process
+                        - paragraph [ref=e179]: We act inclusively and respect the uniqueness of people. Our employment decisions are made regardless of race, color, national or ethnic origin, religion, gender, sexual orientation, gender identity or expression, age, marital status, disability, protected veteran status or other characteristics protected by law. We are committed to a culture of inclusion built upon our core value of respect.
+                        - paragraph [ref=e180]: If you’re interested in this role but don’t meet every listed requirement, we still encourage you to apply. Unique backgrounds, perspectives, and experiences enrich our teams, and you may be just the right candidate for this or another opportunity.
+                        - paragraph [ref=e181]:
+                          - text: The length of the recruitment process may vary depending on the specific role's requirements. We strive to ensure a smooth and inclusive experience for all candidates.
+                          - link "Discover more about the recruitment process at Nokia" [ref=e182] [cursor=pointer]:
+                            - /url: https://www.nokia.com/careers/#recruitment-process
+                          - text: .
+                  - generic [ref=e187]:
+                    - paragraph [ref=e188]: At Nokia, we want every candidate to be able to perform their best. If you need any adjustments or support during the recruitment process, please let us know. All requests are treated confidentially.
+                    - paragraph [ref=e189]: "Fraud Advisory: Nokia never makes an unsolicited offer of employment. If you have not previously applied for employment with Nokia, any unexpected solicitation for employment may be fraudulent. Nokia will never ask candidates for any financial commitment, payment, or transfer of funds as a pre-employment requirement."
+                  - button "Apply Now" [active] [ref=e196] [cursor=pointer]
+                  - generic [ref=e203]:
+                    - heading "Job Info" [level=2] [ref=e204]
+                    - list [ref=e208]:
+                      - listitem [ref=e209]:
+                        - generic [ref=e210]: Job Category
+                        - generic [ref=e211]: Product, Portfolio & Solution Management
+                      - listitem [ref=e212]:
+                        - generic [ref=e213]: Posting Date
+                        - generic [ref=e214]: 11/30/2026
+                      - listitem [ref=e215]:
+                        - generic [ref=e216]: Degree Level
+                        - generic [ref=e217]: Bachelor’s degree
+                      - listitem [ref=e218]:
+                        - generic [ref=e219]: Job Schedule
+                        - generic [ref=e220]: Full time
+                      - listitem [ref=e221]:
+                        - generic [ref=e222]: Job Type
+                        - generic [ref=e223]: Experienced
+                      - listitem [ref=e224]:
+                        - generic [ref=e225]: Job Identification
+                        - generic [ref=e226]: "42147"
+                      - listitem [ref=e227]:
+                        - generic [ref=e228]: Role Type
+                        - generic [ref=e229]: Individual contributor
+                      - listitem [ref=e230]:
+                        - generic [ref=e231]: Salary Range
+                        - generic [ref=e232]: $186,000 -$252,000 USD* Plus, potential incentive/variable compensation for eligible roles.
+                      - listitem [ref=e233]:
+                        - generic [ref=e234]: Experience level
+                        - generic [ref=e235]: Experienced
+                      - listitem [ref=e236]:
+                        - generic [ref=e237]: Locations
+                        - generic [ref=e238]:
+                          - generic [ref=e240]:
+                            - emphasis [aria-hidden] [ref=e241]: 
+                            - text: 520 Almanor Avenue, Sunnyvale, California, 94085-3533, US
+                          - generic [ref=e242]: (Hybrid)
+                      - listitem [ref=e243]:
+                        - generic [ref=e244]: Regular or Temporary
+                        - generic [ref=e245]: Regular
+                  - generic [ref=e254]:
+                    - list [ref=e255]:
+                      - listitem [ref=e256]:
+                        - application "You're viewing job locations plotted on the map. If you're using a keyboard or other assistive tool, go to the job info section for location details." [ref=e257]:
+                          - region "Map" [ref=e258]
+                          - generic:
+                            - group [ref=e259]:
+                              - button "Legend" [ref=e264] [cursor=pointer]
+                            - generic [ref=e265]:
+                              - button "Zoom In" [ref=e266] [cursor=pointer]
+                              - button "Zoom Out" [ref=e268] [cursor=pointer]
+                            - group [ref=e270]:
+                              - generic [ref=e271]:
+                                - link "© MapTiler" [ref=e272] [cursor=pointer]:
+                                  - /url: https://www.maptiler.com/copyright
+                                - link "© OpenStreetMap contributors" [ref=e273] [cursor=pointer]:
+                                  - /url: https://www.openstreetmap.org/copyright
+                                - text: "|"
+                                - generic [ref=e274]:
+                                  - link "© Oracle Corporation":
+                                    - /url: "#"
+                                  - link "Terms" [ref=e275] [cursor=pointer]:
+                                    - /url: https://elocation.oracle.com/elocation/legal.html
+                                  - link "Legal Notices" [ref=e276] [cursor=pointer]:
+                                    - /url: https://www.oracle.com/legal/terms.html
+                          - generic: Use command and scroll to zoom the map
+                          - generic [ref=e277]:
+                            - generic [ref=e279]:
+                              - paragraph [ref=e280]: 520 Almanor Avenue, Sunnyvale, California, 94085-3533, US
+                              - link "Copy to Clipboard" [ref=e281] [cursor=pointer]:
+                                - /url: ""
+                            - button "Close" [ref=e282] [cursor=pointer]: 
+                    - generic:
+                      - button [aria-hidden] [ref=e283] [cursor=pointer]: 
+                      - button [aria-hidden] [ref=e284] [cursor=pointer]: 
+                  - generic [ref=e288]:
+                    - paragraph [ref=e290]: Similar Jobs
+                    - generic [ref=e292]:
+                      - list [ref=e293]:
+                        - listitem [ref=e294]:
+                          - generic [ref=e295]:
+                            - link [ref=e296] [cursor=pointer]:
+                              - /url: https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/41980
+                              - generic [ref=e297]:
+                                - generic [ref=e300]:
+                                  - generic [ref=e301]: Product Manager
+                                  - generic [ref=e302]:
+                                    - generic [ref=e303]: United States (Hybrid) •
+                                    - generic [ref=e304]: Posted on 11/16/2026
+                                    - generic [ref=e309]:
+                                      - emphasis [ref=e310]: 
+                                      - generic [ref=e311]: Trending
+                                - paragraph [ref=e314]: The Product Management Director for Home Grid Inference Compute is responsible for defining, driving, and maintaining the end-to-end product strategy and product plan for a distributed compute and infrastructure solution that enable AI inference at scale. Reporting directly to Business Unit leadership, this role serves as the primary bridge between customers, market opportunities, business objectives, and product execution that belongs to Engineering. The role owns the overall product vision, market requirements, roadmap priorities, and integrated product plan across all software and hardware elements of the solution portfolio. The Product Management Director leads a small team of product management professionals and domain experts and works closely with Business Unit leadership, engineering, architecture, sales, marketing, and ecosystem stakeholders to ensure that product investments and roadmap decisions are aligned with customer needs, market evolution, and strategic business object
+                            - button "Add Job to My Job Selections" [ref=e316] [cursor=pointer]: 
+                      - button "See More Jobs" [ref=e318] [cursor=pointer]
+                - paragraph [ref=e329]: "AI Statement: Nokia embraces the strategic use of Artificial Intelligence (AI) within our recruiting process to enhance the candidate experience and significantly improve our operational efficiencies. By leveraging AI-powered tools, we aim to create a more responsive and equitable journey for all applicants. Concurrently, we advocate for the intelligent, ethical, and safe use of AI by candidates and applicants when preparing and submitting their applications for our roles. This includes ensuring that any AI-generated content is thoroughly reviewed for accuracy, originality, and relevance, and that its use aligns with principles of transparency and integrity. Our goal is to foster a recruitment environment that benefits from technological advancements while upholding fairness, authenticity, and human oversight."
+      - contentinfo
+    - alert
+    - status [ref=e330]:
+      - paragraph [ref=e331]: Page HW Product Line Manager - Nokia Careers loaded
+    - alert [ref=e332]

@@ -98,6 +98,7 @@ export async function createStealthContext(options = {}) {
     '--disable-blink-features=AutomationControlled',
     '--no-sandbox',
     '--disable-infobars',
+    '--deny-permission-prompts',
     ...extraArgs,
   ];
 
@@ -106,6 +107,7 @@ export async function createStealthContext(options = {}) {
     userAgent: DEFAULT_USER_AGENT,
     locale: 'en-US',
     timezoneId: 'America/New_York',
+    permissions: [],
     extraHTTPHeaders: DEFAULT_HEADERS,
   };
 
@@ -167,6 +169,39 @@ export async function createStealthContext(options = {}) {
 }
 
 /**
+ * Scrolls an element into the vertical center of the viewport, compensating for inner scroll containers.
+ * @param {Locator} locator
+ */
+export async function centerInViewport(locator) {
+  await locator.evaluate(el => {
+    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    const targetY = globalThis.innerHeight / 2;
+    /** @param {DOMRect} r */
+    const isOffCenter = r => r.top < 160 || r.bottom > globalThis.innerHeight - 160;
+    if (isOffCenter(el.getBoundingClientRect())) {
+      /** @type {Element | null} */
+      let anc = el.parentElement;
+      while (anc) {
+        const style = globalThis.getComputedStyle(anc);
+        if (/(auto|scroll|overlay)/.test(style.overflowY) && anc.scrollHeight > anc.clientHeight) {
+          const cur = el.getBoundingClientRect();
+          const delta = (cur.top + cur.height / 2) - targetY;
+          if (Math.abs(delta) > 20) {
+            anc.scrollBy({ top: delta, behavior: 'instant' });
+          }
+        }
+        const root = anc.parentElement ? null : anc.getRootNode?.();
+        anc = anc.parentElement || (root && 'host' in root ? /** @type {Element} */ (root.host) : null);
+      }
+      const finalRect = el.getBoundingClientRect();
+      if (isOffCenter(finalRect)) {
+        globalThis.scrollBy({ top: (finalRect.top + finalRect.height / 2) - targetY, behavior: 'instant' });
+      }
+    }
+  }).catch(() => {});
+}
+
+/**
  * Types text with human-mimicking inter-keystroke jitter (60-140ms variance).
  * @param {Locator} locator
  * @param {string} text
@@ -174,17 +209,18 @@ export async function createStealthContext(options = {}) {
  */
 export async function humanType(locator, text, options = {}) {
   const { minDelay = 60, maxDelay = 140 } = options;
-  await locator.focus();
+  await centerInViewport(locator);
+  await locator.click().catch(() => locator.focus());
   await new Promise(r => globalThis.setTimeout(r, Math.floor(Math.random() * 80) + 100));
 
+  const keyboard = locator.page().keyboard;
   for (const char of text) {
-    await locator.pressSequentially(char, { delay: 0 });
+    await keyboard.type(char, { delay: 0 });
     const jitter = Math.floor(Math.random() * (maxDelay - minDelay)) + minDelay;
     await new Promise(r => globalThis.setTimeout(r, jitter));
   }
 
   await locator.dispatchEvent('input');
-  await locator.dispatchEvent('change');
   await new Promise(r => globalThis.setTimeout(r, 150));
 }
 
@@ -196,9 +232,9 @@ export async function humanType(locator, text, options = {}) {
  */
 export async function humanClick(page, locator, options = {}) {
   const { delay = 150, timeout = 10_000 } = options;
-  await locator.scrollIntoViewIfNeeded({ timeout: Math.min(timeout, 3000) }).catch(() => {});
+  await centerInViewport(locator);
   await locator.waitFor({ state: 'visible', timeout: Math.min(timeout, 5000) }).catch(() => {});
-  const box = await locator.boundingBox();
+  const box = await locator.boundingBox({ timeout: 5000 }).catch(() => null);
   if (box) {
     const targetX = box.x + box.width / 2 + (Math.random() * 6 - 3);
     const targetY = box.y + box.height / 2 + (Math.random() * 6 - 3);

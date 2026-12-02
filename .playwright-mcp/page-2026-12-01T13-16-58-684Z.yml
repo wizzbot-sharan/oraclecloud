@@ -1,0 +1,25 @@
+- generic [active] [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e385] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e387]:
+      - main "Job application form" [ref=e388]:
+        - heading "Job application form" [level=1] [ref=e389]
+        - generic [ref=e390]:
+          - generic [ref=e394]:
+            - text: Fields marked with an asterisk
+            - generic [ref=e395]:
+              - text: (
+              - generic [aria-hidden] [ref=e396]: "*"
+              - text: )
+            - text: are required.
+          - generic [ref=e397]:
+            - generic:
+              - alert
+      - alert [ref=e399]

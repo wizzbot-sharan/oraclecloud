@@ -147,4 +147,33 @@ describe('Candidate Aggregator', () => {
     expect(fallbackToResume.identity.lastName).toBe('Morgan');
     expect(fallbackToResume.identity.fullName).toBe('Alex Morgan');
   });
+
+  it('extracts 5- or 6-digit postal code from the end of full_address even when a leading house number has 5 digits', () => {
+    const withSixDigitTail = aggregateCandidate({
+      resumeParsed: mockSyntheticCandidateData.resumeParsed,
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        full_address: '12345, Oak Ridge Lane, Hyderabad, Telangana, 500081, India',
+        zip_or_country: ''
+      }
+    });
+    expect(withSixDigitTail.residentialAddress.postalCode).toBe('500081');
+    expect(withSixDigitTail.residentialAddress.state).toBe('Telangana');
+    expect(withSixDigitTail.residentialAddress.city).toBe('Hyderabad');
+    expect(withSixDigitTail.residentialAddress.addressLine1).toBe('12345, Oak Ridge Lane');
+
+    const withFiveDigitTail = aggregateCandidate({
+      resumeParsed: mockSyntheticCandidateData.resumeParsed,
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        full_address: '15295, Salano Creek Drive, Frisco, Texas, 75035, United States',
+        zip_or_country: ''
+      }
+    });
+    expect(withFiveDigitTail.residentialAddress.postalCode).toBe('75035');
+    expect(withFiveDigitTail.residentialAddress.state).toBe('Texas');
+    expect(withFiveDigitTail.residentialAddress.city).toBe('Frisco');
+  });
 });

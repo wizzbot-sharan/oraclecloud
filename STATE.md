@@ -3,8 +3,8 @@ Status: DRAFT
 
 # Project state
 
-- **Phase/current stage:** Milestone 1 (Selected real-client dry run). Single-URL scanning, 4-tier Answer Resolution, and end-to-end dry-run fill (`job_413` `s1`–`s4` -> `submit_visible`) verified locally.
-- **Date:** 2026-11-30 (Asia/Kolkata).
+- **Phase/current stage:** Milestone 1 (Selected real-client dry run). Single-URL scanning, 4-tier Answer Resolution, and end-to-end dry-run fill (`job_413` `s1`–`s4` -> `submit_visible`; `job_415` `s1` -> `submit_visible`) verified locally.
+- **Date:** 2026-12-02 (Asia/Kolkata).
 
 ## Done
 
@@ -26,12 +26,12 @@ Status: DRAFT
 ## In progress
 
 - [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Single-URL scanning functionally complete for Milestone 1 (`job_413` & `job_12` rescans capture `options[]`, `multiple: true`, `datepicker` `parts`; `test/oracle-scan-phase.test.ts` 16/16 passing). Login flow (`src/oracle/login-phase.mjs`) updated for `/easy-apply/` URLs, custom email labels (`findEmailField` skipping `#honey-pot-1`), chevron `Next`, `"Decline"` cookie dialogs, and `easy_apply` -> `clickManualApply` redirect to `/section/1` (`17/17` tests).
-- [Task 004 manual test fill](tasks/004-manual-test-fill.md): Human-paced filling (`humanType`/`humanClick`), overlay-safe 2/3-part `datepicker`, `select` `multiple: true`, single-group preflight, non-datepicker-first repeatable writes, inline `profile-item-form`, pre-selected `Country` skip, `5s` post-`Next` wait, and `--client` `company_email` mode implemented. Live `TEST_EMAIL` dry-run on `job_413` reached `submit_visible` (`s1`:14, `s2`:16, `s3`:28, `s4`:2, `0` unmapped live; `Submit` unclicked); `job_414` re-run pending.
-- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Resolver Upgrade + `>=500`-option searchable comboboxes + onboarding-first names + `field-rules.mjs` + `parse:resumes` (`src/clients/resume-parser.mjs`, `scripts/parse-resumes.mjs`) + strict no-fallback CLI lookups (`resolve-cli.mjs`, `oracle-scan-cli.mjs`, `capture-posting.mjs`) implemented. Verified `corepack pnpm verify`.
+- [Task 004 manual test fill](tasks/004-manual-test-fill.md): Human-paced filling, `--deny-permission-prompts`, `"Verify it's you"` OTP detection (`login-phase.mjs`), async `Uploading...` wait, DOM-verified prefill equivalence (`isControlPrefilledEquivalent` + `prefilledKeys`), ancestor-aware `centerInViewport` + `5s` `boundingBox` guard, Oracle `role="grid"` / `.cx-select__list-item` combobox support + `clickComboOption` DOM fallback, `State → City → County → Postal Code` cascade order, per-question combobox query cases (`buildComboQueries` + `US_STATE_MAP`), `openRepeaterForEntry` + `safeWriteError` repeatable wrapping, and `[data-profile-item-tile="true"]` Experience-by-employer / Education-by-degree tile deduplication implemented. Live `TEST_EMAIL` dry-run on `job_413` reached `submit_visible`; live `job_415` (`fa-evmr-saasfaprod1|42147`) dry-run reached `submit_visible` (`59` filled, `48` prefilled, `17` skipped, `1` unmapped live, `error: null`).
+- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Resolver Upgrade + `>=500`-option searchable comboboxes + onboarding-first names + `field-rules.mjs` + `parse:resumes` (`src/clients/resume-parser.mjs`, `scripts/parse-resumes.mjs`) + reverse 5/6-digit postal code extraction (`client-aggregator.mjs`) + Education `08` (August) end month, Master's `-2y` / Bachelor's `-4y` start date derivation, and required repeatable `unresolvedQuestions` surfacing (`deterministic-mapper.mjs`) implemented. Verified `corepack pnpm verify` (`21/21` files, `195/195` tests) and live `job_415` `resolve` -> `fill:dry-run` (`submit_visible`).
 
 ## Next step
 
-- Re-scan `job_416` (`emvo-4790`) to verify `/easy-apply/` login, re-run `fill:dry-run` on `job_414` or with `--client <id>` (`company_email` mode), then proceed to Milestone 2.
+- Verify remaining Milestone 1 postings (`job_414`, `job_416`) or obtain owner approval to begin Milestone 2.
 
 ## Open questions and blockers
 

@@ -152,7 +152,7 @@ describe('synthetic dry-run fill', () => {
     expect(await page.locator('[name="siteLink-2"]').count()).toBe(2);
   });
 
-  it('fills ZIP Code before City/State and skips downstream address fields autofilled by cascade', async () => {
+  it('fills State before City and skips downstream address fields autofilled by cascade', async () => {
     await page.setContent(`
       <main>
         <h2>Application</h2>
@@ -164,12 +164,19 @@ describe('synthetic dry-run fill', () => {
       </main>
     `);
     await page.evaluate(() => {
-      document.querySelector('[name="postalCode"]')?.addEventListener('input', () => {
-        document.querySelector('#zip-opts')!.innerHTML = '<div role="option">53154, Oak Creek, Milwaukee, WI</div>';
+      document.querySelector('[name="region2"]')?.addEventListener('input', () => {
+        document.querySelector('#zip-opts')!.innerHTML = '<div role="option">WI</div>';
         document.querySelector('#zip-opts [role="option"]')?.addEventListener('click', () => {
-          (document.querySelector('[name="postalCode"]') as HTMLInputElement).value = '53154';
-          (document.querySelector('[name="city"]') as HTMLInputElement).value = 'Oak Creek';
           (document.querySelector('[name="region2"]') as HTMLInputElement).value = 'WI';
+          document.querySelector('#zip-opts')!.innerHTML = '';
+        });
+      });
+      document.querySelector('[name="city"]')?.addEventListener('input', () => {
+        document.querySelector('#zip-opts')!.innerHTML = '<div role="option">Oak Creek, Milwaukee, WI</div>';
+        document.querySelector('#zip-opts [role="option"]')?.addEventListener('click', () => {
+          (document.querySelector('[name="city"]') as HTMLInputElement).value = 'Oak Creek';
+          (document.querySelector('[name="postalCode"]') as HTMLInputElement).value = '53154';
+          document.querySelector('#zip-opts')!.innerHTML = '';
         });
       });
     });
@@ -183,7 +190,8 @@ describe('synthetic dry-run fill', () => {
       { questionKey: 's1:f2', value: 'WI' },
       { questionKey: 's1:f3', value: '53154, Oak Creek, Milwaukee, WI' }
     ], { cascadeWaitMs: 10 });
-    expect(res.filledKeys).toEqual(['s1:f3', 's1:f1', 's1:f2']);
+    expect(res.filledKeys).toEqual(['s1:f2', 's1:f1', 's1:f3']);
+    expect(res.prefilledKeys).toContain('s1:f3');
     expect(await page.locator('[name="postalCode"]').inputValue()).toBe('53154');
     expect(await page.locator('[name="city"]').inputValue()).toBe('Oak Creek');
     expect(await page.locator('[name="region2"]').inputValue()).toBe('WI');
@@ -392,5 +400,446 @@ describe('synthetic dry-run fill', () => {
     const res = await dryRunFillCurrentSection(page, countrySection, [{ questionKey: 's1:f1', value: 'United States' }]);
     expect(res.filledKeys).toEqual(['s1:f1']);
     expect(await page.locator('[name="country"]').inputValue()).toBe('United States');
+  });
+
+  it('skips equivalent prefilled base fields and overwrites mismatched ones while reporting prefilledKeys', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="input-row input-row--text input-row--filled"><label class="input-row__label" for="first">First Name</label><input id="first" name="firstName" type="text" value="Jane" required></div>
+        <div class="input-row input-row--has-picker input-row--filled"><label class="input-row__label input-row__label--required">City</label><div class="cx-select-container"><input id="city" name="city" role="combobox" value="Oak Creek" required></div></div>
+        <div class="input-row input-row--has-picker input-row--filled"><div class="input-row__label">Referred?</div><ul role="radiogroup" class="cx-select-pills-container"><button type="button" role="radio" class="cx-select-pill-section cx-select-pill-section--selected" aria-checked="true">No</button><button type="button" role="radio" class="cx-select-pill-section" aria-checked="false">Yes</button></ul></div>
+        <div class="input-row input-row--text input-row--filled"><label class="input-row__label" for="last">Last Name</label><input id="last" name="lastName" type="text" value="OldLast" required></div>
+        <button>Submit</button>
+      </main>
+    `);
+    await page.evaluate(() => {
+      document.querySelector('#city')?.addEventListener('input', () => {
+        (window as unknown as { cityTouched?: boolean }).cityTouched = true;
+      });
+    });
+    const prefillSection = section([
+      reviewedField('s1:f1', 'First Name', 'Application', 'firstName'),
+      { ...reviewedField('s1:f2', 'City', 'Application', 'city'), type: 'select' },
+      { key: 's1:f3', label: 'Referred?', type: 'radio_pills', options: ['No', 'Yes'], required: false, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '.cx-select-pills-container' } } as unknown as ReturnType<typeof reviewedField>,
+      reviewedField('s1:f4', 'Last Name', 'Application', 'lastName'),
+    ]);
+    const res = await dryRunFillCurrentSection(page, prefillSection, [
+      { questionKey: 's1:f1', value: 'jane' },
+      { questionKey: 's1:f2', value: 'Oak Creek, Milwaukee, WI' },
+      { questionKey: 's1:f3', value: 'No' },
+      { questionKey: 's1:f4', value: 'NewLast' },
+    ]);
+    expect(res.prefilledKeys).toEqual(['s1:f1', 's1:f2', 's1:f3']);
+    expect(res.filledKeys).toEqual(['s1:f1', 's1:f2', 's1:f3', 's1:f4']);
+    expect(await page.evaluate(() => (window as unknown as { cityTouched?: boolean }).cityTouched)).toBeUndefined();
+    expect(await page.locator('#last').inputValue()).toBe('NewLast');
+  });
+
+  it('deduplicates prefilled timeline Experience tiles and only adds missing entries', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <section role="region">
+          <h3>Work and Education History</h3>
+          <button type="button" id="timeline-add-experience-button" onclick="window.expClicks=(window.expClicks||0)+1;document.getElementById('exp-form').hidden=false">Add Experience</button>
+          <div class="beautiful-timeline-item" role="group" data-profile-item-tile="true">Software Developer Tartan Supply Company From January 2026 to No date provided</div>
+          <div class="beautiful-timeline-item" role="group" data-profile-item-tile="true" data-profile-item-invalid="true">Unnamed Job Title From No date provided to No date provided</div>
+          <div id="exp-form" class="standard-apply-flow-timeline-form" hidden>
+            <div class="input-row"><label>Job Title</label><input name="jobTitle" type="text" required></div>
+            <div class="input-row"><label>Employer</label><input name="employer" type="text" required></div>
+            <button class="cancel-btn" type="button" onclick="document.getElementById('exp-form').hidden=true">Cancel</button>
+            <button class="save-btn" type="button" onclick="window.savedTitle=document.querySelector('[name=jobTitle]').value;document.getElementById('exp-form').hidden=true">Save</button>
+          </div>
+        </section>
+        <button>Submit</button>
+      </main>
+    `);
+    const expGroup = {
+      key: 's1:r1', entityName: 'Experience', triggerButtonText: 'Add Experience', containerType: 'timeline-form',
+      context: { sectionTitle: 'Application', heading: 'Work and Education History' },
+      subFields: [
+        { key: 's1:r1:f1', label: 'Job Title', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="jobTitle"]' } },
+        { key: 's1:r1:f2', label: 'Employer', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="employer"]' } },
+      ],
+    };
+    const res = await dryRunFillCurrentSection(page, section([], [expGroup]), [
+      { questionKey: 's1:r1:f1', entryKey: 'exp-1', value: 'Software Developer' },
+      { questionKey: 's1:r1:f2', entryKey: 'exp-1', value: 'Tartan Supply Company' },
+      { questionKey: 's1:r1:f1', entryKey: 'exp-2', value: 'Intern' },
+      { questionKey: 's1:r1:f2', entryKey: 'exp-2', value: 'Beta Inc' },
+    ]);
+    expect(res.prefilledKeys).toEqual(['s1:r1:f1', 's1:r1:f2']);
+    expect(res.filledKeys).toEqual(['s1:r1:f1', 's1:r1:f2', 's1:r1:f1', 's1:r1:f2']);
+    // 2 preflight clicks + 1 actual add click = 3 (only exp-2 added, exp-1 skipped)
+    expect(await page.evaluate(() => (window as unknown as { expClicks?: number }).expClicks)).toBe(3);
+    expect(await page.evaluate(() => (window as unknown as { savedTitle?: string }).savedTitle)).toBe('Intern');
+  });
+
+  it('skips preflight and Add click completely when all non-timeline profile-item cards are prefilled', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="apply-flow-block">
+          <h3>Licenses</h3>
+          <div class="profile-item-summary">AWS Solutions Architect</div>
+          <button type="button" onclick="window.licClicks=(window.licClicks||0)+1">Add License/Certificate</button>
+        </div>
+        <button>Submit</button>
+      </main>
+    `);
+    const licGroup = {
+      key: 's1:r1', entityName: 'License', triggerButtonText: 'Add License/Certificate', containerType: 'profile-item-form',
+      context: { sectionTitle: 'Application', heading: 'Licenses' },
+      subFields: [{ key: 's1:r1:f1', label: 'License or Certificate', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="cert"]' } }],
+    };
+    const res = await dryRunFillCurrentSection(page, section([], [licGroup]), [
+      { questionKey: 's1:r1:f1', entryKey: 'lic-1', value: 'AWS Solutions Architect' },
+    ]);
+    expect(res.prefilledKeys).toEqual(['s1:r1:f1']);
+    expect(res.filledKeys).toEqual(['s1:r1:f1']);
+    expect(await page.evaluate(() => (window as unknown as { licClicks?: number }).licClicks)).toBeUndefined();
+  });
+
+  it('scopes repeatable card deduplication by heading so another group is not suppressed', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="apply-flow-block">
+          <h3>Previous license</h3>
+          <div class="profile-item-summary">Cert A</div>
+          <button type="button" onclick="window.prevClicks=(window.prevClicks||0)+1">Add License/Certificate</button>
+        </div>
+        <div class="apply-flow-block">
+          <h3>Current license</h3>
+          <button type="button" onclick="document.getElementById('cur-form').hidden=false">Add License/Certificate</button>
+          <div id="cur-form" role="dialog" hidden><div class="profile-item-content"><div class="input-row"><label>License or Certificate</label><input name="cert" type="text" required></div></div><button class="cancel-btn" type="button" onclick="document.getElementById('cur-form').hidden=true">Cancel</button><button class="save-btn" type="button" onclick="window.savedCur=document.querySelector('#cur-form [name=cert]').value;document.getElementById('cur-form').hidden=true">Save</button></div>
+        </div>
+        <button>Submit</button>
+      </main>
+    `);
+    const makeGroup = (key: string, heading: string) => ({
+      key, entityName: 'License', triggerButtonText: 'Add License/Certificate', containerType: 'profile-item-form',
+      context: { sectionTitle: 'Application', heading },
+      subFields: [{ key: `${key}:f1`, label: 'License or Certificate', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: key }, locatorHints: { selector: '[name="cert"]' } }],
+    });
+    const res = await dryRunFillCurrentSection(page, section([], [makeGroup('s1:r1', 'Previous license'), makeGroup('s1:r2', 'Current license')]), [
+      { questionKey: 's1:r1:f1', entryKey: 'p-1', value: 'Cert A' },
+      { questionKey: 's1:r2:f1', entryKey: 'c-1', value: 'Cert A' },
+    ]);
+    expect(res.prefilledKeys).toEqual(['s1:r1:f1']);
+    expect(res.filledKeys).toEqual(['s1:r1:f1', 's1:r2:f1']);
+    expect(await page.evaluate(() => (window as unknown as { prevClicks?: number }).prevClicks)).toBeUndefined();
+    expect(await page.evaluate(() => (window as unknown as { savedCur?: string }).savedCur)).toBe('Cert A');
+  });
+
+  it('deduplicates prefilled inline-links and only adds missing URLs', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <h3>Links</h3>
+        <input type="url" name="siteLink-1" value="https://linkedin.com/in/test">
+        <button type="button" class="candidate-links__add-link" onclick="window.linkAdds=(window.linkAdds||0)+1;const i=document.createElement('input');i.type='url';i.name='siteLink-2';this.before(i)">Add Link</button>
+        <button>Submit</button>
+      </main>
+    `);
+    const linkGroup = {
+      key: 's1:r1', containerType: 'inline-links', triggerButtonText: 'Add Link', context: { sectionTitle: 'Application', heading: 'Links' },
+      subFields: [{ key: 's1:r1:f1', type: 'url', label: 'Link URL', context: { sectionTitle: 'Application', heading: 'Links', parentKey: 's1:r1' } }],
+    };
+    const res = await dryRunFillCurrentSection(page, section([], [linkGroup]), [
+      { questionKey: 's1:r1:f1', entryKey: 'l-1', value: 'https://linkedin.com/in/test' },
+      { questionKey: 's1:r1:f1', entryKey: 'l-2', value: 'https://github.com/test' },
+    ]);
+    expect(res.prefilledKeys).toEqual(['s1:r1:f1']);
+    expect(res.filledKeys).toEqual(['s1:r1:f1', 's1:r1:f1']);
+    expect(await page.evaluate(() => (window as unknown as { linkAdds?: number }).linkAdds)).toBe(1);
+    expect(await page.locator('[name="siteLink-2"]').inputValue()).toBe('https://github.com/test');
+  });
+
+  it('passes City and State hints when filling ZIP Code with duplicate spaced/unspaced options', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="input-row"><label class="input-row__label input-row__label--required">ZIP Code *</label><div class="cx-select-container"><input name="postalCode" role="combobox" required></div></div>
+        <div class="input-row"><label class="input-row__label input-row__label--required">City *</label><div class="cx-select-container"><input name="city" role="combobox" required></div></div>
+        <div class="input-row"><label class="input-row__label input-row__label--required">State *</label><div class="cx-select-container"><input name="region2" role="combobox" required></div></div>
+        <div id="zip-opts" role="listbox"></div>
+        <button>Submit</button>
+      </main>
+    `);
+    await page.evaluate(() => {
+      const zip = document.querySelector('[name="postalCode"]') as HTMLInputElement;
+      const city = document.querySelector('[name="city"]') as HTMLInputElement;
+      const state = document.querySelector('[name="region2"]') as HTMLInputElement;
+      const box = document.querySelector('#zip-opts')!;
+      state.addEventListener('input', () => {
+        box.innerHTML = '<div role="option">TX</div>';
+        box.querySelector('[role="option"]')?.addEventListener('click', () => { state.value = 'TX'; box.innerHTML = ''; });
+      });
+      city.addEventListener('input', () => {
+        box.innerHTML = '<div role="option">McKinney, Collin, TX</div>';
+        box.querySelector('[role="option"]')?.addEventListener('click', () => { city.value = 'McKinney'; box.innerHTML = ''; });
+      });
+      zip.addEventListener('input', () => {
+        box.innerHTML = '<div role="option">75070, Mc Kinney, Collin, TX</div><div role="option">75070, McKinney, Collin, TX</div>';
+        box.querySelectorAll('[role="option"]').forEach(opt => {
+          opt.addEventListener('click', () => {
+            const text = (opt.textContent || '').trim();
+            (window as unknown as { pickedZip?: string }).pickedZip = text;
+            zip.value = '75070';
+            city.value = 'McKinney';
+            state.value = 'TX';
+            box.innerHTML = '';
+          });
+        });
+      });
+    });
+    const addrSection = section([
+      { key: 's1:f1', id: 'postalCode', name: 'postalCode', label: 'ZIP Code *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="postalCode"]' } },
+      { key: 's1:f2', id: 'city', name: 'city', label: 'City *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="city"]' } },
+      { key: 's1:f3', id: 'region2', name: 'region2', label: 'State *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="region2"]' } },
+    ]);
+    const res = await dryRunFillCurrentSection(page, addrSection, [
+      { questionKey: 's1:f1', value: '75070' },
+      { questionKey: 's1:f2', value: 'McKinney, TX' },
+      { questionKey: 's1:f3', value: 'TX' },
+    ], { cascadeWaitMs: 10 });
+    expect(res.filledKeys).toEqual(['s1:f3', 's1:f2', 's1:f1']);
+    expect(await page.evaluate(() => (window as unknown as { pickedZip?: string }).pickedZip)).toBe('75070, McKinney, Collin, TX');
+  });
+
+  it('skips already-uploaded Resume showing REMOVE RESUME without fill_match_missing', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="file-form-element">
+          <span>AWL-30979-resume.pdf</span>
+          <button type="button">REMOVE RESUME</button>
+        </div>
+        <div class="input-row"><label class="input-row__label" for="first">First Name</label><input id="first" name="firstName" type="text" required></div>
+        <button>Submit</button>
+      </main>
+    `);
+    const fileSection = section([
+      { key: 's1:f1', id: 'attachment-upload-4', name: 'attachment-upload', label: 'Upload Resume', type: 'file', required: false, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="attachment-upload"]' } },
+      reviewedField('s1:f2', 'First Name', 'Application', 'firstName'),
+    ]);
+    const res = await dryRunFillCurrentSection(page, fileSection, [
+      { questionKey: 's1:f1', value: { fileRef: 'resume.pdf' } },
+      { questionKey: 's1:f2', value: 'Deva Sen' },
+    ]);
+    expect(res.prefilledKeys).toEqual(['s1:f1']);
+    expect(res.filledKeys).toEqual(['s1:f1', 's1:f2']);
+    expect(await page.locator('#first').inputValue()).toBe('Deva Sen');
+  });
+
+  it('closes a leftover open repeater form before preflighting and filling another repeater', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="apply-flow-block">
+          <h3>Work Experience</h3>
+          <button type="button" onclick="document.getElementById('exp-form').hidden=false">Add Experience</button>
+          <div id="exp-form" class="profile-item-content" hidden>
+            <div class="input-row"><label>Job Title</label><input name="jobTitle" type="text" required></div>
+            <button class="cancel-btn" type="button" onclick="document.getElementById('exp-form').hidden=true">Cancel</button>
+            <button class="save-btn" type="button" onclick="window.savedExp=document.querySelector('#exp-form [name=jobTitle]').value;document.getElementById('exp-form').hidden=true">Save</button>
+          </div>
+        </div>
+        <div class="apply-flow-block">
+          <h3>Education</h3>
+          <div id="edu-form" class="profile-item-content">
+            <div class="input-row"><label>Degree</label><input name="degree" type="text"></div>
+            <button type="button" onclick="document.getElementById('edu-form').hidden=true">Cancel</button>
+          </div>
+        </div>
+        <button>Submit</button>
+      </main>
+    `);
+    const expGroup = {
+      key: 's1:r1', entityName: 'Experience', triggerButtonText: 'Add Experience', containerType: 'profile-item-form',
+      context: { sectionTitle: 'Application', heading: 'Work Experience' },
+      subFields: [{ key: 's1:r1:f1', label: 'Job Title', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="jobTitle"]' } }],
+    };
+    const res = await dryRunFillCurrentSection(page, section([], [expGroup]), [
+      { questionKey: 's1:r1:f1', entryKey: 'exp-1', value: 'Software Engineer' },
+    ]);
+    expect(res.filledKeys).toEqual(['s1:r1:f1']);
+    expect(await page.evaluate(() => (window as unknown as { savedExp?: string }).savedExp)).toBe('Software Engineer');
+  });
+
+  it('removes invalid unnamed placeholder tiles without touching valid repeatable cards', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="apply-flow-block">
+          <h3>Education</h3>
+          <div id="bad-tile" class="profile-item-summary" data-profile-item-invalid="true">Unnamed Major Fields to fix: 1 <button type="button" aria-label="Remove" onclick="this.parentElement.remove()">×</button></div>
+          <div id="good-tile" class="profile-item-summary">Master's Degree <button type="button" aria-label="Remove" onclick="this.parentElement.remove()">×</button></div>
+          <button type="button">Add Education</button>
+        </div>
+        <button>Submit</button>
+      </main>
+    `);
+    const eduGroup = {
+      key: 's1:r1', entityName: 'Education', triggerButtonText: 'Add Education', containerType: 'profile-item-form',
+      context: { sectionTitle: 'Application', heading: 'Education' },
+      subFields: [{ key: 's1:r1:f1', label: 'Degree', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="degree"]' } }],
+    };
+    const res = await dryRunFillCurrentSection(page, section([], [eduGroup]), [
+      { questionKey: 's1:r1:f1', entryKey: 'edu-1', value: "Master's Degree" },
+    ]);
+    expect(res.prefilledKeys).toEqual(['s1:r1:f1']);
+    expect(await page.locator('#bad-tile').count()).toBe(0);
+    expect(await page.locator('#good-tile').count()).toBe(1);
+  });
+
+  it('fills State before City, skips autofilled County, and fills Postal Code last', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="input-row"><label class="input-row__label input-row__label--required">Country *</label><div class="cx-select-container"><input name="country" role="combobox" value="United States" required></div></div>
+        <div class="input-row"><label class="input-row__label input-row__label--required">Postal Code *</label><div class="cx-select-container"><input name="postalCode" role="combobox" aria-controls="zip-list" required></div></div>
+        <div id="zip-list" role="grid" class="cx-select__list" hidden></div>
+        <div class="input-row"><label class="input-row__label input-row__label--required">County *</label><div class="cx-select-container"><input name="region1" role="combobox" required></div></div>
+        <div class="input-row"><label class="input-row__label input-row__label--required">City *</label><div class="cx-select-container"><input name="city" role="combobox" aria-controls="city-list" required></div></div>
+        <div id="city-list" role="grid" class="cx-select__list" hidden></div>
+        <div class="input-row"><label class="input-row__label input-row__label--required">State *</label><div class="cx-select-container"><input name="region2" role="combobox" aria-controls="state-list" required></div></div>
+        <div id="state-list" role="grid" class="cx-select__list" hidden></div>
+        <button>Submit</button>
+      </main>
+    `);
+    await page.evaluate(() => {
+      const state = document.querySelector('[name="region2"]') as HTMLInputElement;
+      const city = document.querySelector('[name="city"]') as HTMLInputElement;
+      const county = document.querySelector('[name="region1"]') as HTMLInputElement;
+      const zip = document.querySelector('[name="postalCode"]') as HTMLInputElement;
+      state.addEventListener('input', () => {
+        const box = document.querySelector('#state-list') as HTMLElement;
+        box.hidden = false;
+        box.innerHTML = state.value === 'Kansas' ? '<div role="gridcell" class="cx-select__list-item">Kansas</div>' : '';
+        box.querySelector('.cx-select__list-item')?.addEventListener('click', () => {
+          state.value = 'Kansas';
+          box.hidden = true;
+          (window as unknown as { order: string[] }).order = [...((window as unknown as { order: string[] }).order || []), 'state'];
+        });
+      });
+      city.addEventListener('input', () => {
+        const box = document.querySelector('#city-list') as HTMLElement;
+        box.hidden = false;
+        box.innerHTML = city.value === 'Overland Park' ? '<div role="gridcell" class="cx-select__list-item">Overland Park, Johnson, Kansas</div>' : '';
+        box.querySelector('.cx-select__list-item')?.addEventListener('click', () => {
+          city.value = 'Overland Park';
+          county.value = 'Johnson';
+          box.hidden = true;
+          (window as unknown as { order: string[] }).order = [...((window as unknown as { order: string[] }).order || []), 'city'];
+        });
+      });
+      zip.addEventListener('input', () => {
+        const box = document.querySelector('#zip-list') as HTMLElement;
+        box.hidden = false;
+        box.innerHTML = '<div role="gridcell" class="cx-select__list-item">66223, Overland Park, Johnson, Kansas</div>';
+        box.querySelector('.cx-select__list-item')?.addEventListener('click', () => {
+          zip.value = '66223';
+          box.hidden = true;
+          (window as unknown as { order: string[] }).order = [...((window as unknown as { order: string[] }).order || []), 'zip'];
+        });
+      });
+    });
+    const addrSection = section([
+      { key: 's1:c', id: 'country', name: 'country', label: 'Country *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="country"]' } },
+      { key: 's1:z', id: 'postalCode', name: 'postalCode', label: 'Postal Code *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="postalCode"]' } },
+      { key: 's1:co', id: 'region1', name: 'region1', label: 'County *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="region1"]' } },
+      { key: 's1:ci', id: 'city', name: 'city', label: 'City *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="city"]' } },
+      { key: 's1:st', id: 'region2', name: 'region2', label: 'State *', type: 'select', required: true, context: { sectionTitle: 'Application', heading: 'Application' }, locatorHints: { selector: '[name="region2"]' } }
+    ]);
+    const res = await dryRunFillCurrentSection(page, addrSection, [
+      { questionKey: 's1:c', value: 'United States' },
+      { questionKey: 's1:z', value: '66223' },
+      { questionKey: 's1:co', value: 'Johnson, KS' },
+      { questionKey: 's1:ci', value: 'Overland Park, KS' },
+      { questionKey: 's1:st', value: 'KS' }
+    ], { cascadeWaitMs: 50 });
+    expect(res.prefilledKeys).toContain('s1:co');
+    expect(await page.evaluate(() => (window as unknown as { order: string[] }).order)).toEqual(['state', 'city', 'zip']);
+  }, 15000);
+
+  it('deduplicates Experience tiles by employer (even with Unnamed Job Title) and Education tiles by degree alone', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="apply-flow-block">
+          <h3>Experience</h3>
+          <div class="beautiful-timeline-item beautiful-timeline-item--experiences__2" data-profile-item-tile="true">
+            <div class="beautiful-timeline-item__content"><div class="beautiful-timeline-item__info">
+              <span class="beautiful-timeline-item__title">Unnamed Job Title</span>
+              <span class="beautiful-timeline-item__subtitle">Acme Corp</span>
+            </div></div>
+          </div>
+          <button type="button" onclick="window.expAddClicks=(window.expAddClicks||0)+1">Add Experience</button>
+        </div>
+        <div class="apply-flow-block">
+          <h3>Education</h3>
+          <div class="beautiful-timeline-item beautiful-timeline-item--educations__4" data-profile-item-tile="true">
+            <div class="beautiful-timeline-item__content"><div class="beautiful-timeline-item__info">
+              <span class="beautiful-timeline-item__title">Bachelor’s degree</span>
+              <span class="beautiful-timeline-item__subtitle">Other School Name</span>
+            </div></div>
+          </div>
+          <button type="button" onclick="window.eduAddClicks=(window.eduAddClicks||0)+1">Add Education</button>
+        </div>
+        <div class="apply-flow-block">
+          <h3>Skills</h3>
+          <article class="apply-flow-profile-item-tile">
+            <div class="apply-flow-profile-item-tile__summary" data-profile-item-tile="true" aria-label="TypeScript ">
+              <div class="apply-flow-profile-item-tile__summary-content">
+                <div class="apply-flow-profile-item-tile__summary-title"><span>TypeScript</span></div>
+              </div>
+            </div>
+          </article>
+          <button type="button" onclick="window.skillAddClicks=(window.skillAddClicks||0)+1">Add Skill</button>
+        </div>
+        <button>Submit</button>
+      </main>
+    `);
+    const expGroup = {
+      key: 's1:r0', entityName: 'Experience', triggerButtonText: 'Add Experience', containerType: 'timeline-form',
+      context: { sectionTitle: 'Application', heading: 'Experience' },
+      subFields: [
+        { key: 's1:r0:f1', label: 'Job Title', type: 'text', required: false, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r0' } },
+        { key: 's1:r0:f2', label: 'Employer Name', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r0' } },
+      ],
+    };
+    const eduGroup = {
+      key: 's1:r1', entityName: 'Education', triggerButtonText: 'Add Education', containerType: 'timeline-form',
+      context: { sectionTitle: 'Application', heading: 'Education' },
+      subFields: [
+        { key: 's1:r1:f1', label: 'School', type: 'text', required: false, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' } },
+        { key: 's1:r1:f2', label: 'Degree', type: 'select', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' } },
+        { key: 's1:r1:f3', label: 'Major', type: 'text', required: false, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' } },
+      ],
+    };
+    const skillGroup = {
+      key: 's1:r2', entityName: 'Skill', triggerButtonText: 'Add Skill', containerType: 'profile-item-form',
+      context: { sectionTitle: 'Application', heading: 'Skills' },
+      subFields: [
+        { key: 's1:r2:f1', label: 'Skill Name', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r2' } },
+      ],
+    };
+    const res = await dryRunFillCurrentSection(page, section([], [expGroup, eduGroup, skillGroup]), [
+      { questionKey: 's1:r0:f1', entryKey: 'exp-1', value: 'Software Engineer' },
+      { questionKey: 's1:r0:f2', entryKey: 'exp-1', value: 'Acme Corp' },
+      { questionKey: 's1:r1:f1', entryKey: 'edu-1', value: 'State Tech University' },
+      { questionKey: 's1:r1:f2', entryKey: 'edu-1', value: 'Bachelor of Technology' },
+      { questionKey: 's1:r1:f3', entryKey: 'edu-1', value: 'Computer Science' },
+      { questionKey: 's1:r2:f1', entryKey: 'skill-1', value: 'TypeScript' },
+    ]);
+    expect(res.prefilledKeys).toEqual(['s1:r0:f1', 's1:r0:f2', 's1:r1:f1', 's1:r1:f2', 's1:r1:f3', 's1:r2:f1']);
+    expect(await page.evaluate(() => ({
+      exp: (window as unknown as { expAddClicks?: number }).expAddClicks || 0,
+      edu: (window as unknown as { eduAddClicks?: number }).eduAddClicks || 0,
+      skill: (window as unknown as { skillAddClicks?: number }).skillAddClicks || 0,
+    }))).toEqual({ exp: 0, edu: 0, skill: 0 });
   });
 });

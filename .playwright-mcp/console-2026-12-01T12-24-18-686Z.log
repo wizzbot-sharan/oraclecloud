@@ -1,0 +1,17 @@
+[    1675ms] [WARNING] BASE_URL_ATTR "data-base-url" not found @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    1685ms] [INFO] No translation for key: apply-flow.communication-channel.sms-button-label (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    1685ms] [INFO] No translation for key: apply-flow.communication-channel.whatsapp-button-label (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    1691ms] [INFO] No translation for key: apply-flow.validation.duplicate-prefered-skill (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    1696ms] [INFO] No translation for key: admin.site-editor.search-settings.suggestion-panel-message (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - ORA_IRC_CRAWLER_API_LIST @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - ORA_IRC_CE_GJS_ENABLED @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - ORA_IRC_USER_TRACKING_ENABLE @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - ORA_IRC_NUMBER_OF_JOBS_TO_BE_LOADED_ON_MAP @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - IRC_CE_USE_MODERN_TEMPLATE @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - ORA_IRC_EXWKR_CWKEXT_CITIZENSHIP_UPDATE_RECRUITER @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - IRC_CE_AGENT_STARTER_MESSAGE @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - IRC_CE_CAREER_COACH_AGENT_CODE @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2087ms] [WARNING] Unknown global setting - IRC_CE_ENHANCE_MODE_ENABLED @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2119ms] [INFO] No translation for key: admin.ai-assistant-editor.header-background-color-label (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[    2579ms] [INFO] No translation for key: Skip to main content. (en) @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2
+[   12092ms] [ERROR] undefined @ https://static.oracle.com/cdn/fa/oj-hcm-ce/2610.17.262702343/js/main-minimal.js:2

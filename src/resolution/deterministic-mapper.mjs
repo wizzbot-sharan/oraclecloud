@@ -158,9 +158,10 @@ const MONTH_MAP = /** @type {Record<string, string>} */ ({
  * Formats a date string ('YYYY-MM-DD', 'YYYY-MM', 'YYYY', 'Mon YYYY', 'MM/YYYY') into the parts requested by a datepicker field.
  * @param {string|null} dateStr
  * @param {{ part: string }[]} [parts]
+ * @param {string} [defaultMonth]
  * @returns {Record<string, string>|null}
  */
-export function formatDateParts(dateStr, parts) {
+export function formatDateParts(dateStr, parts, defaultMonth = '01') {
   if (!dateStr || typeof dateStr !== 'string') return null;
   const clean = dateStr.trim();
   if (!clean || /^present|current$/i.test(clean)) return null;
@@ -175,7 +176,7 @@ export function formatDateParts(dateStr, parts) {
 
   if (isoMatch) {
     year = isoMatch[1] || '';
-    month = isoMatch[2] || '01';
+    month = isoMatch[2] || defaultMonth;
     day = isoMatch[3] || '01';
   } else if (monMatch && monMatch[1]) {
     const mappedMonth = MONTH_MAP[monMatch[1].toLowerCase()];
@@ -202,6 +203,25 @@ export function formatDateParts(dateStr, parts) {
     if (key in full) out[key] = full[/** @type {'year'|'month'|'day'} */ (key)];
   }
   return Object.keys(out).length > 0 ? out : null;
+}
+
+/**
+ * Derives an Education Start Date (August, -2y for Master's, -4y for Bachelor's) when only End Date year is known.
+ * @param {any} item
+ * @returns {string|null}
+ */
+function deriveEducationStartDate(item) {
+  if (formatDateParts(item.startDate, [{ part: 'year' }], '08')) return item.startDate;
+  const endYear = formatDateParts(item.endDate, [{ part: 'year' }], '08')?.year;
+  if (!endYear) return null;
+  const degree = String(item.degree || '');
+  if (/\bmaster(?:'?s)?\b|\bm\.?s\.?\b|\bm\.?tech\b|\bmba\b|\bm\.?eng\b|\bm\.?a\.?\b/i.test(degree)) {
+    return `${Number(endYear) - 2}-08-01`;
+  }
+  if (/\bbachelor(?:'?s)?\b|\bb\.?s\.?\b|\bb\.?tech\b|\bb\.?e\.?\b|\bb\.?eng\b|\bb\.?a\.?\b/i.test(degree)) {
+    return `${Number(endYear) - 4}-08-01`;
+  }
+  return null;
 }
 
 /**
@@ -239,9 +259,9 @@ function resolveRepeatableSubField(kind, subField, item) {
     return subField.options ? reconcileChoice(item.degree, subField.options) : (item.degree || null);
   }
   if (labelNorm.includes('major') || labelNorm.includes('field of study') || labelNorm.includes('subject')) return item.major || null;
-  if (labelNorm.includes('start date') && subField.type === 'datepicker') return formatDateParts(item.startDate, subField.parts);
+  if (labelNorm.includes('start date') && subField.type === 'datepicker') return formatDateParts(deriveEducationStartDate(item), subField.parts, '08');
   if ((labelNorm.includes('end date') || labelNorm.includes('graduation date')) && subField.type === 'datepicker') {
-    return formatDateParts(item.endDate, subField.parts);
+    return formatDateParts(item.endDate, subField.parts, '08');
   }
   if (labelNorm.includes('gpa')) return item.gpa || null;
   if (labelNorm.includes('graduated') && subField.type === 'checkbox') return Boolean(item.endDate);
@@ -450,7 +470,7 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
             const val = resolveRepeatableSubField('experience', subField, item);
             if (val !== null && val !== undefined) {
               resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, value: val, source: 'tier1_resume_experience', confidence: 1.0 });
-            } else if (isRequiredTruncatedSelect(subField)) {
+            } else if (isRequiredTruncatedSelect(subField) || subField.required) {
               unresolvedQuestions.push({ ...subField, entryKey: item.entryKey });
             }
           }
@@ -462,7 +482,7 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
             const val = resolveRepeatableSubField('education', subField, item);
             if (val !== null && val !== undefined) {
               resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, value: val, source: 'tier1_resume_education', confidence: 1.0 });
-            } else if (isRequiredTruncatedSelect(subField)) {
+            } else if (isRequiredTruncatedSelect(subField) || subField.required) {
               unresolvedQuestions.push({ ...subField, entryKey: item.entryKey });
             }
           }

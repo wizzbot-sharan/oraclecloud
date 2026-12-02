@@ -23,6 +23,7 @@ describe('terminal dry-run traversal', () => {
     const report = await runDryRunOnPage(page, scanMap, { answerSetId: 'dummy', postingKey: 'test|1', answers: [{ questionKey: 's1:f1', value: 'Test' }, { questionKey: 's2:f1', value: 'Analyst' }] }, store);
     expect(report.status).toBe('submit_visible');
     expect(report.sections.map(section => section.filledKeys)).toEqual([['s1:f1'], ['s2:f1']]);
+    expect(report.sections.map(section => section.prefilledKeys)).toEqual([[], []]);
     expect(report.sections[0].unmappedLive).toHaveLength(1);
     expect(report.sections[0].skippedKeys).toEqual(['s1:f2']);
     expect(captures).toHaveLength(2);

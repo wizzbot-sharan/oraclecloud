@@ -1,0 +1,28 @@
+- generic [active] [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e333] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e335]:
+      - banner [ref=e337]:
+        - generic [ref=e339]:
+          - link "Back to Job Details" [ref=e340] [cursor=pointer]:
+            - generic [ref=e341]: 
+          - tooltip "HW Product Line Manager ..." [ref=e342]:
+            - generic [ref=e343]:
+              - generic [ref=e344]: HW Product Line Manager
+              - generic [ref=e345]: ...
+      - main "Job application form" [ref=e347]:
+        - heading "Job application form" [level=1] [ref=e348]
+        - generic [ref=e350]:
+          - heading "Authentication screen. You don't need to have an account" [level=1] [ref=e352]:
+            - generic: Authentication screen.
+            - text: You don't need to have an account
+          - generic [ref=e353]:
+            - paragraph [ref=e354]: Get started right away by simply using your email. Your profile will be created and kept up to date automatically as you enter details for each of your job applications.
+            - progressbar [ref=e359]

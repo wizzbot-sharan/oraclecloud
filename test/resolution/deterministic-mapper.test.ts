@@ -432,4 +432,69 @@ describe('Deterministic Fact Mapper (Tier 1)', () => {
     expect(res.resolvedAnswers.some(a => a.questionKey === 's1:f23')).toBe(false);
     expect(res.unresolvedQuestions.some(q => q.key === 's1:f22' || q.key === 's1:f23')).toBe(false);
   });
+
+  it('derives Education Start/End dates with month 08 for Master (-2y) and Bachelor (-4y) when only end year is known', () => {
+    const eduSection = {
+      key: 's1',
+      sectionTitle: 'Education',
+      fields: [],
+      conditionalBranches: [],
+      repeatableGroups: [{
+        key: 's1:r1',
+        triggerButtonText: 'Add Education',
+        context: { heading: 'Education' },
+        subFields: [
+          { key: 's1:r1:f1', label: 'School *', type: 'text', required: true },
+          { key: 's1:r1:f2', label: 'Start Date *', type: 'datepicker', required: true, parts: [{ part: 'month' }, { part: 'year' }] },
+          { key: 's1:r1:f3', label: 'End Date *', type: 'datepicker', required: true, parts: [{ part: 'month' }, { part: 'year' }] }
+        ]
+      }]
+    };
+    const testCandidate = {
+      ...candidate,
+      education: [
+        { entryKey: 'edu-1', school: 'State Univ', degree: 'Master of Science', major: 'CS', startDate: null, endDate: '2022' },
+        { entryKey: 'edu-2', school: 'Tech Inst', degree: 'Bachelor of Technology', major: 'CS', startDate: null, endDate: '2019' },
+        { entryKey: 'edu-3', school: 'Other Inst', degree: 'Master of Arts', major: 'Math', startDate: '2017-09', endDate: '2019-05' }
+      ]
+    };
+    const out = mapDeterministicFacts({ schemaVersion: 2, sections: [eduSection] }, testCandidate, location);
+    expect(out.resolvedAnswers.find(a => a.entryKey === 'edu-1' && a.questionKey === 's1:r1:f2')?.value).toEqual({ month: '08', year: '2020' });
+    expect(out.resolvedAnswers.find(a => a.entryKey === 'edu-1' && a.questionKey === 's1:r1:f3')?.value).toEqual({ month: '08', year: '2022' });
+    expect(out.resolvedAnswers.find(a => a.entryKey === 'edu-2' && a.questionKey === 's1:r1:f2')?.value).toEqual({ month: '08', year: '2015' });
+    expect(out.resolvedAnswers.find(a => a.entryKey === 'edu-3' && a.questionKey === 's1:r1:f2')?.value).toEqual({ month: '09', year: '2017' });
+  });
+
+  it('surfaces missing required non-select Experience and Education sub-fields in unresolvedQuestions', () => {
+    const sections = [{
+      key: 's1',
+      sectionTitle: 'Background',
+      fields: [],
+      conditionalBranches: [],
+      repeatableGroups: [
+        {
+          key: 's1:r1',
+          triggerButtonText: 'Add Education',
+          context: { heading: 'Education' },
+          subFields: [{ key: 's1:r1:f1', label: 'Start Date *', type: 'datepicker', required: true, parts: [{ part: 'month' }, { part: 'year' }] }]
+        },
+        {
+          key: 's1:r2',
+          triggerButtonText: 'Add Experience',
+          context: { heading: 'Work Experience' },
+          subFields: [{ key: 's1:r2:f1', label: 'Start Date *', type: 'datepicker', required: true, parts: [{ part: 'month' }, { part: 'year' }] }]
+        }
+      ]
+    }];
+    const testCandidate = {
+      ...candidate,
+      education: [{ entryKey: 'edu-1', school: 'College', degree: 'Diploma', major: 'IT', startDate: null, endDate: '2020' }],
+      workExperience: [{ entryKey: 'exp-1', employer: 'Acme', title: 'Dev', startDate: null, endDate: '2023-01' }]
+    };
+    const out = mapDeterministicFacts({ schemaVersion: 2, sections }, testCandidate, location);
+    expect(out.unresolvedQuestions.map(q => ({ key: q.key, entryKey: q.entryKey }))).toEqual([
+      { key: 's1:r1:f1', entryKey: 'edu-1' },
+      { key: 's1:r2:f1', entryKey: 'exp-1' }
+    ]);
+  });
 });

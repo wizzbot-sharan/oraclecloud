@@ -86,8 +86,14 @@ export function aggregateCandidate({ resumeParsed, clientOnboarding, clientProfi
       parts.pop();
     }
 
-    // Detect 5-digit zip code
-    const zipIdx = parts.findIndex((/** @type {string} */ p) => /^\d{5}(?:-\d{4})?$/.test(p));
+    // Detect 5- or 6-digit postal code from the end (avoids matching leading house numbers)
+    let zipIdx = -1;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      if (/^\d{5,6}(?:-\d{4})?$/.test(parts[i] || '')) {
+        zipIdx = i;
+        break;
+      }
+    }
     if (zipIdx !== -1) {
       postalCode = parts[zipIdx] || '';
       // Element immediately before zip is usually the state
@@ -132,7 +138,7 @@ export function aggregateCandidate({ resumeParsed, clientOnboarding, clientProfi
 
   // Complement zip from zip_or_country if not yet extracted
   if (!postalCode && zipOrCountry) {
-    const zipMatch = zipOrCountry.match(/\b\d{5}(?:-\d{4})?\b/);
+    const zipMatch = zipOrCountry.match(/\b\d{5,6}(?:-\d{4})?\b/);
     if (zipMatch) {
       postalCode = zipMatch[0];
     }

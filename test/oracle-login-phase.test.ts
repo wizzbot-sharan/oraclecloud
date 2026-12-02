@@ -1,7 +1,7 @@
 // Status: DRAFT
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser } from 'playwright';
-import { clickManualApply, clickNext, dismissCookieBanner, extractSixDigitCode, findEmailField, isApplicationSection, isEasyApplyPage, selectNewOtpMessage, otpLayout, isEmailPage } from '../src/oracle/login-phase.mjs';
+import { clickManualApply, clickNext, dismissCookieBanner, extractSixDigitCode, findEmailField, isApplicationSection, isEasyApplyPage, loginPhase, selectNewOtpMessage, otpLayout, isEmailPage } from '../src/oracle/login-phase.mjs';
 
 const requestedAt = 1_800_000_000_000;
 const mailbox = 'scanner@example.test';
@@ -158,4 +158,52 @@ describe('email field locator', () => {
     expect(await page.evaluate(() => (window as unknown as { __manualClicked: boolean }).__manualClicked)).toBe(true);
     await page.close();
   });
+
+  it('completes OTP when easy-apply renders "Verify it\'s you" heading', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://emvo.example.test/hcmUI/CandidateExperience/en/sites/CX_3002/job/4790/easy-apply/email';
+    await page.route('https://emvo.example.test/**', async route => {
+      const url = route.request().url();
+      if (url.includes('/apply/section/1')) {
+        await route.fulfill({ contentType: 'text/html', body: '<main><div class="apply-flow-section"><h2>Personal Info</h2></div></main>' });
+      } else {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `
+            <main>
+              <h1>Authentication screen. Let's get started</h1>
+              <label for="primary-email-0">What's your email?</label>
+              <input id="primary-email-0" name="primary-email" type="email">
+              <button type="button" onclick="
+                document.querySelector('main').innerHTML = \`
+                  <h1>Verify it's you</h1>
+                  <input aria-label='Enter verification code digit 1 of six.'>
+                  <input aria-label='Enter verification code digit 2 of six.'>
+                  <input aria-label='Enter verification code digit 3 of six.'>
+                  <input aria-label='Enter verification code digit 4 of six.'>
+                  <input aria-label='Enter verification code digit 5 of six.'>
+                  <input aria-label='Enter verification code digit 6 of six.'>
+                  <button type='button' onclick='location.href=&quot;https://emvo.example.test/hcmUI/CandidateExperience/en/sites/CX_3002/job/4790/apply/section/1&quot;'>Verify</button>
+                  <button type='button'>Send New Code</button>
+                \`;
+              ">Next</button>
+            </main>
+          `
+        });
+      }
+    });
+    let pollCount = 0;
+    const mockFetch = async (input: string | URL) => {
+      const u = String(input);
+      if (u.includes('/inbox')) {
+        pollCount++;
+        const messages = pollCount === 1 ? [] : [{ accountId: 'a', folderId: 'f', messageId: 'm1', from: 'noreply@emvo.example.test', to: '<test@example.test>', subject: 'Code', receivedTime: String(Date.now() + 1000) }];
+        return new Response(JSON.stringify({ accountId: 'a', messages }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ message: { textContent: 'Your verification code is 654321' } }), { status: 200 });
+    };
+    await loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, sleep: async () => {} });
+    expect(page.url()).toContain('/apply/section/1');
+    await page.close();
+  }, 15000);
 });

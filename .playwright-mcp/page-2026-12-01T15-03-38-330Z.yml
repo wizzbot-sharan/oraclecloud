@@ -1,0 +1,49 @@
+- generic [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e333] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e335]:
+      - banner [ref=e337]:
+        - generic [ref=e339]:
+          - link "Back to Job Details" [ref=e340] [cursor=pointer]:
+            - generic [ref=e341]: 
+          - tooltip "HW Product Line Manager ..." [ref=e342]:
+            - generic [ref=e343]:
+              - generic [ref=e344]: HW Product Line Manager
+              - generic [ref=e345]: ...
+      - main "Job application form" [active] [ref=e347]:
+        - heading "Job application form" [level=1] [ref=e348]
+        - generic [ref=e350]:
+          - heading "Authentication screen. You don't need to have an account" [level=1] [ref=e352]:
+            - generic: Authentication screen.
+            - text: You don't need to have an account
+          - generic [ref=e353]:
+            - paragraph [ref=e354]: Get started right away by simply using your email. Your profile will be created and kept up to date automatically as you enter details for each of your job applications.
+            - generic [ref=e360]:
+              - generic [ref=e361]:
+                - generic "Email Address" [ref=e363]:
+                  - generic [aria-hidden] [ref=e365]: "*"
+                - textbox "Email Address" [ref=e367]: dryrun.address.inspect@example.com
+              - generic:
+                - generic: honeypot
+                - textbox [aria-hidden] [ref=e371]
+              - generic [ref=e372]: This is how we'll communicate with you.
+              - generic [ref=e374]:
+                - checkbox "I agree with the terms and conditions" [checked]
+                - generic [ref=e375]:
+                  - generic [ref=e376] [cursor=pointer]
+                  - generic [ref=e377] [cursor=pointer]:
+                    - generic [ref=e379]:
+                      - text: I agree with the
+                      - link "terms and conditions" [ref=e380]:
+                        - /url: "#"
+                    - generic [aria-hidden] [ref=e381]: "*"
+          - generic [ref=e382]:
+            - button "Cancel" [ref=e383] [cursor=pointer]
+            - button "Next" [ref=e386] [cursor=pointer]

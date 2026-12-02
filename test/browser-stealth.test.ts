@@ -69,4 +69,33 @@ describe('Stealth Browser Factory', () => {
 
     expect(await btn.textContent()).toBe('ScrolledAndClicked');
   });
+
+  it('humanClick hits targets accurately even when CSS scroll-behavior is smooth', async () => {
+    if (!session) session = await createStealthContext({ persistent: false, headless: true });
+    const { page } = session;
+
+    await page.setContent(`
+      <style>html { scroll-behavior: smooth; }</style>
+      <div style="height: 2500px;">Tall content</div>
+      <button id="smooth-btn" onclick="this.textContent='SmoothClicked'">Click Smooth</button>
+      <div style="height: 1000px;">Bottom</div>
+    `);
+    const btn = page.locator('#smooth-btn');
+    await humanClick(page, btn, { delay: 20 });
+    expect(await btn.textContent()).toBe('SmoothClicked');
+  });
+
+  it('denies geolocation permission prompts by default in stealth context', async () => {
+    const isolated = await createStealthContext({ persistent: false, headless: true });
+    try {
+      const state = await isolated.page.evaluate(async () => {
+        const status = await navigator.permissions.query({ name: 'geolocation' as PermissionName });
+        return status.state;
+      });
+      expect(state).not.toBe('granted');
+      expect(state).toBe('denied');
+    } finally {
+      await isolated.close();
+    }
+  });
 });

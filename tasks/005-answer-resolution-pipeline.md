@@ -97,5 +97,11 @@ Status: DRAFT
   5. `src/oracle/test-answer-store.mjs`: Added `select` `multiple: true` (`string[]`) and dynamic `datepicker` `parts` validation.
 - **Verification:** `eslint .`, `tsc --noEmit`, `secretlint`, `check-docs`, `check-tracked`, and `38/38` unit tests (`test/resolution/` + `test/test-answer-store.test.ts`) passed. Live run on `AWL-45416` / `job_413` resolved **61 answers (`46` Tier 1, `15` Tier 2, `0` unresolved)** into Answer Set `5b1c3c67-7ee8-4866-a970-7ab8eb750430`.
 
+### Completed (2026-12-01/02)
+- **Address postal parsing & Education date rules (`docs/superpowers/plans/2026-12-02-education-dates-and-required-repeatables.md`):**
+  1. `src/resolution/client-aggregator.mjs`: Updated `full_address` postal-code extraction to scan from the end for 5- or 6-digit codes so leading street numbers are skipped.
+  2. `src/resolution/deterministic-mapper.mjs`: Added August (`08`) default month for year-only Education end dates, `deriveEducationStartDate()` (`endYear - 2` for Master's, `endYear - 4` for Bachelor's, month `08`), and surfaced all missing required Experience/Education repeatable sub-fields in `unresolvedQuestions`.
+- **Verification:** `corepack pnpm verify` passed (`21/21` test files, `195/195` tests). Live `resolve` + `fill:dry-run --headed` on `job_415` (`fa-evmr-saasfaprod1|42147`) completed cleanly with `submit_visible` (`59` filled, `48` prefilled, `17` skipped, `1` unmapped live, `error: null`).
+
 ### Next action
-Update `src/oracle/fill-controls.mjs` for 2-part `datepicker` and `select` `multiple: true`, then run `fill:dry-run --headed` on `job_413` (`AWL-45416`).
+Verify remaining Milestone 1 postings (`job_414`, `job_416`) if needed, or obtain owner approval for Milestone 2.

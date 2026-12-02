@@ -1,0 +1,241 @@
+- generic [active] [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e118] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e120]:
+      - banner [ref=e121]:
+        - generic [ref=e123]:
+          - link "Back to Job Details" [ref=e124] [cursor=pointer]:
+            - generic [ref=e125]: 
+          - tooltip "Vice President, Full-Stack Engineer ..." [ref=e126]:
+            - generic [ref=e127]:
+              - generic [ref=e128]: Vice President, Full-Stack Engineer
+              - generic [ref=e129]: ...
+        - heading "Vice President, Full-Stack Engineer application, step 1 of 4" [level=1] [ref=e130]
+      - main "Job application form" [ref=e132]:
+        - heading "Job application form" [level=1] [ref=e133]
+        - generic [ref=e134]:
+          - generic [ref=e135]:
+            - generic [ref=e138]:
+              - text: Fields marked with an asterisk
+              - generic [ref=e139]:
+                - text: (
+                - generic [aria-hidden] [ref=e140]: "*"
+                - text: )
+              - text: are required.
+            - generic [ref=e141]:
+              - region "Import your profile" [ref=e148]:
+                - generic [ref=e150]:
+                  - generic [ref=e151]:
+                    - heading "Import your profile" [level=2] [ref=e152]
+                    - paragraph [ref=e153]: You can import your information.
+                  - list [ref=e154]:
+                    - listitem "Apply with LinkedIn frame" [ref=e155]:
+                      - iframe [ref=e157]:
+                        - main [ref=f2e2]:
+                          - button "Apply With LinkedIn" [ref=f2e3] [cursor=pointer]
+                    - listitem [ref=e158]:
+                      - button "Apply with Indeed" [ref=e160] [cursor=pointer]:
+                        - generic [ref=e163]:
+                          - text: Apply with
+                          - generic [ref=e164]: 
+                    - listitem [ref=e166]:
+                      - button "Import your profile from resume" [ref=e167] [cursor=pointer]
+                      - button [aria-hidden] [ref=e168] [cursor=pointer]: Resume
+                  - status
+              - generic [ref=e171]:
+                - region "Supporting Documents and URLs" [ref=e175]:
+                  - generic [ref=e176]:
+                    - heading "Supporting Documents and URLs" [level=2] [ref=e178]
+                    - paragraph [ref=e179]: Please add any additional documents or URLs.
+                  - generic [ref=e180]:
+                    - generic [ref=e181]:
+                      - application [ref=e185]:
+                        - generic:
+                          - generic:
+                            - text: 
+                            - generic: Drop Resume Here
+                          - generic [ref=e186]:
+                            - generic [ref=e187]: Or
+                            - generic [ref=e188]:
+                              - button "Upload Resume" [ref=e189]
+                              - generic [ref=e190] [cursor=pointer]: Upload Resume
+                      - application [ref=e194]:
+                        - generic:
+                          - generic:
+                            - text: 
+                            - generic: Drop Cover Letter Here
+                          - generic [ref=e195]:
+                            - generic [ref=e196]: Or
+                            - generic [ref=e197]:
+                              - button "Upload Cover Letter" [ref=e198]
+                              - generic [ref=e199] [cursor=pointer]: Upload Cover Letter
+                    - generic [ref=e201]:
+                      - generic [ref=e202]:
+                        - generic [ref=e204]:
+                          - generic "Link 1" [ref=e206]
+                          - textbox "Supporting Documents and URLs Link 1" [ref=e209]: https://linkedin.com/in/zubairabdullah214
+                        - generic [ref=e210]:
+                          - generic [ref=e211]:
+                            - generic "Link 2" [ref=e213]
+                            - textbox "Supporting Documents and URLs Link 2" [ref=e216]: https://github.com/zbrabd
+                          - button "Remove Link 2" [ref=e217] [cursor=pointer]:
+                            - text: 
+                            - generic [ref=e218]: Remove
+                      - button "+ Add Another Link" [ref=e219] [cursor=pointer]
+                - region "Contact Information" [ref=e223]:
+                  - generic [ref=e224]:
+                    - heading "Contact Information" [level=2] [ref=e226]
+                    - paragraph [ref=e227]: Please enter your contact information.
+                  - generic [ref=e230]:
+                    - generic [ref=e231]:
+                      - generic "Last Name" [ref=e233]:
+                        - generic [aria-hidden] [ref=e235]: "*"
+                      - textbox "Last Name" [ref=e237]: Zubair Mohd
+                    - generic [ref=e238]:
+                      - generic "First Name" [ref=e240]:
+                        - generic [aria-hidden] [ref=e242]: "*"
+                      - textbox "First Name" [ref=e244]: Abdullah
+                    - generic [ref=e245]:
+                      - generic "Title" [ref=e247]
+                      - generic [ref=e252]:
+                        - combobox "Title" [ref=e254]
+                        - button "Open the drop-down list for Title." [ref=e256] [cursor=pointer]: 
+                    - generic [ref=e257]:
+                      - generic "Middle Name" [ref=e259]
+                      - textbox "Middle Name" [ref=e262]
+                    - generic [ref=e263]:
+                      - generic "Preferred First Name" [ref=e265]
+                      - textbox "Preferred First Name" [ref=e268]
+                    - generic [ref=e269]:
+                      - generic "Preferred Last Name" [ref=e271]
+                      - textbox "Preferred Last Name" [ref=e274]
+                    - generic [ref=e276]:
+                      - generic "Email Address" [ref=e278]
+                      - generic [ref=e281]:
+                        - textbox "Email Address" [ref=e282]: lokesh.matla@applywizard.ai
+                        - button "Edit email address" [ref=e283] [cursor=pointer]:
+                          - emphasis [ref=e284]: 
+                    - generic [ref=e285]:
+                      - generic "Phone Number" [ref=e287]:
+                        - generic [aria-hidden] [ref=e289]: "*"
+                      - group "Phone Number" [ref=e291]:
+                        - generic [ref=e295]:
+                          - generic [ref=e296]:
+                            - generic: Country code
+                            - combobox "Country code" [ref=e297]: "+1"
+                          - generic [ref=e298]:
+                            - button "Remove value for the Country code field." [ref=e299] [cursor=pointer]: 
+                            - button "Open the drop-down list for Country code." [ref=e300] [cursor=pointer]: 
+                        - generic [ref=e301]:
+                          - generic [ref=e302]: Phone Number
+                          - textbox "Phone Number" [ref=e303]: (414) 334-7435
+                - region "Address" [ref=e307]:
+                  - group "Address Please enter your home address.This block contains dependent drop-down lists. Note that if you change a value for one of the fields, a value for another one in the block may automatically change. To change values in some drop-downs lists, you may need to edit the value in their parent drop-down list." [ref=e309]:
+                    - generic "Address Please enter your home address.This block contains dependent drop-down lists. Note that if you change a value for one of the fields, a value for another one in the block may automatically change. To change values in some drop-downs lists, you may need to edit the value in their parent drop-down list." [ref=e310]:
+                      - heading "Address" [level=2] [ref=e312]
+                      - paragraph [ref=e313]: Please enter your home address.
+                    - generic [ref=e316]:
+                      - generic [ref=e318]:
+                        - generic [ref=e319]: Country *
+                        - generic [ref=e324]:
+                          - combobox "Country" [ref=e326]: United States
+                          - generic [ref=e327]:
+                            - button "Remove value for the Country field." [ref=e328] [cursor=pointer]: 
+                            - button "Open the drop-down list for Country." [ref=e329] [cursor=pointer]: 
+                      - generic [ref=e330]:
+                        - generic [ref=e331]:
+                          - generic [ref=e332]: Address Line 1 *
+                          - generic [ref=e334]:
+                            - combobox "Address Line 1" [ref=e339]: 1619 W Timber Ridge Ln
+                            - paragraph [ref=e340]: Enter your street name and other address details to see suggestions
+                        - generic [ref=e341]:
+                          - generic "Address Line 2" [ref=e343]
+                          - textbox "Address Line 2" [ref=e346]
+                        - generic [ref=e347]:
+                          - generic [ref=e348]: ZIP Code *
+                          - generic [ref=e353]:
+                            - combobox "ZIP Code" [ref=e355]: "53154"
+                            - generic [ref=e356]:
+                              - button "Remove value for the ZIP Code field." [ref=e357] [cursor=pointer]: 
+                              - button "Open the drop-down list for ZIP Code." [ref=e358] [cursor=pointer]: 
+                        - generic [ref=e359]:
+                          - generic [ref=e360]: City *
+                          - generic [ref=e365]:
+                            - combobox "City" [ref=e367]: Oak Creek
+                            - generic [ref=e368]:
+                              - button "Remove value for the City field." [ref=e369] [cursor=pointer]: 
+                              - button "Open the drop-down list for City." [ref=e370] [cursor=pointer]: 
+                        - generic [ref=e371]:
+                          - generic [ref=e372]: State *
+                          - generic [ref=e377]:
+                            - combobox "State" [ref=e379]: WI
+                            - generic [ref=e380]:
+                              - button "Remove value for the State field." [ref=e381] [cursor=pointer]: 
+                              - button "Open the drop-down list for State." [ref=e382] [cursor=pointer]: 
+                        - generic [ref=e383]:
+                          - generic [ref=e384]: County *
+                          - generic [ref=e389]:
+                            - combobox "County" [ref=e391]: Milwaukee
+                            - generic [ref=e392]:
+                              - button "Remove value for the County field." [ref=e393] [cursor=pointer]: 
+                              - button "Open the drop-down list for County." [ref=e394] [cursor=pointer]: 
+                - region "Referral Program" [ref=e398]:
+                  - generic [ref=e399]:
+                    - heading "Referral Program" [level=2] [ref=e401]
+                    - paragraph [ref=e402]: Did a BNY employee refer you? If yes, please share with us their first and last name, plus their @BNY.com email address. We’d like to credit them for connecting us with awesome talent – like you! If you were not referred by an employee, please continue by answering “N/A” to the questions below. Please note to double check the email address with employee if it's an @bnymellon.com email address.
+                  - generic [ref=e404]:
+                    - generic [ref=e405]:
+                      - generic [ref=e406]:
+                        - generic "Were you referred by a BNY Employee?" [ref=e407]:
+                          - generic [aria-hidden] [ref=e409]: "*"
+                        - button "Please select N/A if this does not apply to you." [ref=e412] [cursor=pointer]: "?"
+                      - radiogroup "Were you referred by a BNY Employee?" [ref=e415]:
+                        - radio "No" [checked] [ref=e416] [cursor=pointer]
+                        - radio "Yes" [ref=e418] [cursor=pointer]
+                    - generic [ref=e420]:
+                      - generic [ref=e421]:
+                        - generic "If Yes, please enter the employee first and last name. If no, then enter N/A." [ref=e422]:
+                          - generic [aria-hidden] [ref=e424]: "*"
+                        - button "Please enter the Employee full name or N/A if this doesn't apply to you." [ref=e427] [cursor=pointer]: "?"
+                      - textbox "If Yes, please enter the employee first and last name. If no, then enter N/A." [ref=e429]: N/A
+                    - generic [ref=e430]:
+                      - generic [ref=e431]:
+                        - generic "Please enter the employee BNY email address or N/A if this doesn't apply to you" [ref=e432]:
+                          - generic [aria-hidden] [ref=e434]: "*"
+                        - button "Please enter the Employee BNY email or N/A if this doesn't apply to you." [ref=e437] [cursor=pointer]: "?"
+                      - textbox "Please enter the employee BNY email address or N/A if this doesn't apply to you" [ref=e439]: N/A
+              - generic: "* * * * *   *   * * * * * *   * * * *  "
+              - generic: "*        "
+              - generic:  *   *
+              - generic [ref=e442]:
+                - button "Back" [disabled]
+                - 'navigation "Application flow: page 1 of 4" [ref=e444]':
+                  - list [ref=e446]:
+                    - listitem [ref=e447]:
+                      - link "1 Personal Info":
+                        - /url: "#"
+                        - text: "1"
+                    - listitem [ref=e448]:
+                      - link "2 Job Application Questions" [ref=e449] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "2"
+                    - listitem [ref=e450]:
+                      - link "3 Experience" [ref=e451] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "3"
+                    - listitem [ref=e452]:
+                      - link "4 More About You" [ref=e453] [cursor=pointer]:
+                        - /url: "#"
+                        - text: "4"
+                - button "Next" [ref=e454] [cursor=pointer]
+          - status [ref=e458]
+      - generic:
+        - generic [ref=e459]: Link
+        - alert [ref=e460]
