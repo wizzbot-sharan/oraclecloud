@@ -4,7 +4,7 @@
   "pageTitle": "HW Product Line Manager - Nokia Careers",
   "topology": "single-page",
   "totalSections": 1,
-  "totalFields": 35,
+  "totalFields": 32,
   "sections": [
     {
       "key": "s1",
@@ -328,7 +328,7 @@
           "key": "s1:f15"
         },
         {
-          "id": "country-22",
+          "id": "country-26",
           "name": "country",
           "label": "Country *",
           "type": "select",
@@ -344,7 +344,7 @@
           "key": "s1:f16"
         },
         {
-          "id": "city-32",
+          "id": "city-33",
           "name": "city",
           "label": "City *",
           "type": "select",
@@ -360,7 +360,7 @@
           "key": "s1:f17"
         },
         {
-          "id": "region1-33",
+          "id": "region1-34",
           "name": "region1",
           "label": "County *",
           "type": "select",
@@ -376,7 +376,7 @@
           "key": "s1:f18"
         },
         {
-          "id": "region2-34",
+          "id": "region2-35",
           "name": "region2",
           "label": "State *",
           "type": "select",
@@ -392,7 +392,7 @@
           "key": "s1:f19"
         },
         {
-          "id": "postalCode-36",
+          "id": "postalCode-37",
           "name": "postalCode",
           "label": "Postal Code *",
           "type": "select",
@@ -408,7 +408,7 @@
           "key": "s1:f20"
         },
         {
-          "id": "US-STANDARD-ORA_DISABILITY_CATEGORY-STANDARD-10",
+          "id": "US-STANDARD-ORA_DISABILITY_CATEGORY-STANDARD-8",
           "name": "US-STANDARD-ORA_DISABILITY_CATEGORY-STANDARD",
           "label": "Category",
           "type": "select",
@@ -427,7 +427,7 @@
           "key": "s1:f21"
         },
         {
-          "id": "US-STANDARD-ORA_GENDER-STANDARD-13",
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-11",
           "name": "US-STANDARD-ORA_GENDER-STANDARD",
           "label": "Gender",
           "type": "select",
@@ -450,22 +450,7 @@
           "key": "s1:f22"
         },
         {
-          "id": "attachment-upload-4",
-          "name": "attachment-upload",
-          "label": "Upload Resume",
-          "type": "file",
-          "context": {
-            "sectionTitle": "Job application form",
-            "heading": "Resume and URLs"
-          },
-          "required": true,
-          "locatorHints": {
-            "selector": "[name=\"attachment-upload\"]"
-          },
-          "key": "s1:f23"
-        },
-        {
-          "id": "lastName-23",
+          "id": "lastName-20",
           "name": "lastName",
           "label": "Last Name",
           "type": "input",
@@ -477,10 +462,10 @@
           "locatorHints": {
             "selector": "[name=\"lastName\"]"
           },
-          "key": "s1:f24"
+          "key": "s1:f23"
         },
         {
-          "id": "firstName-24",
+          "id": "firstName-21",
           "name": "firstName",
           "label": "First Name",
           "type": "input",
@@ -492,10 +477,10 @@
           "locatorHints": {
             "selector": "[name=\"firstName\"]"
           },
-          "key": "s1:f25"
+          "key": "s1:f24"
         },
         {
-          "id": "middleNames-26",
+          "id": "middleNames-23",
           "name": "middleNames",
           "label": "Middle Name",
           "type": "input",
@@ -507,10 +492,10 @@
           "locatorHints": {
             "selector": "[name=\"middleNames\"]"
           },
-          "key": "s1:f26"
+          "key": "s1:f25"
         },
         {
-          "id": "email-27",
+          "id": "email-24",
           "name": "email",
           "label": "Email Address",
           "type": "email",
@@ -522,10 +507,10 @@
           "locatorHints": {
             "selector": "[name=\"email\"]"
           },
-          "key": "s1:f27"
+          "key": "s1:f26"
         },
         {
-          "id": "addressLine1-30",
+          "id": "addressLine1-31",
           "name": "addressLine1",
           "label": "Street and House Number",
           "type": "input",
@@ -537,10 +522,10 @@
           "locatorHints": {
             "selector": "[name=\"addressLine1\"]"
           },
-          "key": "s1:f28"
+          "key": "s1:f27"
         },
         {
-          "id": "addressLine2-31",
+          "id": "addressLine2-32",
           "name": "addressLine2",
           "label": "2nd address line",
           "type": "input",
@@ -552,10 +537,10 @@
           "locatorHints": {
             "selector": "[name=\"addressLine2\"]"
           },
-          "key": "s1:f29"
+          "key": "s1:f28"
         },
         {
-          "id": "addlAddressAttribute1-35",
+          "id": "addlAddressAttribute1-36",
           "name": "addlAddressAttribute1",
           "label": "State/Province Code",
           "type": "input",
@@ -567,10 +552,10 @@
           "locatorHints": {
             "selector": "[name=\"addlAddressAttribute1\"]"
           },
-          "key": "s1:f30"
+          "key": "s1:f29"
         },
         {
-          "id": "addlAddressAttribute4-37",
+          "id": "addlAddressAttribute4-38",
           "name": "addlAddressAttribute4",
           "label": "Care Of",
           "type": "input",
@@ -582,7 +567,7 @@
           "locatorHints": {
             "selector": "[name=\"addlAddressAttribute4\"]"
           },
-          "key": "s1:f31"
+          "key": "s1:f30"
         },
         {
           "id": "dq-option-4",
@@ -597,7 +582,7 @@
           "locatorHints": {
             "selector": "[name=\"dq-option-4\"]"
           },
-          "key": "s1:f32"
+          "key": "s1:f31"
         },
         {
           "id": "attachment-upload-6",
@@ -612,37 +597,7 @@
           "locatorHints": {
             "selector": "[name=\"attachment-upload\"]"
           },
-          "key": "s1:f33"
-        },
-        {
-          "id": "job-alerts-checkbox",
-          "name": "job-alerts-checkbox",
-          "label": "I agree to receive updates about new job opportunities.",
-          "type": "checkbox",
-          "context": {
-            "sectionTitle": "Job application form",
-            "heading": "Additonal Documents"
-          },
-          "required": false,
-          "locatorHints": {
-            "selector": "[name=\"job-alerts-checkbox\"]"
-          },
-          "key": "s1:f34"
-        },
-        {
-          "id": "I agree to receive  marketing communications",
-          "name": "I agree to receive  marketing communications",
-          "label": "I agree to receive marketing communications",
-          "type": "checkbox",
-          "context": {
-            "sectionTitle": "Job application form",
-            "heading": "Additonal Documents"
-          },
-          "required": false,
-          "locatorHints": {
-            "selector": ".input-row__control-item:has(input[type=\"checkbox\"])"
-          },
-          "key": "s1:f35"
+          "key": "s1:f32"
         }
       ],
       "conditionalBranches": [
@@ -1868,6 +1823,6 @@
       "hasNextButton": false
     }
   ],
-  "scannedAt": "2026-11-30T16:09:15.289Z",
+  "scannedAt": "2026-12-02T11:03:26.671Z",
   "jobKey": "job_415"
 }

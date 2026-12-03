@@ -1,0 +1,101 @@
+{
+  "runId": "d046f9ec-962a-4e82-a7ca-02c43949ec7a",
+  "mode": "range",
+  "workers": 3,
+  "status": "completed_with_errors",
+  "counts": {
+    "total": 7,
+    "succeeded": 6,
+    "failed": 1,
+    "timedOut": 0,
+    "paused": 0,
+    "cancelled": 0
+  },
+  "pausedTenants": [],
+  "results": [
+    {
+      "jobKey": "job_410",
+      "jobUrl": "https://emje.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions/preview/22792",
+      "tenantHost": "emje.fa.us6.oraclecloud.com",
+      "workerIndex": 0,
+      "status": "succeeded",
+      "errorCode": null,
+      "errorMessage": null,
+      "durationMs": 99608,
+      "startedAt": "2026-12-02T10:59:12.856Z",
+      "finishedAt": "2026-12-02T11:00:52.464Z"
+    },
+    {
+      "jobKey": "job_411",
+      "jobUrl": "https://icfcjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/128024",
+      "tenantHost": "icfcjb.fa.ocs.oraclecloud.com",
+      "workerIndex": 1,
+      "status": "succeeded",
+      "errorCode": null,
+      "errorMessage": null,
+      "durationMs": 104791,
+      "startedAt": "2026-12-02T10:59:22.867Z",
+      "finishedAt": "2026-12-02T11:01:07.658Z"
+    },
+    {
+      "jobKey": "job_412",
+      "jobUrl": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/requisitions/preview/99535",
+      "tenantHost": "emit.fa.ca3.oraclecloud.com",
+      "workerIndex": 2,
+      "status": "succeeded",
+      "errorCode": null,
+      "errorMessage": null,
+      "durationMs": 103269,
+      "startedAt": "2026-12-02T10:59:32.865Z",
+      "finishedAt": "2026-12-02T11:01:16.134Z"
+    },
+    {
+      "jobKey": "job_414",
+      "jobUrl": "https://fa-exew-saasfaprod1.fa.ocs.oraclecloud.com:443/hcmUI/CandidateExperience/en/job/12178",
+      "tenantHost": "fa-exew-saasfaprod1.fa.ocs.oraclecloud.com",
+      "workerIndex": 1,
+      "status": "succeeded",
+      "errorCode": null,
+      "errorMessage": null,
+      "durationMs": 90449,
+      "startedAt": "2026-12-02T11:01:37.910Z",
+      "finishedAt": "2026-12-02T11:03:08.359Z"
+    },
+    {
+      "jobKey": "job_415",
+      "jobUrl": "https://fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/42147",
+      "tenantHost": "fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com",
+      "workerIndex": 2,
+      "status": "succeeded",
+      "errorCode": null,
+      "errorMessage": null,
+      "durationMs": 103238,
+      "startedAt": "2026-12-02T11:01:46.383Z",
+      "finishedAt": "2026-12-02T11:03:29.621Z"
+    },
+    {
+      "jobKey": "job_413",
+      "jobUrl": "https://eofe.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3001/requisitions/preview/82022",
+      "tenantHost": "eofe.fa.us2.oraclecloud.com",
+      "workerIndex": 0,
+      "status": "succeeded",
+      "errorCode": null,
+      "errorMessage": null,
+      "durationMs": 165004,
+      "startedAt": "2026-12-02T11:01:22.755Z",
+      "finishedAt": "2026-12-02T11:04:07.759Z"
+    },
+    {
+      "jobKey": "job_416",
+      "jobUrl": "https://emvo.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3002/requisitions/preview/4790",
+      "tenantHost": "emvo.fa.us2.oraclecloud.com",
+      "workerIndex": 1,
+      "status": "failed",
+      "errorCode": "easy_apply_redirect_timeout",
+      "errorMessage": "easy_apply_redirect_timeout",
+      "durationMs": 57793,
+      "startedAt": "2026-12-02T11:03:38.613Z",
+      "finishedAt": "2026-12-02T11:04:36.406Z"
+    }
+  ]
+}

@@ -34,7 +34,8 @@ async function main(args) {
     const result = await syncActiveClients(dbClient, {
       activeClientsUrl,
       onboardingApiUrl,
-      concurrency: 10,
+      concurrency: 5,
+      batchDelayMs: 1000,
       limit,
       dryRun,
     });

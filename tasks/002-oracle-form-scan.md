@@ -106,3 +106,15 @@ The owner approved the BNY/Shelby gap repair in the [implementation plan](../doc
 ## Fresh posting scan and viewer check — 2026-11-24
 
 The owner supplied posting `ibtcjb-44354` for a new test. Login and scan completed on a four-page wizard and saved `.diagnostics/scans/ibtcjb-44354-form-map.json`: 36 base fields, four repeatable groups (three career groups, one inline links group), and one conditional branch. The final page map contains the race group, three-choice disability question, marketing consent, and signature field. A read-only check of the already-running loopback viewer selected this scan, rendered the link and final-page controls, and saw no page errors. The owner will compare all fields visually in the viewer; no fill or Submit action was taken. The audit script's previously reported lint/type issues were corrected under the owner's approval, and `corepack pnpm verify` passed 80 tests and all configured checks.
+
+## Multi-worker round-robin queue scanning — approved 2026-12-02
+
+- **Plan:** [2026-12-02-round-robin-queue-scanning.md](../docs/superpowers/plans/2026-12-02-round-robin-queue-scanning.md).
+- **Changes completed:**
+  - `sql/002_create_scan_runs.sql`: Owner-applied migration creating `public.scan_runs` and `public.scan_run_items`.
+  - `.env.example`: Documented `TEST_EMAIL_1..3` and optional `ORACLE_TEST_SURNAME_1..3`.
+  - `src/jobs/job-sync.mjs` + `test/jobs/job-sync.test.ts`: Added `parseJobKeyRange`, `getJobsByRange`, `getUnscannedJobs`, `createScanRun`, `recordScanRunItem`, and `finishScanRun`.
+  - `src/oracle/scan-queue.mjs` + `test/oracle/scan-queue.test.ts`: Implemented `interleaveByTenant`, `isTenantBlockError`, and `runScanQueue` (3 workers staggered `0s`/`10s`/`20s`, 30s per-tenant buffer, 30s per-account cooldown, 5m job timeout, 2-strike host circuit breaker, `SIGINT` drain).
+  - `scripts/oracle-scan-cli.mjs` + `test/oracle-scan-cli.test.ts`: Wired `--url`, `--job-key`, `--range`, `--unscanned`, `--limit`, `--skip-failed`, `--force`, `--workers`, `--headed`, `--dry-run`, shared `pg.Pool`, incremental `form_templates` upserts, `scan_runs` logging, and batch JSON reports.
+- **Next action:** Owner applies `sql/002_create_scan_runs.sql`, populates `TEST_EMAIL_1..3` in `.env`, and tests `corepack pnpm scan --unscanned --limit 5 --dry-run` before a live batch scan.
+- **Live 7-job batch scan (2026-12-02):** `corepack pnpm scan --range job_410..job_416` (`runId: d046f9ec-962a-4e82-a7ca-02c43949ec7a`, 3 workers) completed **6/7** (`job_410`–`job_415` succeeded and upserted to `public.form_templates`; `job_416` failed with `easy_apply_redirect_timeout` on `"Let's make this quick"`). Added `--resolve` flag on `scan` to chain succeeded `job_key`s into `resolveLinkedBatch`, plus `corepack pnpm import:jobs` (`scripts/import-jobs-csv.mjs`) for `oracle_jobs.csv` -> `public.oracle_jobs`.

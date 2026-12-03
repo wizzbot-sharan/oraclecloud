@@ -199,8 +199,8 @@ describe('Deterministic Fact Mapper (Tier 1)', () => {
               containerType: 'timeline-form',
               subFields: [
                 { key: 's1:r1:f1', label: 'Employer Name *', type: 'input', required: true },
-                { key: 's1:r1:f2', label: 'Employer City', type: 'input', required: false },
-                { key: 's1:r1:f3', label: 'Employer Country', type: 'select', options: ['United States', 'Canada'], required: false },
+                { key: 's1:r1:f2', label: 'Employer City', type: 'input', required: true },
+                { key: 's1:r1:f3', label: 'Employer Country', type: 'select', options: ['United States', 'Canada'], required: true },
                 { key: 's1:r1:f4', label: 'Start Date *', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], required: true }
               ]
             },
@@ -325,9 +325,9 @@ describe('Deterministic Fact Mapper (Tier 1)', () => {
               triggerButtonText: 'Add Experience',
               containerType: 'timeline-form',
               subFields: [
-                { key: 's1:r1:f1', label: 'Start Date', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], required: false },
-                { key: 's1:r1:f2', label: 'End Date', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], required: false },
-                { key: 's1:r1:f3', label: 'Current Job', type: 'checkbox', required: false }
+                { key: 's1:r1:f1', label: 'Start Date', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], required: true },
+                { key: 's1:r1:f2', label: 'End Date', type: 'datepicker', parts: [{ part: 'month' }, { part: 'year' }], required: true },
+                { key: 's1:r1:f3', label: 'Current Job', type: 'checkbox', required: true }
               ]
             }
           ]
@@ -496,5 +496,40 @@ describe('Deterministic Fact Mapper (Tier 1)', () => {
       { key: 's1:r1:f1', entryKey: 'edu-1' },
       { key: 's1:r2:f1', entryKey: 'exp-1' }
     ]);
+  });
+
+  it('skips optional sub-fields inside Experience and Education cards while resolving required ones', () => {
+    const sections = [{
+      key: 's1',
+      sectionTitle: 'Background',
+      fields: [],
+      conditionalBranches: [],
+      repeatableGroups: [
+        {
+          key: 's1:r1',
+          triggerButtonText: 'Add Experience',
+          context: { heading: 'Experience' },
+          subFields: [
+            { key: 's1:r1:f1', label: 'Employer Name *', type: 'text', required: true },
+            { key: 's1:r1:f2', label: 'Responsibilities', type: 'textarea', required: false },
+          ]
+        },
+        {
+          key: 's1:r2',
+          triggerButtonText: 'Add Education',
+          context: { heading: 'Education' },
+          subFields: [
+            { key: 's1:r2:f1', label: 'School *', type: 'text', required: true },
+            { key: 's1:r2:f2', label: 'GPA', type: 'text', required: false },
+          ]
+        }
+      ]
+    }];
+
+    const out = mapDeterministicFacts({ schemaVersion: 2, sections }, candidate, location);
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r1:f1')).toBe(true);
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r1:f2')).toBe(false);
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r2:f1')).toBe(true);
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r2:f2')).toBe(false);
   });
 });

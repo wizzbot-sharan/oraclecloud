@@ -226,3 +226,30 @@ Status: DRAFT
   - `src/oracle/fill-phase.mjs`: Reordered `addressCascadeRank` to `Country → Address Line 1 → Address Line 2 → State → City → County → Postal Code`, added `openRepeaterForEntry` + `safeWriteError` wrapping for repeatables, and updated `isRepeaterEntryPrefilled` to match Experience by employer name only and Education by degree only (via `degreeTokens` synonyms).
   - `src/resolution/client-aggregator.mjs` & `src/resolution/deterministic-mapper.mjs`: Scanned `full_address` from the end for 5/6-digit postal codes, set August (`08`) end-month default and `-2y` (Master's) / `-4y` (Bachelor's) Education `startDate` derivation, and surfaced all missing required Experience/Education repeatable sub-fields in `unresolvedQuestions`.
   - `corepack pnpm verify` passed (`21/21` files, `195/195` tests).
+
+## Multi-worker scanning, CSV intake, and DB-backed batch resolution — 2026-12-02
+
+- **Multi-worker round-robin scanning (`docs/superpowers/plans/2026-12-02-round-robin-queue-scanning.md`):**
+  - Implemented `src/oracle/scan-queue.mjs` (`interleaveByTenant`, `isTenantBlockError`, `runScanQueue`) with 3 ephemeral Playwright workers staggered at `0s`/`10s`/`20s`, 3 dedicated test mailboxes (`TEST_EMAIL_1..3`), `30s` per-tenant buffer, `30s` per-account cooldown, `5m` (`300_000ms`) per-job watchdog timeout, 2-strike host circuit breaker (`paused_tenant`), and `SIGINT` drain.
+  - Added `sql/002_create_scan_runs.sql` (`public.scan_runs`, `public.scan_run_items`, owner-applied per ADR-047) and extended `scripts/oracle-scan-cli.mjs` with `--url`, `--job-key`, `--range`, `--unscanned`, `--limit`, `--skip-failed`, `--force`, `--workers`, `--headed`, `--dry-run`, and `--resolve`.
+  - Live 3-worker batch scan on `job_410`–`job_416` (`runId: d046f9ec-962a-4e82-a7ca-02c43949ec7a`) completed **6/7** (`job_410`–`job_415` succeeded and saved to `public.form_templates`; `job_416` failed with `easy_apply_redirect_timeout` on `/easy-apply`).
+- **CSV job intake (`import:jobs`):**
+  - Added `*.csv` to `.gitignore`, `parseCsvRows` + `importOracleJobsCsv` to `src/jobs/job-sync.mjs`, and `scripts/import-jobs-csv.mjs` (`corepack pnpm import:jobs`) to insert new `(applywizz_id, job_url)` rows from `oracle_jobs.csv` into `public.oracle_jobs` before `corepack pnpm sync:jobs`. Owner's live import processed `49` CSV rows (`44` inserted, `5` existing skipped).
+- **Client-grouped batch resolution & DB-backed viewer (`docs/superpowers/plans/2026-12-02-multi-client-batch-resolution.md`):**
+  - Added `sql/003_create_resolved_answers.sql` (`public.resolved_answers`, unique `(job_key, applywizz_id)`), `src/resolution/resolved-answers-store.mjs`, and `src/resolution/batch-resolver.mjs`.
+  - Groups linked pairs by `applywizz_id`, loads candidate data once, runs Tier 1+2 locally per form, deduplicates and chunks Tier 3 Claude calls at `35` questions/call (`>= 0.70` cutoff), and upserts `resolved_answers` (`ready` vs `needs_review`).
+  - Extended `scripts/resolve-cli.mjs` (`--job-key`, `--range`, `--client`, `--all-pending`, `--force`, `--dry-run`) and `scripts/serve-viewer.mjs` + `tools/form-viewer/index.html` (`GET`/`PUT /api/resolved-answers`, `[UNRESOLVED]` highlighting, and in-place Save syncing manual edits to `public.question_bank`).
+  - Next milestone focus: connect `scripts/oracle-fill-cli.mjs` to `public.resolved_answers` for DB-backed and multi-client dry-run filling.
+
+## 3-mode DB-backed fill queue, login/resolution refinements, and live `job_420` proof — 2026-12-02/03
+
+- **3-mode DB-backed fill queue (`docs/superpowers/plans/2026-12-02-multi-client-fill-queue.md`):**
+  - Added `sql/004_create_fill_runs.sql` (`public.fill_runs`, `public.fill_run_items`, owner-applied per ADR-047), `src/oracle/fill-db.mjs` (loading `ready` + `needs_review` rows from `resolved_answers` and updating status to `filled` | `blocked`), and `src/oracle/fill-queue.mjs` (round-robin client+tenant interleaving, `0s`/`10s`/`20s` stagger, `30s` worker gap, `60s` per-client cooling-off, `30s` tenant buffer, `10m` (`600_000ms`) timeout, 2-strike host circuit breaker, and `SIGINT` drain).
+  - Updated `scripts/oracle-fill-cli.mjs` for Mode 1 (`--answer-set --url`), Mode 2 (`--client --job-key|--url`), and Mode 3 (`--range`), capturing per-page PNGs through `submit_visible` and saving safe local batch logs in `.diagnostics/fills/`.
+- **Resilience & throughput fixes:**
+  - `src/oracle/login-phase.mjs`: Updated `clickManualApply` (`standard_flow_link` + DOM `.click()` fallback) and added fast-fail detection for `W4S-101` / `Blocked by WAF4SaaS` (`oracle_service_error`) and hCaptcha (`captcha_detected`).
+  - `src/oracle/test-answer-store.mjs`: Updated `postingKeyFromUrl` to accept alphanumeric requisition IDs (e.g. `PF2026000273`).
+  - `scripts/oracle-fill-cli.mjs`: Fixed `prepareFileAnswers` to pass `ctx.store.directory` so `downloadTestFile` writes to `<store.directory>/files/` and bumped fill timeout from `5m` to `10m`.
+  - `src/resolution/deterministic-mapper.mjs`: Restricted Experience and Education repeatable sub-fields to `required: true` only (`53/53` resolution tests passing).
+  - `src/clients/client-sync.mjs` & `scripts/sync-clients.mjs`: Bounded `sync:clients` concurrency to `5` with a `1000ms` pause between batches (`4/4` tests passing).
+- **Live proof:** Owner ran `corepack pnpm fill:dry-run --client AWL-30849 --job-key job_420 --headed` and confirmed success (`submit_visible`, Submit unclicked).

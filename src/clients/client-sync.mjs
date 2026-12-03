@@ -1,5 +1,5 @@
 // Status: DRAFT
-/* global fetch */
+/* global fetch, setTimeout */
 
 export const ONBOARDING_COLUMNS = [
   'applywizz_id',
@@ -240,13 +240,24 @@ export async function upsertClientOnboardingRow(dbClient, row) {
  *   activeClientsUrl: string,
  *   onboardingApiUrl: string,
  *   concurrency?: number,
+ *   batchDelayMs?: number,
  *   limit?: number,
  *   dryRun?: boolean,
- *   fetchImpl?: typeof fetch
+ *   fetchImpl?: typeof fetch,
+ *   sleepImpl?: (ms: number) => Promise<void>
  * }} options
  */
 export async function syncActiveClients(dbClient, options) {
-  const { activeClientsUrl, onboardingApiUrl, concurrency = 10, limit, dryRun = false, fetchImpl = fetch } = options;
+  const {
+    activeClientsUrl,
+    onboardingApiUrl,
+    concurrency = 5,
+    batchDelayMs = 1000,
+    limit,
+    dryRun = false,
+    fetchImpl = fetch,
+    sleepImpl = (/** @type {number} */ ms) => /** @type {Promise<void>} */ (new Promise(resolve => setTimeout(() => resolve(undefined), ms))),
+  } = options;
   if (!activeClientsUrl) throw new Error('missing_active_clients_api_url');
   if (!onboardingApiUrl) throw new Error('missing_client_onboarding_api_url');
 
@@ -290,6 +301,9 @@ export async function syncActiveClients(dbClient, options) {
         skippedCount++;
       }
     }));
+    if (batchDelayMs > 0 && i + concurrency < ids.length) {
+      await sleepImpl(batchDelayMs);
+    }
   }
 
   return { totalIds: ids.length, syncedCount, skippedCount, errors };

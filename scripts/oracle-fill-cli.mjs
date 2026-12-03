@@ -1,5 +1,7 @@
 // Status: DRAFT
-/* global document */
+/* global document, AbortController */
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline/promises';
@@ -8,8 +10,67 @@ import { loginPhase } from '../src/oracle/login-phase.mjs';
 import { dryRunFillCurrentSection } from '../src/oracle/fill-phase.mjs';
 import { extractVisibleFields } from '../src/oracle/scan-phase.mjs';
 import { createTestAnswerStore, postingKeyFromUrl } from '../src/oracle/test-answer-store.mjs';
+import { downloadTestFile } from '../src/oracle/test-file-download.mjs';
+import {
+  getFillJobByClientAndKey,
+  getFillJobsByRange,
+  updateResolvedAnswerStatus,
+  createFillRun,
+  recordFillRunItem,
+  finishFillRun,
+} from '../src/oracle/fill-db.mjs';
+import { interleaveByClientAndTenant, runFillQueue } from '../src/oracle/fill-queue.mjs';
 
 try { process.loadEnvFile('.env'); } catch { /* optional local environment */ }
+
+/**
+ * Parses CLI arguments for all 3 fill modes:
+ * 1. `--answer-set <uuid> --url <url>` (single URL with TEST_EMAIL / local store)
+ * 2. `--client <applywizz_id> (--job-key <key> | --url <url>)` (single DB-backed fill)
+ * 3. `--range <job_a..job_b>` (multi-worker DB-backed fill queue)
+ *
+ * @param {string[]} args
+ */
+export function parseFillCliArgs(args) {
+  const flagValue = (/** @type {string} */ flag) => {
+    const idx = args.indexOf(flag);
+    return idx !== -1 && idx + 1 < args.length ? args[idx + 1] : undefined;
+  };
+
+  const answerSetId = flagValue('--answer-set');
+  const url = flagValue('--url');
+  const clientId = flagValue('--client');
+  const jobKey = flagValue('--job-key');
+  const range = flagValue('--range');
+  const workersRaw = flagValue('--workers');
+
+  /** @type {'answer_set' | 'client_job' | 'range' | null} */
+  let mode = null;
+  if (answerSetId && url) mode = 'answer_set';
+  else if (range) mode = 'range';
+  else if (clientId && (jobKey || url)) mode = 'client_job';
+
+  if (!mode) {
+    throw new Error('usage_fill_target_required');
+  }
+
+  const defaultWorkers = mode === 'range' ? 3 : 1;
+  const parsedWorkers = workersRaw ? Number.parseInt(workersRaw, 10) : defaultWorkers;
+  const workers = Number.isFinite(parsedWorkers) && parsedWorkers >= 1 ? parsedWorkers : defaultWorkers;
+
+  return {
+    mode,
+    answerSetId,
+    url,
+    clientId,
+    jobKey,
+    range,
+    workers,
+    headed: args.includes('--headed'),
+    force: args.includes('--force'),
+    dryRun: args.includes('--dry-run'),
+  };
+}
 
 /** Fill known pages and stop at the visible Submit control. Never clicks Submit.
  * @param {import('playwright').Page} page
@@ -93,7 +154,7 @@ async function defaultLookupClient(applywizzId, env) {
   const client = new Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
   await client.connect();
   try {
-    const res = await client.query('SELECT company_email, last_name FROM public.client_onboarding_details WHERE applywizz_id = $1 LIMIT 1', [applywizzId]);
+    const res = await client.query('SELECT company_email, last_name FROM public.client_onboarding_details WHERE LOWER(applywizz_id) = LOWER($1) LIMIT 1', [applywizzId]);
     return res.rows[0] || null;
   } finally {
     await client.end();
@@ -124,35 +185,318 @@ export async function resolveFillIdentity(args, env = process.env, lookupClientF
   throw new Error('missing_test_email');
 }
 
+/**
+ * Materializes any `{ sourceUrl }` file answers into `storeDirectory/files/` for `runDryRunOnPage`.
+ * @param {any[]} answers
+ * @param {string} storeDirectory
+ * @param {typeof fetch} [fetchImpl]
+ */
+export async function prepareFileAnswers(answers, storeDirectory, fetchImpl) {
+  const prepared = [];
+  for (const ans of answers) {
+    if (ans?.value && typeof ans.value === 'object' && 'sourceUrl' in ans.value && ans.value.sourceUrl) {
+      try {
+        const downloaded = await downloadTestFile(ans.value.sourceUrl, storeDirectory, fetchImpl);
+        prepared.push({ ...ans, value: { fileRef: downloaded.fileRef } });
+      } catch (err) {
+        console.warn(`[WARN] Skipping file answer ${ans.questionKey}: ${err instanceof Error ? err.message : err}`);
+      }
+    } else {
+      prepared.push(ans);
+    }
+  }
+  return prepared;
+}
+
+/**
+ * Executes one DB-backed dry-run fill item, capturing every page through `submit_visible`
+ * and any pre-form/form blocker, saving a private report, and updating `resolved_answers.status`.
+ *
+ * @param {import('../src/oracle/fill-db.mjs').FillQueueItem} item
+ * @param {number} workerIndex
+ * @param {AbortSignal | undefined} signal
+ * @param {{ headed: boolean, store: ReturnType<typeof createTestAnswerStore>, pool: any }} ctx
+ */
+async function fillDbItem(item, workerIndex, signal, ctx) {
+  const tag = `[W${workerIndex + 1}][${item.jobKey}/${item.applywizzId}]`;
+  console.log(`${tag} Starting dry-run fill...`);
+
+  const session = await createStealthContext({ persistent: false, headless: !ctx.headed });
+  const { page } = session;
+  const onAbort = () => { void session.close().catch(() => {}); };
+  signal?.addEventListener('abort', onAbort, { once: true });
+
+  try {
+    await loginPhase({ page, url: item.jobUrl, email: item.email, surname: item.surname });
+    await page.waitForURL(/\/apply\/(section\/\d+|email)/, { timeout: 30000 }).catch(() => {});
+    await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(20000);
+
+    const preparedAnswers = await prepareFileAnswers(item.answers, ctx.store.directory);
+    const report = await runDryRunOnPage(
+      page,
+      item.scanMap,
+      {
+        answerSetId: item.resolvedAnswerId,
+        postingKey: postingKeyFromUrl(item.jobUrl),
+        answers: preparedAnswers,
+      },
+      ctx.store,
+      { sectionWaitMs: 5000, humanPace: true }
+    );
+
+    const reportFile = await ctx.store.saveReport({ ...report, jobKey: item.jobKey, applywizzId: item.applywizzId });
+    const reportPath = join(ctx.store.directory, 'reports', reportFile);
+    const capturesDir = join(ctx.store.directory, 'captures');
+
+    const filledCount = report.sections.reduce((acc, s) => acc + (s.filledKeys?.length || 0), 0);
+    const prefilledCount = report.sections.reduce((acc, s) => acc + (s.prefilledKeys?.length || 0), 0);
+    const skippedCount = report.sections.reduce((acc, s) => acc + (s.skippedKeys?.length || 0), 0);
+    const unmappedCount = report.sections.reduce((acc, s) => acc + (s.unmappedLive?.length || 0), 0);
+    const failedSection = report.sections.find(s => s.status === 'blocked');
+
+    await updateResolvedAnswerStatus(ctx.pool, item.resolvedAnswerId, report.status === 'submit_visible' ? 'filled' : 'blocked');
+
+    console.log(`${tag} ${report.status}${report.error ? ` (${report.error})` : ''} | filled=${filledCount}, prefilled=${prefilledCount}, skipped=${skippedCount}, unmapped=${unmappedCount}`);
+    return {
+      status: report.status === 'submit_visible' ? 'submit_visible' : 'blocked',
+      filledCount,
+      prefilledCount,
+      skippedCount,
+      unmappedCount,
+      failingQuestionKey: failedSection?.failure?.questionKey ?? null,
+      failingStage: failedSection?.failure?.stage ?? null,
+      errorCode: report.error ?? null,
+      errorMessage: report.error ?? null,
+      reportPath,
+      capturesDir,
+      sections: report.sections,
+    };
+  } catch (err) {
+    const capture = await ctx.store.saveCapture(page).catch(() => null);
+    const code = err instanceof Error ? err.message : 'fill_failed';
+    const reportFile = await ctx.store.saveReport({
+      answerSetId: item.resolvedAnswerId,
+      jobKey: item.jobKey,
+      applywizzId: item.applywizzId,
+      status: 'blocked',
+      error: code,
+      capture,
+    }).catch(() => null);
+
+    await updateResolvedAnswerStatus(ctx.pool, item.resolvedAnswerId, 'blocked').catch(() => {});
+    console.error(`${tag} [FAILED] ${code}${capture ? ` (capture: ${capture})` : ''}`);
+    if (err instanceof Error && (code === 'oracle_service_error' || code === 'captcha_detected')) {
+      throw err;
+    }
+    return {
+      status: 'blocked',
+      filledCount: 0,
+      prefilledCount: 0,
+      skippedCount: 0,
+      unmappedCount: 0,
+      errorCode: /^[a-z_]+$/.test(code) ? code : 'fill_failed',
+      errorMessage: code.slice(0, 500),
+      reportPath: reportFile ? join(ctx.store.directory, 'reports', reportFile) : null,
+      capturesDir: join(ctx.store.directory, 'captures'),
+      sections: [],
+    };
+  } finally {
+    signal?.removeEventListener('abort', onAbort);
+    await session.close().catch(() => {});
+  }
+}
+
 /** @param {string[]} args */
 async function main(args) {
-  const answerSetId = args[args.indexOf('--answer-set') + 1];
-  const url = args[args.indexOf('--url') + 1];
-  if (!args.includes('--answer-set') || !args.includes('--url') || !answerSetId || !url) throw new Error('usage_answer_set_and_url_required');
-  const { email, surname } = await resolveFillIdentity(args, process.env);
-  const store = createTestAnswerStore({ scanDirectory: join(process.cwd(), '.diagnostics', 'scans') });
-  const { answerSet, scanMap } = await store.load(answerSetId, { testEmail: email });
-  if (postingKeyFromUrl(url) !== answerSet.postingKey) throw new Error('posting_mismatch');
-  const headed = args.includes('--headed');
-  const session = await createStealthContext({ persistent: false, headless: !headed });
+  const opts = parseFillCliArgs(args);
+
+  // Mode 1: Legacy single-URL TEST_EMAIL dummy store mode
+  if (opts.mode === 'answer_set' && opts.answerSetId && opts.url) {
+    const { email, surname } = await resolveFillIdentity(args, process.env);
+    const store = createTestAnswerStore({ scanDirectory: join(process.cwd(), '.diagnostics', 'scans') });
+    const { answerSet, scanMap } = await store.load(opts.answerSetId, { testEmail: email });
+    if (postingKeyFromUrl(opts.url) !== answerSet.postingKey) throw new Error('posting_mismatch');
+    const session = await createStealthContext({ persistent: false, headless: !opts.headed });
+    try {
+      await loginPhase({ page: session.page, url: opts.url, email, surname });
+      console.log('Login complete. Waiting for apply section to load and hydrate (20s)...');
+      await session.page.waitForURL(/\/apply\/(section\/\d+|email)/, { timeout: 30000 }).catch(() => {});
+      await session.page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
+      await session.page.waitForTimeout(20000);
+      const report = await runDryRunOnPage(session.page, scanMap, answerSet, store, { sectionWaitMs: 5000, humanPace: true });
+      const reportFile = await store.saveReport(report);
+      console.log(`Dry-run status: ${report.status}${report.error ? ` (${report.error})` : ''}`);
+      for (const section of report.sections) console.log(`${section.key}: ${section.status}, filled ${section.filledKeys.length} (prefilled ${section.prefilledKeys.length}), skipped ${section.skippedKeys.length}, unmapped live ${section.unmappedLive.length}, capture ${section.capture || 'unavailable'}`);
+      console.log(`Private report: ${join(store.directory, 'reports', reportFile)}`);
+      console.log(`Private captures: ${join(store.directory, 'captures')}`);
+      if (opts.headed) {
+        const terminal = createInterface({ input: process.stdin, output: process.stdout });
+        try { await terminal.question('Inspect Oracle in the browser, then press Enter to close it. '); } finally { terminal.close(); }
+      }
+      if (report.status !== 'submit_visible') process.exitCode = 1;
+    } finally { await session.close(); }
+    return;
+  }
+
+  // Modes 2 & 3: DB-backed single client+job or multi-worker range fill queue
+  const dbUrl = process.env.DATABASE_URL;
+  if (!dbUrl) throw new Error('missing_database_url');
+  let Pool;
+  try { Pool = createRequire(process.cwd())('pg').Pool; }
+  catch { Pool = createRequire('/tmp/db-inspect/')('pg').Pool; }
+  const pool = new Pool({ connectionString: dbUrl, max: 5, ssl: { rejectUnauthorized: false } });
+
   try {
-    await loginPhase({ page: session.page, url, email, surname });
-    console.log('Login complete. Waiting for apply section to load and hydrate (20s)...');
-    await session.page.waitForURL(/\/apply\/(section\/\d+|email)/, { timeout: 30000 }).catch(() => {});
-    await session.page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
-    await session.page.waitForTimeout(20000); // 20s wait for initial Oracle JET component & dropdown hydration
-    const report = await runDryRunOnPage(session.page, scanMap, answerSet, store, { sectionWaitMs: 5000, humanPace: true });
-    const reportFile = await store.saveReport(report);
-    console.log(`Dry-run status: ${report.status}${report.error ? ` (${report.error})` : ''}`);
-    for (const section of report.sections) console.log(`${section.key}: ${section.status}, filled ${section.filledKeys.length} (prefilled ${section.prefilledKeys.length}), skipped ${section.skippedKeys.length}, unmapped live ${section.unmappedLive.length}, capture ${section.capture || 'unavailable'}`);
-    console.log(`Private report: ${join(store.directory, 'reports', reportFile)}`);
-    console.log(`Private captures: ${join(store.directory, 'captures')}`);
-    if (headed) {
-      const terminal = createInterface({ input: process.stdin, output: process.stdout });
-      try { await terminal.question('Inspect Oracle in the browser, then press Enter to close it. '); } finally { terminal.close(); }
+    const items = opts.mode === 'client_job' && opts.clientId
+      ? [await getFillJobByClientAndKey(pool, { applywizzId: opts.clientId, jobKey: opts.jobKey, jobUrl: opts.url })]
+      : opts.range
+        ? await getFillJobsByRange(pool, opts.range, { force: opts.force })
+        : [];
+
+    if (items.length === 0) {
+      console.log('No eligible resolved_answers rows matched the fill criteria.');
+      return;
     }
-    if (report.status !== 'submit_visible') process.exitCode = 1;
-  } finally { await session.close(); }
+
+    const interleaved = interleaveByClientAndTenant(items);
+    if (opts.dryRun) {
+      console.log(`\n[DRY RUN] Fill mode=${opts.mode}, Workers=${opts.workers}, Total=${interleaved.length}`);
+      interleaved.forEach((it, idx) => console.log(`  ${idx + 1}. ${it.jobKey} | ${it.applywizzId} | ${it.status} | ${it.tenantHost}`));
+      return;
+    }
+
+    const store = createTestAnswerStore({ scanDirectory: join(process.cwd(), '.diagnostics', 'scans') });
+    const fillsDir = join(process.cwd(), '.diagnostics', 'fills');
+    await mkdir(fillsDir, { recursive: true });
+
+    const runId = randomUUID();
+    let fillRunsDbEnabled = true;
+    try {
+      await createFillRun(pool, {
+        runId,
+        mode: opts.mode,
+        argsSummary: args.join(' ').slice(0, 300),
+        workersCount: Math.min(opts.workers, interleaved.length),
+        totalJobs: interleaved.length,
+      });
+    } catch (err) {
+      fillRunsDbEnabled = false;
+      console.warn(`[WARN] fill_runs DB tracking disabled (${err instanceof Error ? err.message : err})`);
+    }
+
+    const ac = new AbortController();
+    const onSigint = () => {
+      console.warn('\n[SIGINT] Draining active fill workers...');
+      ac.abort();
+    };
+    process.once('SIGINT', onSigint);
+
+    console.log(`\n======================================================`);
+    console.log(`[FILLER] Run ${runId}`);
+    console.log(`Mode: ${opts.mode} | Items: ${interleaved.length} | Workers: ${Math.min(opts.workers, interleaved.length)}`);
+    console.log(`Stagger: 0s/10s/20s | Worker gap: 30s | Client cool-off: 60s | Tenant buffer: 30s | Timeout: 10m`);
+    console.log(`======================================================\n`);
+
+    const summary = await runFillQueue({
+      items: interleaved,
+      workersCount: opts.workers,
+      fillItemFn: (item, workerIdx, signal) => fillDbItem(item, workerIdx, signal, { headed: opts.headed, store, pool }),
+      options: {
+        staggerMs: 10_000,
+        workerCooldownMs: 30_000,
+        clientCooldownMs: 60_000,
+        tenantBufferMs: 30_000,
+        jobTimeoutMs: 600_000,
+        blockThreshold: 2,
+        abortSignal: ac.signal,
+        onTenantPaused: ({ tenantHost, reason, pausedJobsCount }) => {
+          console.warn(`[TENANT PAUSED] ${tenantHost}: ${reason} (${pausedJobsCount} queued items skipped)`);
+        },
+        onItemComplete: async (result) => {
+          if (fillRunsDbEnabled) {
+            await recordFillRunItem(pool, {
+              runId,
+              resolvedAnswerId: result.resolvedAnswerId ?? null,
+              jobKey: result.jobKey,
+              applywizzId: result.applywizzId,
+              jobUrl: result.jobUrl,
+              tenantHost: result.tenantHost,
+              workerIndex: result.workerIndex,
+              status: result.status,
+              filledCount: result.filledCount,
+              prefilledCount: result.prefilledCount,
+              skippedCount: result.skippedCount,
+              unmappedCount: result.unmappedCount,
+              failingQuestionKey: result.failingQuestionKey ?? null,
+              failingStage: result.failingStage ?? null,
+              errorCode: result.errorCode ?? null,
+              errorMessage: result.errorMessage ?? null,
+              reportPath: result.reportPath ?? null,
+              capturesDir: result.capturesDir ?? null,
+              durationMs: result.durationMs,
+              startedAt: result.startedAt,
+              finishedAt: result.finishedAt,
+            }).catch((e) => {
+              console.warn(`[WARN] Failed to record fill_run_item: ${e instanceof Error ? e.message : e}`);
+            });
+          }
+        },
+      },
+    });
+
+    process.removeListener('SIGINT', onSigint);
+
+    const finalStatus = ac.signal.aborted
+      ? 'cancelled'
+      : summary.blockedCount > 0 || summary.timedOutCount > 0 || summary.pausedCount > 0
+        ? 'completed_with_errors'
+        : 'completed';
+
+    if (fillRunsDbEnabled) {
+      await finishFillRun(pool, runId, {
+        succeededCount: summary.succeededCount,
+        blockedCount: summary.blockedCount,
+        timedOutCount: summary.timedOutCount,
+        pausedCount: summary.pausedCount,
+        status: finalStatus,
+      }).catch((e) => {
+        console.warn(`[WARN] Failed to finalize fill_run: ${e instanceof Error ? e.message : e}`);
+      });
+    }
+
+    const batchLogPath = join(fillsDir, `batch-fill-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+    await writeFile(batchLogPath, JSON.stringify({
+      runId,
+      mode: opts.mode,
+      status: finalStatus,
+      counts: {
+        total: interleaved.length,
+        succeeded: summary.succeededCount,
+        blocked: summary.blockedCount,
+        timedOut: summary.timedOutCount,
+        paused: summary.pausedCount,
+        cancelled: summary.cancelledCount,
+      },
+      pausedTenants: summary.pausedTenants,
+      capturesDir: join(store.directory, 'captures'),
+      reportsDir: join(store.directory, 'reports'),
+      results: summary.results,
+    }, null, 2), 'utf8');
+
+    console.log(`\n======================================================`);
+    console.log(`[FILLER COMPLETE] Status: ${finalStatus}`);
+    console.log(`Submit-visible: ${summary.succeededCount} | Blocked: ${summary.blockedCount} | Timed out: ${summary.timedOutCount} | Paused: ${summary.pausedCount} | Cancelled: ${summary.cancelledCount}`);
+    console.log(`Local batch log: ${batchLogPath}`);
+    console.log(`Private captures: ${join(store.directory, 'captures')}`);
+    console.log(`======================================================\n`);
+
+    if (summary.blockedCount > 0 || summary.timedOutCount > 0) {
+      process.exitCode = 1;
+    }
+  } finally {
+    await pool.end();
+  }
 }
 
 if (process.argv[1]?.endsWith('oracle-fill-cli.mjs')) {

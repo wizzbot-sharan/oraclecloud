@@ -118,10 +118,22 @@ async function visible(page, role, name) {
   return page.getByRole(role, { name }).isVisible().catch(() => false);
 }
 
+/** @param {Page} page */
+async function checkBlockedOrCaptcha(page) {
+  if (await page.getByText(/W4S-101|Blocked by WAF4SaaS/i).first().isVisible().catch(() => false)) {
+    throw new Error('oracle_service_error');
+  }
+  const hasHcaptcha = await page.locator('iframe[src*="hcaptcha.com"], .h-captcha, [data-hcaptcha-widget-id]').first().isVisible().catch(() => false);
+  if (hasHcaptcha || await page.getByText(/captcha|security challenge/i).first().isVisible().catch(() => false)) {
+    throw new Error('captcha_detected');
+  }
+}
+
 /** @param {Page} page @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {Array<{status:number,url:string}>} [failedResponses] @param {number} [timeoutMs] */
 async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = TRANSITION_MS) {
   const deadline = now() + timeoutMs;
   while (now() <= deadline) {
+    await checkBlockedOrCaptcha(page);
     if (isApplicationSection(page.url())) return 'section';
     const hasFormSection = await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().isVisible().catch(() => false);
     if (hasFormSection && !isEmailPage(page.url()) && !isEasyApplyPage(page.url())) return 'section';
@@ -138,7 +150,6 @@ async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = 
       }
       throw new Error('oracle_service_error');
     }
-    if (await page.getByText(/captcha|security challenge/i).first().isVisible().catch(() => false)) throw new Error('challenge');
     await sleep(250);
   }
   throw new Error('unknown_state');
@@ -224,10 +235,17 @@ async function clickApply(page, sleep) {
 
 /** @param {Page} page */
 export async function clickManualApply(page) {
-  const manualLink = page.locator('a.quick-apply-flow__manually--link').first()
+  const manualLink = page.locator('a.quick-apply-flow__manually--link, a[data-i18n-token="standard_flow_link"]').first()
     .or(page.getByRole('link', { name: /^manually$/i }).first());
   await manualLink.waitFor({ state: 'visible', timeout: STEP_MS });
-  return humanClick(page, manualLink);
+  await dismissCookieBanner(page).catch(() => {});
+  await humanClick(page, manualLink);
+  const hidden = await manualLink.waitFor({ state: 'hidden', timeout: 2000 }).then(() => true).catch(() => false);
+  if (!hidden && isEasyApplyPage(page.url())) {
+    await manualLink.evaluate((el) => {
+      if (el instanceof window.HTMLElement) el.click();
+    }).catch(() => {});
+  }
 }
 
 /** @param {Page} page */
@@ -334,6 +352,7 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: STEP_MS });
     // Allow Oracle JET to complete initial page rendering and component hydration (10s)
     await sleep(10_000);
+    await checkBlockedOrCaptcha(page);
     await dismissCookieBanner(page);
     await dismissPreEmailModal(page);
     await sleep(600);

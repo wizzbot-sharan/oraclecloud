@@ -427,15 +427,6 @@ function isOptionalTruncatedSelect(field) {
 }
 
 /**
- * Returns true when a select field has a truncated >=500-option searchable list and is required.
- * @param {any} field
- * @returns {boolean}
- */
-function isRequiredTruncatedSelect(field) {
-  return field?.type === 'select' && Array.isArray(field.options) && field.options.length >= 500 && field.required === true;
-}
-
-/**
  * Tier 1 Deterministic Fact Mapper.
  * Resolves required questions from candidate profile and resume facts.
  * EXCEPTION: Always populates Experience, Education, and Links repeatables for resume/onboarding items.
@@ -466,11 +457,11 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
       if (isExperience && candidate.workExperience?.length > 0) {
         for (const item of candidate.workExperience) {
           for (const subField of group.subFields || []) {
-            if (isOptionalTruncatedSelect(subField)) continue;
+            if (subField.required !== true) continue;
             const val = resolveRepeatableSubField('experience', subField, item);
             if (val !== null && val !== undefined) {
               resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, value: val, source: 'tier1_resume_experience', confidence: 1.0 });
-            } else if (isRequiredTruncatedSelect(subField) || subField.required) {
+            } else {
               unresolvedQuestions.push({ ...subField, entryKey: item.entryKey });
             }
           }
@@ -478,11 +469,11 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
       } else if (isEducation && candidate.education?.length > 0) {
         for (const item of candidate.education) {
           for (const subField of group.subFields || []) {
-            if (isOptionalTruncatedSelect(subField)) continue;
+            if (subField.required !== true) continue;
             const val = resolveRepeatableSubField('education', subField, item);
             if (val !== null && val !== undefined) {
               resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, value: val, source: 'tier1_resume_education', confidence: 1.0 });
-            } else if (isRequiredTruncatedSelect(subField) || subField.required) {
+            } else {
               unresolvedQuestions.push({ ...subField, entryKey: item.entryKey });
             }
           }

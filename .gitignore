@@ -10,3 +10,4 @@ screenshots/
 traces/
 videos/
 .DS_Store
+*.csv

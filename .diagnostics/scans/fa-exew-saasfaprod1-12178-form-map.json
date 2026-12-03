@@ -4,7 +4,7 @@
   "pageTitle": "Staff Software Engineer - RBGlobal Careers",
   "topology": "single-page",
   "totalSections": 1,
-  "totalFields": 28,
+  "totalFields": 26,
   "sections": [
     {
       "key": "s1",
@@ -202,7 +202,7 @@
           "key": "s1:f9"
         },
         {
-          "id": "addressLine1-19",
+          "id": "addressLine1-26",
           "name": "addressLine1",
           "label": "Address Line 1 *",
           "type": "select",
@@ -218,7 +218,7 @@
           "key": "s1:f10"
         },
         {
-          "id": "postalCode-21",
+          "id": "postalCode-28",
           "name": "postalCode",
           "label": "ZIP Code *",
           "type": "select",
@@ -234,7 +234,7 @@
           "key": "s1:f11"
         },
         {
-          "id": "city-22",
+          "id": "city-29",
           "name": "city",
           "label": "City *",
           "type": "select",
@@ -250,7 +250,7 @@
           "key": "s1:f12"
         },
         {
-          "id": "region2-23",
+          "id": "region2-30",
           "name": "region2",
           "label": "State *",
           "type": "select",
@@ -266,7 +266,7 @@
           "key": "s1:f13"
         },
         {
-          "id": "region1-24",
+          "id": "region1-31",
           "name": "region1",
           "label": "County *",
           "type": "select",
@@ -282,7 +282,7 @@
           "key": "s1:f14"
         },
         {
-          "id": "title-29",
+          "id": "title-23",
           "name": "title",
           "label": "Title",
           "type": "select",
@@ -321,7 +321,7 @@
           "key": "s1:f16"
         },
         {
-          "id": "US-STANDARD-ORA_GENDER-STANDARD-11",
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-9",
           "name": "US-STANDARD-ORA_GENDER-STANDARD",
           "label": "Gender",
           "type": "select",
@@ -342,7 +342,7 @@
           "key": "s1:f17"
         },
         {
-          "id": "addressLine2-20",
+          "id": "addressLine2-27",
           "name": "addressLine2",
           "label": "Address Line 2",
           "type": "input",
@@ -357,7 +357,7 @@
           "key": "s1:f18"
         },
         {
-          "id": "firstName-25",
+          "id": "firstName-19",
           "name": "firstName",
           "label": "First Name",
           "type": "input",
@@ -372,7 +372,7 @@
           "key": "s1:f19"
         },
         {
-          "id": "lastName-26",
+          "id": "lastName-20",
           "name": "lastName",
           "label": "Last Name",
           "type": "input",
@@ -387,7 +387,7 @@
           "key": "s1:f20"
         },
         {
-          "id": "middleNames-27",
+          "id": "middleNames-21",
           "name": "middleNames",
           "label": "Middle Name",
           "type": "input",
@@ -402,7 +402,7 @@
           "key": "s1:f21"
         },
         {
-          "id": "knownAs-28",
+          "id": "knownAs-22",
           "name": "knownAs",
           "label": "Preferred First Name",
           "type": "input",
@@ -417,7 +417,7 @@
           "key": "s1:f22"
         },
         {
-          "id": "email-30",
+          "id": "email-24",
           "name": "email",
           "label": "Email Address",
           "type": "email",
@@ -432,21 +432,6 @@
           "key": "s1:f23"
         },
         {
-          "id": "attachment-upload-4",
-          "name": "attachment-upload",
-          "label": "Upload Resume",
-          "type": "file",
-          "context": {
-            "sectionTitle": "Job application form",
-            "heading": "Resume/CV"
-          },
-          "required": false,
-          "locatorHints": {
-            "selector": "[name=\"attachment-upload\"]"
-          },
-          "key": "s1:f24"
-        },
-        {
           "id": "attachment-upload-5",
           "name": "attachment-upload",
           "label": "Upload Cover Letter",
@@ -459,7 +444,7 @@
           "locatorHints": {
             "selector": "[name=\"attachment-upload\"]"
           },
-          "key": "s1:f25"
+          "key": "s1:f24"
         },
         {
           "id": "dq-option-4",
@@ -474,22 +459,7 @@
           "locatorHints": {
             "selector": "[name=\"dq-option-4\"]"
           },
-          "key": "s1:f26"
-        },
-        {
-          "id": "I agree to receive  marketing communications",
-          "name": "I agree to receive  marketing communications",
-          "label": "I agree to receive marketing communications",
-          "type": "checkbox",
-          "context": {
-            "sectionTitle": "Job application form",
-            "heading": "Voluntary Self-Identification of Disability"
-          },
-          "required": false,
-          "locatorHints": {
-            "selector": ".input-row__control-item:has(input[type=\"checkbox\"])"
-          },
-          "key": "s1:f27"
+          "key": "s1:f25"
         },
         {
           "id": "fullName-6",
@@ -504,7 +474,7 @@
           "locatorHints": {
             "selector": "[name=\"fullName\"]"
           },
-          "key": "s1:f28"
+          "key": "s1:f26"
         }
       ],
       "conditionalBranches": [
@@ -2028,5 +1998,5 @@
       "hasNextButton": false
     }
   ],
-  "scannedAt": "2026-11-30T13:41:29.504Z"
+  "scannedAt": "2026-12-02T11:03:05.149Z"
 }

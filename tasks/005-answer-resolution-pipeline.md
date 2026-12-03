@@ -103,5 +103,15 @@ Status: DRAFT
   2. `src/resolution/deterministic-mapper.mjs`: Added August (`08`) default month for year-only Education end dates, `deriveEducationStartDate()` (`endYear - 2` for Master's, `endYear - 4` for Bachelor's, month `08`), and surfaced all missing required Experience/Education repeatable sub-fields in `unresolvedQuestions`.
 - **Verification:** `corepack pnpm verify` passed (`21/21` test files, `195/195` tests). Live `resolve` + `fill:dry-run --headed` on `job_415` (`fa-evmr-saasfaprod1|42147`) completed cleanly with `submit_visible` (`59` filled, `48` prefilled, `17` skipped, `1` unmapped live, `error: null`).
 
+### Completed (2026-12-02 — Multi-client batch resolution & DB-backed viewer)
+- **Plan:** [2026-12-02-multi-client-batch-resolution.md](../docs/superpowers/plans/2026-12-02-multi-client-batch-resolution.md).
+- **Changes completed:**
+  1. `sql/003_create_resolved_answers.sql`: Added `public.resolved_answers` (unique `(job_key, applywizz_id)`, `answers`, `unresolved_questions`, `tier_summary`, `status`, owner-applied per ADR-047).
+  2. `src/resolution/resolved-answers-store.mjs` + `test/resolution/resolved-answers-store.test.ts`: Implemented DB upserts, `listResolvedAnswers`, `getResolvedAnswerSet` (with stale `scan_digest` detection), and `updateResolvedAnswerSetInPlace` (updates the same row, flips `status` to `'ready'` when no unresolved questions remain, and upserts changed non-repeatable fields into `public.question_bank` with `source='manual'`, `confidence=1.0`).
+  3. `src/resolution/batch-resolver.mjs` + `test/resolution/batch-resolver.test.ts`: Implemented client-grouped cross-URL resolution (`getLinkedPairsForResolution`, `deduplicateTier3Questions`, `resolveClientBatch` with `35`-question Tier 3 chunking, and `resolveLinkedBatch`).
+  4. `scripts/resolve-cli.mjs` & `scripts/oracle-scan-cli.mjs`: Added `--job-key`, `--range`, `--client`, `--all-pending`, `--force`, `--dry-run` on `resolve`, plus `--resolve` chaining on `scan`.
+  5. `scripts/serve-viewer.mjs` & `tools/form-viewer/index.html` + `test/viewer.test.ts`: Added DB-first `/api/scans` and `/api/resolved-answers` (`GET`/`PUT`) endpoints, Resolved Answer Sets selector, `[UNRESOLVED]` highlighting, and in-place Save.
+- **Required-only Experience/Education sub-fields & client-sync throttling (2026-12-02):** Updated `src/resolution/deterministic-mapper.mjs` to skip optional (`required !== true`) sub-fields inside Experience and Education cards (`53/53` resolution tests passing), and updated `src/clients/client-sync.mjs` + `scripts/sync-clients.mjs` to process `5` clients per batch with a `1000ms` pause (`4/4` tests passing).
+
 ### Next action
-Verify remaining Milestone 1 postings (`job_414`, `job_416`) if needed, or obtain owner approval for Milestone 2.
+Run `corepack pnpm resolve --range ...` to populate `resolved_answers` with the streamlined required-only Experience/Education mapping, or optionally add Tier 3B JudgeLM (`claude-sonnet-5-5`) for `needs_review` leftovers.

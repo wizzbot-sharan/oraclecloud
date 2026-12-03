@@ -1,0 +1,110 @@
+1. Oracle Pipeline & Data Commands (package.json)                 
+                                                                    
+   Command      │ Underlying Script │ Purpose & Key Flags
+  ──────────────┼───────────────────┼───────────────────────────────
+   corepack     │ scripts/sync-clie │ Syncs active clients from
+   pnpm         │ nts.mjs           │ upstream APIs into Postgres 
+   sync:clients │                   │ (--dry-run, --limit <n>).
+   corepack     │ scripts/sync-jobs │ Syncs unmapped oracle_jobs
+   pnpm         │ .mjs              │ rows to canonical jobs
+   sync:jobs    │                   │ job_keys (--dry-run, --limit
+                │                   │ <n>).
+   corepack     │ scripts/oracle-lo │ Tests Oracle login + Zoho OTP
+   pnpm         │ gin-smoke.mjs     │ flow up to /apply/section/1 
+   login:smoke  │                   │ (--csv <path>, --limit <n>,
+                │                   │ or positional <url>
+                │                   │ [<senderDomain>]).
+   corepack     │ scripts/oracle-sc │ Scans an Oracle posting into
+   pnpm scan    │ an-cli.mjs        │ .diagnostics/scans/<slug>-
+                │                   │ form-map.json and upserts to
+                │                   │ DB if DATABASE_URL is set (--
+                │                   │ url <url>, --job-key <key>, -
+                │                   │ -headed).
+   corepack     │ scripts/resolve-c │ Runs 4-tier answer resolution
+   pnpm resolve │ li.mjs            │ for a client + posting and
+                │                   │ saves an Answer Set (--client
+                │                   │ <applywizz_id>, --url <url>
+                │                   │ or --job-key <key>, --
+                │                   │ offline).
+   corepack     │ scripts/oracle-fi │ Dry-run fills a posting up to
+   pnpm         │ ll-cli.mjs        │ the visible Submit button
+   fill:dry-run │                   │ without submitting (--answer-
+                │                   │ set <id>, --url <url>, --
+                │                   │ client <applywizz_id>, --
+                │                   │ headed).
+   corepack     │ scripts/serve-vie │ Starts the local Form Viewer
+   pnpm viewer  │ wer.mjs           │ server (default port 3333 or
+                │                   │ VIEWER_PORT) to inspect scan
+                │                   │ maps and answer sets.
+  ──────                                                            
+  2. Diagnostics & DOM Probing Commands (package.json)              
+                                                                    
+   Command           │ Underlying Script  │ Purpose
+  ───────────────────┼────────────────────┼─────────────────────────
+   corepack pnpm     │ scripts/oracle-dom │ Probes sample Oracle
+   probe:dom         │ -probe.mjs         │ postings to inspect DOM
+                     │                    │ tags, groupings,
+                     │                    │ fields, and validation
+                     │                    │ blockers.
+   corepack pnpm     │ scripts/oracle-int │ Probes interactive
+   probe:interactive │ eractive-probe.mjs │ conditional branches,
+                     │                    │ dropdown options, and
+                     │                    │ repeatable groups on
+                     │                    │ target postings.
+  ──────                                                            
+  3. Quality, Verification & Git Hook Commands (package.json)       
+                                                                    
+   Command           │ Underlying Script   │ Purpose
+  ───────────────────┼─────────────────────┼────────────────────────
+   corepack pnpm     │ eslint . && tsc --  │ Full local/CI
+   verify            │ noEmit && vitest    │ verification suite
+                     │ run && secretlint   │ (lint, typecheck, unit
+                     │ "**/*" && node      │ tests, secret scan,
+                     │ scripts/check-      │ doc status check,
+                     │ docs.mjs && node    │ tracked-path guard).
+                     │ scripts/check-      │
+                     │ tracked.mjs         │
+   corepack pnpm     │ eslint .            │ Runs ESLint across the
+   lint              │                     │ repo.
+   corepack pnpm     │ tsc --noEmit        │ Runs strict TypeScript
+   typecheck         │                     │ typechecking.
+   corepack pnpm     │ vitest run          │ Runs the Vitest unit
+   test              │                     │ test suite.
+   corepack pnpm     │ secretlint "**/*"   │ Scans files for known
+   secrets           │                     │ secret patterns.
+   corepack pnpm     │ scripts/check-docs. │ Verifies required
+   docs:check        │ mjs                 │ Status: DRAFT /
+                     │                     │ APPROVED headers on
+                     │                     │ project docs.
+   corepack pnpm     │ scripts/check-track │ Guards against tracked
+   paths:check       │ ed.mjs              │ .env or browser
+                     │                     │ artifact paths.
+   corepack pnpm     │ scripts/prove-enfor │ Runs negative-test
+   prove:enforcement │ cement.mjs          │ proofs for enforcement
+                     │                     │ hooks/checks (run
+                     │                     │ separately from
+                     │                     │ verify).
+   corepack pnpm     │ node scripts/check- │ Pre-commit check
+   precommit         │ staged.mjs &&       │ invoked via Husky
+                     │ secretlint "**/*"   │ (scripts/check-staged.
+                     │                     │ mjs).
+   corepack pnpm     │ husky               │ Installs Husky Git
+   prepare           │                     │ hooks on pnpm install.
+  ──────                                                            
+  4. Standalone Scripts (Not in package.json)                       
+                                                                    
+  Run directly with node:                                           
+                                                                    
+  • node scripts/capture-posting.mjs [--url <url>] — Captures visual
+  audit/screenshots of an Oracle posting into .                     
+  diagnostics/audit/<slug>/ (scripts/capture-posting.mjs).          
+  • node scripts/seed-phone-country-codes.mjs — Seeds the 245 Oracle
+  phone country code dropdown options                               
+  (scripts/seed-phone-country-codes.mjs).                           
+  ──────                                                            
+  5. Repo Chat Keywords (AGENTS.md / STATE.md)                      
+                                                                    
+  • save state — Instructs the agent to update STATE.md and task-   
+  status handoffs (after approval of the change set).               
+  • next — Stage-gate confirmation used in docs/INTERVIEW_LOG.md to 
+  advance between gated stages.     

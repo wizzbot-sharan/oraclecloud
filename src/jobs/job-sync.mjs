@@ -312,3 +312,342 @@ export async function syncOracleJobs(dbClient, options = {}) {
     assignments
   };
 }
+
+/**
+ * Extracts numeric suffix from a `job_<N>` key, or null if non-matching.
+ * @param {string} jobKey
+ * @returns {number|null}
+ */
+function jobKeyNumber(jobKey) {
+  const m = typeof jobKey === 'string' ? jobKey.trim().match(/^job_(\d+)$/) : null;
+  return m && m[1] ? Number.parseInt(m[1], 10) : null;
+}
+
+/**
+ * Derives a normalized lowercase tenant hostname from a job row.
+ * @param {{ tenant_host?: string | null, job_url: string }} row
+ * @returns {string}
+ */
+function resolveTenantHost(row) {
+  if (row.tenant_host && String(row.tenant_host).trim()) {
+    return String(row.tenant_host).trim().toLowerCase();
+  }
+  try {
+    return new globalThis.URL(row.job_url).hostname.toLowerCase();
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
+ * Parses a job_key range string like `job_100..job_150`.
+ * @param {string} rangeStr
+ * @returns {{ startNum: number, endNum: number }}
+ */
+export function parseJobKeyRange(rangeStr) {
+  const match = typeof rangeStr === 'string' ? rangeStr.trim().match(/^job_(\d+)\.\.job_(\d+)$/) : null;
+  if (!match || !match[1] || !match[2]) {
+    throw new Error(`invalid_job_range: ${rangeStr}`);
+  }
+  const startNum = Number.parseInt(match[1], 10);
+  const endNum = Number.parseInt(match[2], 10);
+  if (startNum > endNum) {
+    throw new Error(`invalid_job_range: ${rangeStr}`);
+  }
+  return { startNum, endNum };
+}
+
+/**
+ * Fetches jobs within a numeric `job_<N>..job_<M>` range, sorted numerically.
+ * Excludes jobs already present in `public.form_templates` unless `force` is true.
+ * @param {any} dbClient
+ * @param {string} rangeStr
+ * @param {{ force?: boolean }} [options]
+ * @returns {Promise<Array<{ jobKey: string, jobUrl: string, tenantHost: string }>>}
+ */
+export async function getJobsByRange(dbClient, rangeStr, options = {}) {
+  if (!dbClient) throw new Error('dbClient is required');
+  const { startNum, endNum } = parseJobKeyRange(rangeStr);
+  const force = Boolean(options.force);
+
+  const res = await dbClient.query(`
+    SELECT j.job_key, j.job_url, j.tenant_host, (ft.job_key IS NOT NULL) AS has_template
+    FROM public.jobs j
+    LEFT JOIN public.form_templates ft ON ft.job_key = j.job_key
+    WHERE j.job_key ~ '^job_[0-9]+$'
+      AND j.job_url IS NOT NULL
+  `);
+
+  return res.rows
+    .map((/** @type {any} */ row) => ({ row, num: jobKeyNumber(row.job_key) }))
+    .filter((/** @type {any} */ entry) => {
+      if (entry.num === null || entry.num < startNum || entry.num > endNum) return false;
+      if (!force && entry.row.has_template) return false;
+      return true;
+    })
+    .sort((/** @type {any} */ a, /** @type {any} */ b) => a.num - b.num)
+    .map((/** @type {any} */ entry) => ({
+      jobKey: entry.row.job_key,
+      jobUrl: entry.row.job_url,
+      tenantHost: resolveTenantHost(entry.row),
+    }));
+}
+
+/**
+ * Fetches jobs that do not yet have a row in `public.form_templates`.
+ * @param {any} dbClient
+ * @param {{ limit?: number, skipFailed?: boolean }} [options]
+ * @returns {Promise<Array<{ jobKey: string, jobUrl: string, tenantHost: string }>>}
+ */
+export async function getUnscannedJobs(dbClient, options = {}) {
+  if (!dbClient) throw new Error('dbClient is required');
+  const limit = typeof options.limit === 'number' && options.limit > 0 ? Math.floor(options.limit) : null;
+  const skipFailed = Boolean(options.skipFailed);
+
+  const failedExclusion = skipFailed
+    ? `AND NOT EXISTS (
+         SELECT 1 FROM public.scan_run_items sri
+         WHERE sri.job_key = j.job_key
+           AND sri.status IN ('failed', 'timed_out', 'paused_tenant')
+       )`
+    : '';
+
+  const sql = `
+    SELECT j.job_key, j.job_url, j.tenant_host
+    FROM public.jobs j
+    LEFT JOIN public.form_templates ft ON ft.job_key = j.job_key
+    WHERE ft.job_key IS NULL
+      AND j.job_url IS NOT NULL
+      ${failedExclusion}
+    ORDER BY
+      CASE WHEN j.job_key ~ '^job_[0-9]+$' THEN substring(j.job_key FROM 5)::INTEGER ELSE 2147483647 END ASC,
+      j.job_key ASC
+    ${limit ? 'LIMIT $1' : ''}
+  `;
+
+  const res = limit ? await dbClient.query(sql, [limit]) : await dbClient.query(sql);
+
+  return res.rows
+    .map((/** @type {any} */ row) => ({
+      jobKey: row.job_key,
+      jobUrl: row.job_url,
+      tenantHost: resolveTenantHost(row),
+      num: jobKeyNumber(row.job_key) ?? Number.MAX_SAFE_INTEGER,
+    }))
+    .sort((/** @type {any} */ a, /** @type {any} */ b) => a.num - b.num || a.jobKey.localeCompare(b.jobKey))
+    .map((/** @type {any} */ entry) => ({ jobKey: entry.jobKey, jobUrl: entry.jobUrl, tenantHost: entry.tenantHost }));
+}
+
+/**
+ * Inserts a new batch row in `public.scan_runs`.
+ * @param {any} dbClient
+ * @param {{ runId: string, mode: string, argsSummary?: string, workersCount: number, totalJobs: number }} run
+ */
+export async function createScanRun(dbClient, run) {
+  if (!dbClient) throw new Error('dbClient is required');
+  await dbClient.query(`
+    INSERT INTO public.scan_runs (run_id, mode, args_summary, workers_count, total_jobs, status, started_at)
+    VALUES ($1, $2, $3, $4, $5, 'running', now())
+  `, [run.runId, run.mode, run.argsSummary || null, run.workersCount, run.totalJobs]);
+}
+
+/**
+ * Inserts a per-job item outcome into `public.scan_run_items`.
+ * @param {any} dbClient
+ * @param {{
+ *   runId: string,
+ *   jobKey?: string | null,
+ *   jobUrl: string,
+ *   tenantHost: string,
+ *   workerIndex: number,
+ *   status: string,
+ *   errorCode?: string | null,
+ *   errorMessage?: string | null,
+ *   durationMs?: number | null,
+ *   startedAt?: Date,
+ *   finishedAt?: Date
+ * }} item
+ */
+export async function recordScanRunItem(dbClient, item) {
+  if (!dbClient) throw new Error('dbClient is required');
+  await dbClient.query(`
+    INSERT INTO public.scan_run_items (
+      run_id, job_key, job_url, tenant_host, worker_index, status,
+      error_code, error_message, duration_ms, started_at, finished_at
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+  `, [
+    item.runId,
+    item.jobKey || null,
+    item.jobUrl,
+    item.tenantHost,
+    item.workerIndex,
+    item.status,
+    item.errorCode || null,
+    item.errorMessage || null,
+    typeof item.durationMs === 'number' ? Math.round(item.durationMs) : null,
+    item.startedAt || new Date(),
+    item.finishedAt || new Date(),
+  ]);
+}
+
+/**
+ * Marks a batch row in `public.scan_runs` as finished with summary counts.
+ * @param {any} dbClient
+ * @param {string} runId
+ * @param {{ succeededCount: number, failedCount: number, pausedCount: number, status: string }} summary
+ */
+export async function finishScanRun(dbClient, runId, summary) {
+  if (!dbClient) throw new Error('dbClient is required');
+  await dbClient.query(`
+    UPDATE public.scan_runs
+    SET succeeded_count = $2,
+        failed_count = $3,
+        paused_count = $4,
+        status = $5,
+        finished_at = now()
+    WHERE run_id = $1
+  `, [runId, summary.succeededCount, summary.failedCount, summary.pausedCount, summary.status]);
+}
+
+/**
+ * Parses an RFC-4180 CSV string (supporting UTF-8 BOM, CRLF, and quoted commas/quotes)
+ * into an array of header-keyed objects.
+ * @param {string} csvText
+ * @returns {Array<Record<string, string>>}
+ */
+export function parseCsvRows(csvText) {
+  const clean = String(csvText || '').replace(/^\uFEFF/, '');
+  /** @type {string[][]} */
+  const records = [];
+  /** @type {string[]} */
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < clean.length; i += 1) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (clean[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && clean[i + 1] === '\n') i += 1;
+      row.push(field);
+      if (row.some(cell => cell.trim() !== '')) records.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    if (row.some(cell => cell.trim() !== '')) records.push(row);
+  }
+
+  if (records.length === 0) return [];
+  const headers = (records[0] || []).map(h => h.trim());
+  /** @type {Array<Record<string, string>>} */
+  const out = [];
+  for (let r = 1; r < records.length; r += 1) {
+    const cells = records[r] || [];
+    /** @type {Record<string, string>} */
+    const obj = {};
+    for (let c = 0; c < headers.length; c += 1) {
+      const h = headers[c];
+      if (h) obj[h] = (cells[c] ?? '').trim();
+    }
+    out.push(obj);
+  }
+  return out;
+}
+
+/**
+ * Imports new `(applywizz_id, job_url)` rows from CSV text into `public.oracle_jobs`.
+ * Existing pairs in `public.oracle_jobs` and duplicate rows within the CSV are skipped.
+ *
+ * @param {any} dbClient
+ * @param {string} csvText
+ * @param {{ dryRun?: boolean }} [options]
+ */
+export async function importOracleJobsCsv(dbClient, csvText, options = {}) {
+  if (!dbClient) throw new Error('dbClient is required');
+  const dryRun = Boolean(options.dryRun);
+  const parsedRows = parseCsvRows(csvText);
+
+  const existingRes = await dbClient.query('SELECT applywizz_id, job_url FROM public.oracle_jobs');
+  const seen = new Set();
+  for (const r of existingRes.rows || []) {
+    if (r.applywizz_id && r.job_url) {
+      seen.add(`${String(r.applywizz_id).trim().toLowerCase()}|${String(r.job_url).trim()}`);
+    }
+  }
+
+  /** @type {Array<{ companyName: string | null, jobUrl: string, score: number | null, clientName: string | null, applywizzId: string }>} */
+  const toInsert = [];
+  let skippedExistingCount = 0;
+  let skippedInvalidCount = 0;
+
+  for (const row of parsedRows) {
+    const jobUrl = (row.job_url || '').trim();
+    const applywizzId = (row.applywizz_id || '').trim();
+    if (!jobUrl || !applywizzId) {
+      skippedInvalidCount += 1;
+      continue;
+    }
+    const key = `${applywizzId.toLowerCase()}|${jobUrl}`;
+    if (seen.has(key)) {
+      skippedExistingCount += 1;
+      continue;
+    }
+    seen.add(key);
+
+    const scoreRaw = row.score !== undefined && row.score !== '' ? Number(row.score) : NaN;
+    toInsert.push({
+      companyName: row.company_name || null,
+      jobUrl,
+      score: Number.isFinite(scoreRaw) ? scoreRaw : null,
+      clientName: row.client_name || null,
+      applywizzId,
+    });
+  }
+
+  if (!dryRun && toInsert.length > 0) {
+    await dbClient.query('BEGIN');
+    try {
+      for (const item of toInsert) {
+        await dbClient.query(`
+          INSERT INTO public.oracle_jobs (company_name, job_url, score, client_name, applywizz_id)
+          VALUES ($1, $2, $3, $4, $5)
+        `, [item.companyName, item.jobUrl, item.score, item.clientName, item.applywizzId]);
+      }
+      await dbClient.query('COMMIT');
+    } catch (err) {
+      await dbClient.query('ROLLBACK');
+      throw err;
+    }
+  }
+
+  return {
+    totalCsvRows: parsedRows.length,
+    skippedExistingCount,
+    skippedInvalidCount,
+    insertedCount: toInsert.length,
+  };
+}

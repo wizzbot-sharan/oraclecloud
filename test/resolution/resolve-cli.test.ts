@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { main } from '../../scripts/resolve-cli.mjs';
+import { main, parseResolveCliArgs } from '../../scripts/resolve-cli.mjs';
 import { resolveTarget } from '../../scripts/oracle-scan-cli.mjs';
 
 describe('Resolve CLI', () => {
@@ -9,8 +9,8 @@ describe('Resolve CLI', () => {
 
     expect(output.answerSetId).toBeDefined();
     expect(output.answerSetId.length).toBe(36); // UUID
-    expect(output.result.breakdown.tier1Count).toBeGreaterThan(20);
-    expect(output.result.answers.length).toBeGreaterThan(20);
+    expect(output.result.breakdown.tier1Count).toBeGreaterThan(10);
+    expect(output.result.answers.length).toBeGreaterThan(10);
   });
 
   it('defaults ANTHROPIC_MODEL to claude-haiku-5-5 when unset', async () => {
@@ -71,5 +71,40 @@ describe('Resolve CLI', () => {
 
   it('throws usage_url_or_job_key_required in oracle-scan-cli when no target flag is passed', async () => {
     await expect(resolveTarget([])).rejects.toThrow('usage_url_or_job_key_required');
+  });
+
+  it('parses batch resolve CLI modes (--range, --all-pending, --client, --job-key)', () => {
+    expect(parseResolveCliArgs(['--range', 'job_410..job_415', '--force'])).toEqual({
+      mode: 'range',
+      clientId: undefined,
+      jobKey: undefined,
+      range: 'job_410..job_415',
+      url: undefined,
+      force: true,
+      dryRun: false,
+      offline: false,
+    });
+
+    expect(parseResolveCliArgs(['--all-pending', '--dry-run'])).toEqual({
+      mode: 'all_pending',
+      clientId: undefined,
+      jobKey: undefined,
+      range: undefined,
+      url: undefined,
+      force: false,
+      dryRun: true,
+      offline: false,
+    });
+
+    expect(parseResolveCliArgs(['--client', 'AWL-123', '--job-key', 'job_413'])).toEqual({
+      mode: 'job_key',
+      clientId: 'AWL-123',
+      jobKey: 'job_413',
+      range: undefined,
+      url: undefined,
+      force: false,
+      dryRun: false,
+      offline: false,
+    });
   });
 });

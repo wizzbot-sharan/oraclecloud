@@ -206,4 +206,75 @@ describe('email field locator', () => {
     expect(page.url()).toContain('/apply/section/1');
     await page.close();
   }, 15000);
+
+  it('clicks standard_flow_link manually on /easy-apply even if an initial mouse click is intercepted', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://emvo.example.test/hcmUI/CandidateExperience/en/sites/CX_3002/job/4790';
+    await page.route('https://emvo.example.test/**', async route => {
+      const reqUrl = route.request().url();
+      if (reqUrl.endsWith('/apply/section/1')) {
+        await route.fulfill({ contentType: 'text/html', body: '<h1>Job application form</h1><form><input aria-label="First Name"></form>' });
+      } else if (reqUrl.endsWith('/easy-apply/email')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `<main><label for="primary-email-0">What's your email?</label><input id="primary-email-0" name="primary-email" type="email"><button type="button" onclick="location.href='${baseUrl}/easy-apply'">Next</button></main>`,
+        });
+      } else if (reqUrl.endsWith('/easy-apply')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `
+            <main>
+              <h1>Let's make this quick</h1>
+              <p>You can also <a class="quick-apply-flow__manually--link" href="#" data-i18n-token="standard_flow_link" onclick="event.preventDefault(); if (!event.isTrusted) location.href='${baseUrl}/apply/section/1';">manually</a> fill out your application.</p>
+            </main>
+          `,
+        });
+      } else {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `<main><button type="button" onclick="location.href='${baseUrl}/easy-apply/email'">Apply</button></main>`,
+        });
+      }
+    });
+
+    const mockFetch = async () => new Response(JSON.stringify({ accountId: 'a', messages: [] }), { status: 200 });
+    await loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, sleep: async () => {} });
+    expect(page.url()).toContain('/apply/section/1');
+    await page.close();
+  }, 15000);
+
+  it('fails fast with oracle_service_error on WAF4SaaS W4S-101 block page', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://waf.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/99';
+    await page.route('https://waf.example.test/**', async route => {
+      await route.fulfill({
+        contentType: 'text/html',
+        body: '<h1>W4S-101: Blocked by WAF4SaaS</h1><p>RequestId:abc123</p>',
+      });
+    });
+    await expect(loginPhase({ page, url: baseUrl, email: 'test@example.test', sleep: async () => {} })).rejects.toThrow('oracle_service_error');
+    await page.close();
+  }, 15000);
+
+  it('fails fast with captcha_detected when hCaptcha widget appears after Next', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://cap.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/99';
+    await page.route('https://cap.example.test/**', async route => {
+      const reqUrl = route.request().url();
+      if (reqUrl.endsWith('/apply/email')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `<main><label for="primary-email-0">Email Address</label><input id="primary-email-0" name="primary-email" type="email"><button type="button" onclick="document.body.insertAdjacentHTML('beforeend', '<div class=\\'h-captcha\\'><iframe src=\\'https://newassets.hcaptcha.com/captcha/v1/test\\'></iframe></div>')">Next</button></main>`,
+        });
+      } else {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `<main><button type="button" onclick="location.href='${baseUrl}/apply/email'">Apply</button></main>`,
+        });
+      }
+    });
+    const mockFetch = async () => new Response(JSON.stringify({ accountId: 'a', messages: [] }), { status: 200 });
+    await expect(loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, sleep: async () => {} })).rejects.toThrow('captcha_detected');
+    await page.close();
+  }, 15000);
 });

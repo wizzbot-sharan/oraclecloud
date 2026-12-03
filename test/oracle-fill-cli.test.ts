@@ -1,7 +1,11 @@
 // Status: DRAFT
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
-import { runDryRunOnPage, resolveFillIdentity } from '../scripts/oracle-fill-cli.mjs';
+import { runDryRunOnPage, resolveFillIdentity, parseFillCliArgs, prepareFileAnswers } from '../scripts/oracle-fill-cli.mjs';
+import { createTestAnswerStore } from '../src/oracle/test-answer-store.mjs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const field = (key: string, label: string) => ({ key, label, type: 'text', required: true, context: { sectionTitle: label === 'First Name' ? 'Identity' : 'Experience', heading: label === 'First Name' ? 'Identity' : 'Experience' }, locatorHints: { selector: '[name="old"]' } });
 const scanMap = { sections: [
@@ -93,5 +97,66 @@ describe('terminal dry-run traversal', () => {
     const report = await runDryRunOnPage(page, scanMap, { answerSetId: 'dummy', postingKey: 'test|1', answers: [{ questionKey: 's1:f1', value: 'Ana' }, { questionKey: 's2:f1', value: 'Dev' }] }, store, { humanPace: true, sectionWaitMs: 50 });
     expect(report.status).toBe('submit_visible');
     expect(await page.locator('[name="role"]').inputValue()).toBe('Dev');
+  });
+
+  it('parses all 3 fill CLI modes (--answer-set, --client + --job-key|--url, --range)', () => {
+    expect(parseFillCliArgs(['--answer-set', 'as-1', '--url', 'https://a.example/job/1'])).toEqual({
+      mode: 'answer_set',
+      answerSetId: 'as-1',
+      url: 'https://a.example/job/1',
+      clientId: undefined,
+      jobKey: undefined,
+      range: undefined,
+      workers: 1,
+      headed: false,
+      force: false,
+      dryRun: false,
+    });
+
+    expect(parseFillCliArgs(['--client', 'AWL-1', '--job-key', 'job_413', '--headed'])).toEqual({
+      mode: 'client_job',
+      answerSetId: undefined,
+      url: undefined,
+      clientId: 'AWL-1',
+      jobKey: 'job_413',
+      range: undefined,
+      workers: 1,
+      headed: true,
+      force: false,
+      dryRun: false,
+    });
+
+    expect(parseFillCliArgs(['--range', 'job_410..job_415', '--dry-run', '--force'])).toEqual({
+      mode: 'range',
+      answerSetId: undefined,
+      url: undefined,
+      clientId: undefined,
+      jobKey: undefined,
+      range: 'job_410..job_415',
+      workers: 3,
+      headed: false,
+      force: true,
+      dryRun: true,
+    });
+
+    expect(() => parseFillCliArgs(['--headed'])).toThrow('usage_fill_target_required');
+  });
+
+  it('prepareFileAnswers downloads into store.directory so resolveFile succeeds', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'fill-prep-'));
+    try {
+      const store = createTestAnswerStore({ directory: dir, scanDirectory: join(process.cwd(), '.diagnostics', 'scans') });
+      const mockFetch = async () => new Response('%PDF-1.4\nsynthetic', { status: 200, headers: { 'content-type': 'application/pdf' } });
+      const prepared = await prepareFileAnswers(
+        [{ questionKey: 's1:f32', value: { sourceUrl: 'https://bucket.s3.us-east-1.amazonaws.com/resume.pdf' } }],
+        store.directory,
+        mockFetch as unknown as typeof fetch
+      );
+      expect(prepared).toHaveLength(1);
+      const resolved = await store.resolveFile(prepared[0].value.fileRef);
+      expect(resolved.filename).toBe('resume.pdf');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

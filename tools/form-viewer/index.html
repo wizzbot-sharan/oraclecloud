@@ -424,6 +424,18 @@
     <div id="statusBadge" style="font-weight: 600;">Loading scans...</div>
   </div>
   <div class="section-card" style="padding:18px">
+    <div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border-color)">
+      <div style="font-weight:700;margin-bottom:8px">Resolved Answer Sets (DB)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="resolvedStatusFilter" class="form-control" style="max-width:170px">
+          <option value="needs_review">Needs Review</option>
+          <option value="ready">Ready</option>
+          <option value="all">All</option>
+        </select>
+        <select id="resolvedSetSelect" class="form-control" style="max-width:420px"><option value="">No DB resolved sets</option></select>
+        <button id="loadResolvedSet" class="btn-cancel" type="button">Load resolved set</button>
+      </div>
+    </div>
     <label class="form-label" for="testClientKey">Test client key</label>
     <input id="testClientKey" class="form-control" value="test-client" pattern="[A-Za-z0-9_-]+" style="max-width:300px">
     <button id="saveAnswerSet" class="btn-save" style="margin-top:12px">Save dummy answers</button>
@@ -470,6 +482,7 @@ let currentSectionIdx = 0;
 let showMetadata = false;
 const answerDrafts = new Map();
 const repeaterEntries = new Map();
+const unresolvedKeysByPosting = new Map();
 let activeRepeater = null;
 let activeEntryKey = null;
 const draftKey = () => scans[currentPosting]?.scanFile;
@@ -492,6 +505,8 @@ function renderField(field, entryKey) {
   const label = escapeHtml(field.label || field.name || 'Unlabeled field');
   const type = String(field.type || 'unknown');
   const required = field.required && !/\*\s*$/.test(String(field.label || '')) ? '<span class="required-star">*</span>' : '';
+  const isUnresolved = unresolvedKeysByPosting.get(draftKey())?.has(field.key);
+  const unresolvedBadge = isUnresolved ? ' <span style="display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700">UNRESOLVED</span>' : '';
   const context = field.context || {};
   const metadata = `<div class="field-meta"><strong>scan key:</strong> ${escapeHtml(field.key || 'legacy scan')} | <strong>Oracle name:</strong> ${name} | <strong>type:</strong> ${escapeHtml(type)} | <strong>required:</strong> ${Boolean(field.required)} | <strong>section:</strong> ${escapeHtml(context.sectionTitle || 'unknown')} | <strong>heading:</strong> ${escapeHtml(context.heading || 'none captured')}</div>`;
   const options = Array.isArray(field.options) ? field.options : [];
@@ -525,7 +540,7 @@ function renderField(field, entryKey) {
     const inputType = ['email', 'url', 'tel', 'number'].includes(type) ? type : 'text';
     control = `<input type="${inputType}" class="form-control" ${data} value="${escapeHtml(value || '')}">`;
   }
-  return `<div class="form-group"><label class="form-label">${label} ${required}</label>${control}${metadata}</div>`;
+  return `<div class="form-group" ${isUnresolved ? 'style="padding:10px;border:1px solid #fca5a5;border-radius:6px;background:#fffbfb"' : ''}><label class="form-label">${label} ${required}${unresolvedBadge}</label>${control}${metadata}</div>`;
 }
 
 function renderStepTrain() {
@@ -672,14 +687,69 @@ document.getElementById('saveAnswerSet').onclick = async () => {
   const status = document.getElementById('saveStatus');
   status.textContent = 'Saving...';
   try {
-    if (scans[currentPosting]?.readOnlySnapshot) throw new Error('Select a current scan to save a new answer set');
+    const activePosting = scans[currentPosting];
+    if (activePosting?.readOnlySnapshot) throw new Error('Select a current scan to save a new answer set');
     validateDraftAnswers();
+    if (activePosting?.resolvedAnswerId) {
+      const response = await fetch(`/api/resolved-answers/${encodeURIComponent(activePosting.resolvedAnswerId)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers: answers() }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'update_failed');
+      const nextUnresolved = new Set((result.record?.unresolved_questions || []).map(q => q.key || q.questionKey).filter(Boolean));
+      unresolvedKeysByPosting.set(draftKey(), nextUnresolved);
+      renderSection();
+      status.textContent = `Updated resolved answer set ${activePosting.resolvedAnswerId} (status: ${result.record?.status}, ${result.bankUpsertsCount} question_bank updates).`;
+      await loadResolvedList();
+      return;
+    }
     const response = await fetch('/api/test-answer-sets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testClientKey: document.getElementById('testClientKey').value, scanFile: draftKey(), answers: answers() }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'save_failed');
     const unanswered = scans[currentPosting].sections.flatMap(section => section.fields || []).filter(field => field.required && !answers().some(answer => answer.questionKey === field.key));
     status.textContent = `Saved answer set ${result.answerSetId}. ${answers().length} answers. ${unanswered.length} captured required fields unanswered. Copy this ID for the terminal run.`;
   } catch (error) { status.textContent = `Save failed: ${error.message}`; }
+};
+async function loadResolvedList() {
+  const select = document.getElementById('resolvedSetSelect');
+  const filter = document.getElementById('resolvedStatusFilter').value;
+  try {
+    const response = await fetch(`/api/resolved-answers?status=${encodeURIComponent(filter)}`, { cache: 'no-store' });
+    if (!response.ok) return;
+    const rows = await response.json();
+    select.innerHTML = rows.length
+      ? rows.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.applywizz_id)} · ${escapeHtml(r.job_key)} · ${escapeHtml(r.status)} (${r.unresolved_count ?? 0} unresolved)</option>`).join('')
+      : '<option value="">No matching resolved sets</option>';
+  } catch { /* optional when DB not configured */ }
+}
+document.getElementById('resolvedStatusFilter').onchange = () => { void loadResolvedList(); };
+document.getElementById('loadResolvedSet').onclick = async () => {
+  const status = document.getElementById('saveStatus');
+  try {
+    const id = document.getElementById('resolvedSetSelect').value;
+    if (!id) throw new Error('Select a resolved answer set first');
+    const response = await fetch(`/api/resolved-answers/${encodeURIComponent(id)}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Resolved answer set unavailable');
+    const { record, scanMap, stale } = await response.json();
+    if (!scanMap) throw new Error('Missing form_templates scanMap for this job_key');
+    const key = `resolved:${id}`;
+    scans.unshift({ ...scanMap, scanFile: key, resolvedAnswerId: id, readOnlySnapshot: false });
+    answerDrafts.set(key, record.answers || []);
+    unresolvedKeysByPosting.set(key, new Set((record.unresolved_questions || []).map(q => q.key || q.questionKey).filter(Boolean)));
+    for (const section of scanMap.sections || []) for (const group of section.repeatableGroups || []) {
+      const fieldKeys = new Set((group.subFields || []).map(field => field.key));
+      repeaterEntries.set(`${key}:${group.key}`, [...new Set((record.answers || []).filter(answer => fieldKeys.has(answer.questionKey) && answer.entryKey).map(answer => answer.entryKey))]);
+    }
+    currentPosting = 0; currentSectionIdx = 0;
+    const select = document.getElementById('postingSelect');
+    select.innerHTML = `<option value="0">${escapeHtml(record.applywizz_id)} · ${escapeHtml(record.job_key)} (${escapeHtml(record.status)})</option>` + select.innerHTML.replace(/value="(\d+)"/g, (_, number) => `value="${Number(number) + 1}"`);
+    document.getElementById('testClientKey').value = record.applywizz_id;
+    document.getElementById('saveAnswerSet').textContent = 'Save resolved answers (DB + Question Bank)';
+    goToSection(0);
+    status.textContent = `Loaded ${record.applywizz_id} / ${record.job_key} (${record.status}, ${(record.unresolved_questions || []).length} unresolved)${stale ? ' [STALE: form re-scanned]' : ''}.`;
+  } catch (error) { status.textContent = `Load failed: ${error.message}`; }
 };
 document.getElementById('loadAnswerSet').onclick = async () => {
   const status = document.getElementById('saveStatus');
@@ -733,6 +803,7 @@ async function loadScans() {
   }
 }
 loadScans();
+void loadResolvedList();
 </script>
 </body>
 </html>

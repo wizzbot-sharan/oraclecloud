@@ -1,0 +1,2268 @@
+{
+  "schemaVersion": 2,
+  "url": "https://fa-etqd-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/PF2026000387/apply/section/1",
+  "pageTitle": "Sr. Full Stack Python Developer - Perficient Careers",
+  "topology": "single-page",
+  "totalSections": 1,
+  "totalFields": 35,
+  "sections": [
+    {
+      "key": "s1",
+      "stepNumber": 1,
+      "sectionTitle": "Job application form",
+      "fields": [
+        {
+          "id": "phoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "phone",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "parts": [
+            {
+              "label": "Country code",
+              "type": "select",
+              "locatorHints": {
+                "selector": ".phone-row input[role=\"combobox\"]"
+              }
+            },
+            {
+              "label": "Phone Number",
+              "type": "tel",
+              "locatorHints": {
+                "selector": ".phone-row input[type=\"tel\"]"
+              }
+            }
+          ],
+          "locatorHints": {
+            "selector": ".phone-row"
+          },
+          "key": "s1:f1"
+        },
+        {
+          "id": "Select the races you identify with.",
+          "name": "Select the races you identify with.",
+          "label": "Select the races you identify with.",
+          "type": "checkbox_group",
+          "required": false,
+          "options": [
+            "American Indian or Alaska Native",
+            "Asian",
+            "Black or African American",
+            "Native Hawaiian or other Pacific Islander",
+            "White"
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "locatorHints": {
+            "selector": ".input-row--radiogroup[role=\"group\"]"
+          },
+          "key": "s1:f2"
+        },
+        {
+          "id": "title",
+          "name": "title",
+          "label": "Title",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "options": [
+            "Attorney",
+            "Doctor",
+            "Miss",
+            "Mr.",
+            "Mrs.",
+            "Ms.",
+            "Professor"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"title\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f3"
+        },
+        {
+          "id": "suffix",
+          "name": "suffix",
+          "label": "Suffix",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "options": [
+            "Esquire",
+            "II",
+            "III",
+            "IV",
+            "Jr.",
+            "Sr.",
+            "V"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"suffix\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f4"
+        },
+        {
+          "id": "300000008602647",
+          "name": "300000008602647",
+          "label": "Are you 18 years of age or older?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000008602647\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f5"
+        },
+        {
+          "id": "300000081465395",
+          "name": "300000081465395",
+          "label": "Are there any of your relatives currently employed at Perficient?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000081465395\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f6"
+        },
+        {
+          "id": "300000081465394",
+          "name": "300000081465394",
+          "label": "Are you a former employee of Perficient?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000081465394\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f7"
+        },
+        {
+          "id": "300000008602644",
+          "name": "300000008602644",
+          "label": "Will you now or in the future require visa sponsorship?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000008602644\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f8"
+        },
+        {
+          "id": "300000008602641",
+          "name": "300000008602641",
+          "label": "Are you authorized to work in the country that this role is located?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000008602641\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f9"
+        },
+        {
+          "id": "Do you have a disability?",
+          "name": "Do you have a disability?",
+          "label": "Do you have a disability?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Voluntary Self-Identification of Disability"
+          },
+          "required": true,
+          "options": [
+            "Yes, I have a disability, or have had one in the past",
+            "No, I do not have a disability and have not had one in the past",
+            "I do not want to answer"
+          ],
+          "locatorHints": {
+            "selector": ".input-row:has(.input-row__label:has-text(\"Do you have a disability?\"))",
+            "role": "radiogroup"
+          },
+          "key": "s1:f10"
+        },
+        {
+          "id": "country-codes-dropdownphoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"phoneNumber\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f11"
+        },
+        {
+          "id": "country-12",
+          "name": "country",
+          "label": "Country *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"country\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f12"
+        },
+        {
+          "id": "addressLine1-31",
+          "name": "addressLine1",
+          "label": "Address Line 1- No Special Characters (i.e. , ; !) *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"addressLine1\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f13"
+        },
+        {
+          "id": "region1-34",
+          "name": "region1",
+          "label": "County *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"region1\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f14"
+        },
+        {
+          "id": "city-35",
+          "name": "city",
+          "label": "City *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"city\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f15"
+        },
+        {
+          "id": "region2-36",
+          "name": "region2",
+          "label": "State *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"region2\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f16"
+        },
+        {
+          "id": "postalCode-37",
+          "name": "postalCode",
+          "label": "Postal Code *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"postalCode\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f17"
+        },
+        {
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-9",
+          "name": "US-STANDARD-ORA_GENDER-STANDARD",
+          "label": "Gender",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_GENDER-STANDARD\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f18"
+        },
+        {
+          "id": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD-10",
+          "name": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD",
+          "label": "Veteran Status",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Veteran Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_VETERAN_STATUS-STANDARD\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Declines to Self-Identify",
+            "Not a Protected Veteran",
+            "Protected Veteran Declines to Self-Identify"
+          ],
+          "key": "s1:f19"
+        },
+        {
+          "id": "firstName-14",
+          "name": "firstName",
+          "label": "First Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"firstName\"]"
+          },
+          "key": "s1:f20"
+        },
+        {
+          "id": "knownAs-15",
+          "name": "knownAs",
+          "label": "Preferred Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"knownAs\"]"
+          },
+          "key": "s1:f21"
+        },
+        {
+          "id": "middleNames-16",
+          "name": "middleNames",
+          "label": "Middle Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"middleNames\"]"
+          },
+          "key": "s1:f22"
+        },
+        {
+          "id": "lastName-17",
+          "name": "lastName",
+          "label": "Last Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"lastName\"]"
+          },
+          "key": "s1:f23"
+        },
+        {
+          "id": "email-19",
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"email\"]"
+          },
+          "key": "s1:f24"
+        },
+        {
+          "id": "af-checkbox-emailPreferredFlag-20",
+          "name": "af-checkbox-emailPreferredFlag-20",
+          "label": "Use email address for communication",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-emailPreferredFlag-20\"]"
+          },
+          "key": "s1:f25"
+        },
+        {
+          "id": "af-checkbox-phonePreferredFlag-22",
+          "name": "af-checkbox-phonePreferredFlag-22",
+          "label": "Use SMS for communication",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-phonePreferredFlag-22\"]"
+          },
+          "key": "s1:f26"
+        },
+        {
+          "id": "addressLine2-32",
+          "name": "addressLine2",
+          "label": "Address Line 2",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine2\"]"
+          },
+          "key": "s1:f27"
+        },
+        {
+          "id": "addressLine3-33",
+          "name": "addressLine3",
+          "label": "Address Line 3",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine3\"]"
+          },
+          "key": "s1:f28"
+        },
+        {
+          "id": "300000008602650-24",
+          "name": "300000008602650",
+          "label": "What is your expected total compensation? Include the amount and currency",
+          "type": "textarea",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"300000008602650\"]"
+          },
+          "key": "s1:f29"
+        },
+        {
+          "id": "300000008602651-30",
+          "name": "300000008602651",
+          "label": "Number of years of relevant experience?",
+          "type": "textarea",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"300000008602651\"]"
+          },
+          "key": "s1:f30"
+        },
+        {
+          "id": "dq-option-4",
+          "name": "dq-option-4",
+          "label": "I am Hispanic or Latino.",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"dq-option-4\"]"
+          },
+          "key": "s1:f31"
+        },
+        {
+          "id": "attachment-upload-5",
+          "name": "attachment-upload",
+          "label": "Upload Cover Letter",
+          "type": "file",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          },
+          "key": "s1:f32"
+        },
+        {
+          "id": "job-alerts-checkbox",
+          "name": "job-alerts-checkbox",
+          "label": "I agree to receive updates about new job opportunities.",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Licenses and Certificates"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"job-alerts-checkbox\"]"
+          },
+          "key": "s1:f33"
+        },
+        {
+          "id": "I agree to receive  marketing communications",
+          "name": "I agree to receive  marketing communications",
+          "label": "I agree to receive marketing communications",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Licenses and Certificates"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": ".input-row__control-item:has(input[type=\"checkbox\"])"
+          },
+          "key": "s1:f34"
+        },
+        {
+          "id": "fullName-6",
+          "name": "fullName",
+          "label": "Full Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "E-Signature"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"fullName\"]"
+          },
+          "key": "s1:f35"
+        }
+      ],
+      "conditionalBranches": [],
+      "repeatableGroups": [
+        {
+          "entityName": "Links",
+          "triggerButtonText": "Add Another Link",
+          "containerType": "inline-links",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "subFields": [
+            {
+              "id": "siteLink",
+              "name": "siteLink",
+              "label": "Link URL",
+              "type": "url",
+              "required": false,
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Supporting Documents and URLs",
+                "parentKey": "s1:r1"
+              },
+              "locatorHints": {
+                "selector": "input[type=\"url\"][name^=\"siteLink-\"]"
+              },
+              "key": "s1:r1:f1"
+            }
+          ],
+          "key": "s1:r1"
+        },
+        {
+          "entityName": "Experience",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Work and Education History"
+          },
+          "triggerButtonText": "Add Experience",
+          "containerType": "timeline-form",
+          "saveButtonLabel": "Add Experience",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-42",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-startDate-42"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-startDate-42"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              },
+              "key": "s1:r2:f1"
+            },
+            {
+              "id": "month-endDate-43",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-endDate-43"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-endDate-43"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              },
+              "key": "s1:r2:f2"
+            },
+            {
+              "id": "countryCode-45",
+              "name": "countryCode",
+              "label": "Employer Country",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              },
+              "key": "s1:r2:f3"
+            },
+            {
+              "id": "employerName-40",
+              "name": "employerName",
+              "label": "Employer Name",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"employerName\"]"
+              },
+              "key": "s1:r2:f4"
+            },
+            {
+              "id": "jobTitle-41",
+              "name": "jobTitle",
+              "label": "Job Title",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"jobTitle\"]"
+              },
+              "key": "s1:r2:f5"
+            },
+            {
+              "id": "af-checkbox-currentJobFlag-44",
+              "name": "af-checkbox-currentJobFlag-44",
+              "label": "Current Job",
+              "type": "checkbox",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-currentJobFlag-44\"]"
+              },
+              "key": "s1:r2:f6"
+            },
+            {
+              "id": "employerCity-46",
+              "name": "employerCity",
+              "label": "Employer City",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"employerCity\"]"
+              },
+              "key": "s1:r2:f7"
+            },
+            {
+              "id": "responsibilities-47",
+              "name": "responsibilities",
+              "label": "Responsibilities",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"responsibilities\"]"
+              },
+              "key": "s1:r2:f8"
+            },
+            {
+              "id": "employerPhone-48",
+              "name": "employerPhone",
+              "label": "Employer Phone",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"employerPhone\"]"
+              },
+              "key": "s1:r2:f9"
+            },
+            {
+              "id": "achievements-49",
+              "name": "achievements",
+              "label": "Achievements",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"achievements\"]"
+              },
+              "key": "s1:r2:f10"
+            },
+            {
+              "id": "supervisorName-50",
+              "name": "supervisorName",
+              "label": "Supervisor Name",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"supervisorName\"]"
+              },
+              "key": "s1:r2:f11"
+            },
+            {
+              "id": "supervisorTitle-51",
+              "name": "supervisorTitle",
+              "label": "Supervisor Title",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"supervisorTitle\"]"
+              },
+              "key": "s1:r2:f12"
+            },
+            {
+              "id": "additionalInformation-52",
+              "name": "additionalInformation",
+              "label": "Additional Information",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"additionalInformation\"]"
+              },
+              "key": "s1:r2:f13"
+            }
+          ],
+          "key": "s1:r2"
+        },
+        {
+          "entityName": "Education",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Work and Education History"
+          },
+          "triggerButtonText": "Add Education",
+          "containerType": "timeline-form",
+          "saveButtonLabel": "Add Education",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-56",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-startDate-56"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-startDate-56"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              },
+              "key": "s1:r3:f1"
+            },
+            {
+              "id": "month-endDate-57",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-endDate-57"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-endDate-57"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              },
+              "key": "s1:r3:f2"
+            },
+            {
+              "id": "contentItemId",
+              "name": "contentItemId",
+              "label": "Degree",
+              "type": "radio_pills",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": true,
+              "options": [
+                "Associate's Degree/College Diploma (±13 years)",
+                "Bachelor's Degree (±16 years)",
+                "Doctorate Degree (over 19 years)",
+                "High School Diploma/GED (±11 years)",
+                "Higher Degree",
+                "Master's Degree (±18 years)",
+                "Non-Degree Program (±14 years)",
+                "None",
+                "Other",
+                "Technical Diploma (±12 years)"
+              ],
+              "locatorHints": {
+                "selector": "[data-qa=\"contentItemId\"]",
+                "role": "radiogroup"
+              },
+              "key": "s1:r3:f3"
+            },
+            {
+              "id": "educationalEstablishment-55",
+              "name": "educationalEstablishment",
+              "label": "School",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"educationalEstablishment\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Folkwang Universität der Künste / Folkwang University of the Arts",
+                "Hochschule der Deutschen Bundesbank",
+                "Stellenbosch University (SU) Universiteit Stellenbosch",
+                "42",
+                "A. I. Prince Technical High School",
+                "A.C Patil College of Engineering and Management Studies (ACPCE)",
+                "A.R.J College of Engineering and Technology",
+                "A.Schnittke Moscow State Institute of Music (Schnittke MSIM) Московский государственный институт музыки имени Альфреда Шнитке (МГИМ им. А. Г. Шнитке)",
+                "A.T. Still University (ATSU), Arizona School of Health Science (ASHS)",
+                "A.T. Still University (ATSU), Kirksville College of Osteopathic Medicine (KCOM)",
+                "A.T. Still University (ATSU), School of Osteopathic Medicine in Arizona (SOMA)",
+                "A.V.A. - Akademija za vizualne umetnosti",
+                "AAA School of Advertising",
+                "Aalborg Handelsskole (AH)",
+                "Aalborg Universitet",
+                "Aalto University School of Business (Aalto BIZ) Aalto-yliopiston kauppakorkeakoulu",
+                "Aalto-yliopisto / Aalto University",
+                "Aarhus Business College",
+                "Aarhus School of Business",
+                "Aarhus Technical College",
+                "Aarhus Universitet",
+                "Aarhus Universitet - Tandlaegehoejskole",
+                "Abant Izzet Baysal Üniversitesi",
+                "Abasaheb Garware College",
+                "Abasyn University",
+                "ABC Hogeschool Dordrecht",
+                "Abdul Wali Khan University, Mardan",
+                "Abdullah Gül Üniversitesi (AGÜ)",
+                "ABE International Business College (ABE)",
+                "ABEGG-Stiftung - Riggisberg",
+                "Abel Tasman College",
+                "Aberdare College",
+                "Aberdeen College",
+                "Aberdeen College / วิทยาลัยสารพัดช่างชัยภูมิ",
+                "Aberystwyth University (Prifysgol Aberystwyth)",
+                "ABEU Colégios (Associação Brasileira de Ensino Universitário)",
+                "Abia State University",
+                "Abilene Christian University (ACU)",
+                "Abingdon and Witney College",
+                "Abington Memorial Hospital Dixon School of Nursing",
+                "Abkhazian State University (ASU) Абха́зский госуда́рственный университе́т (АГУ)",
+                "Abra State Institute of Science and Technology (ASIST)",
+                "Abraham Baldwin Agricultural College (ABAC)",
+                "ABTI-American University of Nigeria (AAUN)",
+                "Abu Dhabi University (ADU)",
+                "Abubakar Tafawa Balewa University, Bauchi",
+                "ACA College of Design",
+                "Academia da Força Aérea (AFA)",
+                "Academia de Arte George Enescu",
+                "Academia de Arte Vizuale Ioan Andreescu",
+                "Academia de Bombeiro Militar Dom Pedro II (ABMDPII)",
+                "Academia de Ensino Superior",
+                "Academia de Muzică Gheorghe Dima (AMGD)",
+                "Academia de Música, Santo Domingo",
+                "Academia de politie Stefan cel Mare",
+                "Academia de Poliţie Alexandru Ioan Cuza din Bucureşti",
+                "Academia de Polícia Militar de Minas Gerais (APMG)",
+                "Academia de Polícia Militar do Barro Branco (APMBB)",
+                "Academia de Polícia Militar do Estado da Bahia (APM/BA)",
+                "Academia de Studii Economice (ASE)",
+                "Academia de Studii Economice din Bucuresti (ASE) Bucharest University of Economic Studies",
+                "Academia de Studii Economice din Moldova (ASE)",
+                "Academia de Studii Social-Politice, Bucharest",
+                "Academia de Teatru si Film",
+                "Academia de Ştiinţe Medicale",
+                "Academia Forţelor Aeriene \"Henri Coandă\" (Braşov)",
+                "Academia Forţelor Terestre \"Nicolae Bălcescu\"",
+                "Academia Militar de Agulhas Negras (AMAN)",
+                "Academia Militar de Venezuela",
+                "Academia Nacional de Aprendizaje (ANDAP Bogotá)",
+                "Academia Nacional de Aprendizaje (ANDAP Bucaramanga)",
+                "Academia Nacional de Aprendizaje (ANDAP Cundinamarca)",
+                "Academia Nacional de Aprendizaje (ANDAP Manizales)",
+                "Academia Nacional de Aprendizaje (ANDAP Pereira)",
+                "Academia Nationala de Educatie Fizica si Sport, Bucharest",
+                "Academia Navală Mircea cel Bătrân",
+                "Academia Naţională de Educaţie Fizică şi Sport (ANEFS)",
+                "Academia Naţională de Informaţii",
+                "Academia Politécnica Naval (APOLINAV)",
+                "Academia Rerum Civilium Vysoka skola politickych",
+                "Academia Tehnică Militară",
+                "Academic Center of Law and Business (CLB)",
+                "Academic College of Emek Hayarden",
+                "Academic College of Tel Aviv-Jaffa",
+                "Academic International Institute (AMI) Академический международный институт (АМИ)",
+                "Academic Law Institute (API) Академический правовой институт (АПИ)",
+                "Academie Amiens",
+                "Academie Artemis",
+                "Academie Diedenoort Facility Management, Amersfoort",
+                "Academie Diedenoort Facility Management, Nijmegen",
+                "Academie Dijon",
+                "Academie Minerva",
+                "Academie van Bouwkunst, Amsterdam",
+                "Academie van Bouwkunst, Arnhem",
+                "Academie van Bouwkunst, Groningen",
+                "Academie van Bouwkunst, Rotterdam",
+                "Academie voor Hoger Kunst- en Cultuuronderwijs (AHKCO)",
+                "Academie voor Kunst en Vormgeving / St. Joost",
+                "Academie voor Wetgeving",
+                "Academy Canada",
+                "Academy College, Bloomington",
+                "Academy For Practical Nursing And Health Occupations",
+                "Academy of Applied Pharmaceutical Sciences (AAPS)",
+                "Academy of Architecture Prabhadevi, Mumbai - 400 025",
+                "Academy of Art University, San Francisco",
+                "Academy of Arts and Design, Tsinghua University / 清华大学美术学院",
+                "Academy of Business College",
+                "Academy of Chinese Culture and Health Sciences (ACCHS)",
+                "Academy of Choral Art, V.S.Popov (ACA) Академия хорового искусствa имени В.С.Попова (АХИ)",
+                "Academy of Court Reporting & Technology",
+                "Academy of Finance (HVTC) Học viện Tài chính",
+                "Academy of Finance Vietnam (AOF) Học viện Tài chính Việt Nam",
+                "Academy of Fine Arts, Zagreb",
+                "Academy of Humanities / Академия гуманитарного образования",
+                "Academy of Journalism and Communication (AJC) Học viện Báo chí và Tuyên truyền",
+                "Academy of Labour and Social Relations (АLSR) Академия труда и социальных отношений (АТиСО)",
+                "Academy of Labour and Social Relations of the Federation of Trade-Unions of Ukraine",
+                "Academy of Learning in Brampton",
+                "Academy of Management Innovation (AMI) Академия менеджмента инноваций (АМИ)",
+                "Academy of Management TISBI / Университет управления ТИСБИ",
+                "Academy of Management under the President of Kyrgyz Republic (AMPKR)",
+                "Academy of marketing and socially-information technologies (IMSIT) Академия маркетинга и социально-информационных технологий (ИМСИТ)",
+                "Academy of Medical Arts and Business",
+                "Academy of methods and management techniques / Академия методов и техники управления (ЛИМТУ)",
+                "Academy of Military Medical Sciences (AMMS) 军事医学科学院",
+                "Academy of Music - Zagreb University",
+                "Academy of Music and Dance, Plovdiv",
+                "Academy of Public Administration / Dövlət İdarəçilik Akademiyası",
+                "Academy of Public Administration under the aegis of the President of the Republic of Belarus (Акадэ́мiя кiрава́ння пры Прэзiдэ́нце Рэспу́блiкi Белару́сь)",
+                "Academy of Russian Federal Security Service (FSB Academy) Академия Федеральной службы безопасности России (Академия ФСБ)",
+                "Academy of Scientific and Innovative Research (AcSIR)",
+                "Academy of Social and Economic Development (Academy Continent) Академия социально-экономического развития (Академия Континент)",
+                "Academy of Social Education (ACO) Академия социального образования",
+                "Academy of Sound Engineering",
+                "Academy of Tertiary Studies (ATS)",
+                "Academy of the Ministry of Interior, Sofia",
+                "Academy sphere of social relations / Академия сферы социальных отношений",
+                "Acadia University",
+                "Académie de l'Entrepreneurship Québécois inc.",
+                "Académie des Beaux-Arts de Tournai - Haute école supérieure des Arts de Tournai (ACTournai)",
+                "Académie des Beaux-Arts, Kinshasa",
+                "Académie Royale des Beaux-Arts (ARBA) Ecole Supérieure des Arts (ARBA-EsA)",
+                "Académie régionale des sciences et techniques de la mer",
+                "Accademia Aeronautica Militare",
+                "Accademia Albertina delle Belle Arti, Torino",
+                "Accademia di Belle Arti di Brera, Milano",
+                "Accademia di belle arti di Frosinone",
+                "Accademia di Belle Arti Pietro Vannucci, Perugia",
+                "Accademia di Belle Arti, Bologna",
+                "Accademia di Belle Arti, Carrara",
+                "Accademia di Belle Arti, Firenze",
+                "Accademia di Belle Arti, Lecce",
+                "Accademia di Belle Arti, Napoli",
+                "Accademia di Belle Arti, Palermo",
+                "Accademia di Belle Arti, Ravenna",
+                "Accademia di Belle Arti, Roma",
+                "Accademia di Belle Arti, Venezia",
+                "Accademia Filarmonica Romana",
+                "Accademia Musicale Chigiana",
+                "Accademia Nazionale di Arte Drammatica",
+                "Accademia Nazionale di Danza",
+                "Accadis Hochschule Bad Homburg",
+                "Access Careers",
+                "Access Computer College Campuses Caloocan",
+                "Access Institute Queens",
+                "Accra Polytechnic",
+                "Accra Training College",
+                "Accrington and Rossendale College",
+                "Achariya Arts and Science College",
+                "Acharya Institutes",
+                "Acharya Narendra Dev College",
+                "Acharya NG Ranga Agricultural University",
+                "Acıbadem Üniversitesi",
+                "Actilangue - Ecole Privée de Langue Française",
+                "Actuarieel Genootschap & Actuarieel Instituut (AG&AI)",
+                "Adam Smith College",
+                "Adam's Engineering College",
+                "Adamawa State Polytechnic, Yola",
+                "Adamawa State University",
+                "Adams State University",
+                "Adamson University",
+                "Adana Bilim Ve Teknoloji Üniversitesi (Adana BTÜ)",
+                "Adarsha College of Education, Giddaluur",
+                "Addis Ababa University (AAU)",
+                "Adekunle Ajasin University, Akungba-Akoko (Ondo State University)",
+                "Adelaide Hospitality and Tourism School (AHTS)",
+                "Adelaide Institute of TAFE (AIT)",
+                "Adelaide University",
+                "Adelphi University",
+                "ADEN Business School (ADEN Guatemala)",
+                "ADEN Business School (ADEN Santo Domingo)",
+                "Adhichunchanagiri Institute of Technology",
+                "Adhiparasakthi College of Nursing (APCON)",
+                "Adhyapak Mahavidyalaya Awari Smurti Shikshan Sanstha, Nagpur",
+                "Adichunchanagiri Institute of Technology (AIT)",
+                "Adıgüzel Meslek Yüksekokulu",
+                "Adilet Law Academy",
+                "Aditi Mahavidyalaya",
+                "Aditya College of Pharmacy and Science",
+                "Adıyaman Üniversitesi",
+                "Adler Graduate School",
+                "Adler School of Professional Psychology",
+                "Administrative Staff College of India (ASCI)",
+                "Admiral Makarov State Maritime Academy / Государственная морская академия имени адмирала С. О. Макарова",
+                "Admiral Ushakov Maritime State Academy / Государственный морской университет имени адмирала Ф. Ф. Ушакова",
+                "Adnan Menderes Üniversitesi",
+                "Adrian College",
+                "Adult and Community Education Center (ACE)",
+                "Adult Multicultural Education Services (AMES)",
+                "Advance Tertiary College (ATC)",
+                "Advance Tourism International College (ATIC)",
+                "Advanced Optical Technologies, Friedrich-Alexander Universität Erlangen-Nürnberg",
+                "Advanced Welding Techniques, Hamilton",
+                "Adventist University of Health Sciences (ADU)",
+                "Adventist University of the Philippines",
+                "Advocate Trinity Hospital School of Radiologic Technology, Chicago",
+                "Adyghe State University (ASU) Адыгейский государственный университет (АГУ)",
+                "AEC Southern Ohio College",
+                "AECC Chiropractic College (Anglo European College of Chiropractic)",
+                "AESE Escola de Direccao e Negocios",
+                "AFABEFA, Apprentis des métiers de la Banque et de la Finance d'Alsace",
+                "Afan College",
+                "Afeka, Tel Aviv Academic College of Engineering",
+                "AFPA, Association nationale pour la formation professionelle des adultes",
+                "Africa Nazarene University (ANU)",
+                "African Methodist Episcopal University (AMEU)",
+                "Afrikaanse Protestantse Akademie (Die APA)",
+                "Afyon Kocatepe Üniversitesi",
+                "Aga Khan University (AKU)",
+                "Aga Khan University (AKU-ISMC)",
+                "Aga Khan University (AKU-Kenya)",
+                "Agnes Scott College",
+                "Agra University",
+                "Agricultural Cooperative College / 농협대학",
+                "Agricultural University of Athens / Γεωπονικό Πανεπιστήμιο Αθηνών",
+                "Agricultural University of Hebei (AUH) 河北农业大学",
+                "Agricultural University, Plovdiv",
+                "Agro Montpellier, Ecole d'Ingénieurs en Agronomie",
+                "Agrocampus Ouest (Agrocampus Rennes)",
+                "Agrocampus Ouest (INHP Angers)",
+                "AgroParisTech (Institut des sciences et industries du vivant et de l’environnement)",
+                "AGSM, American Graduate School of Management",
+                "AGSM, Australian Graduate School of Management",
+                "Agusan del sur College (ADSCO)",
+                "Ahfad University for Women (AUW)",
+                "Ahi Evran Üniversitesi",
+                "Ahlia University",
+                "Ahmadu Bello University",
+                "Ahmednagar College",
+                "Ahmet Yesevi Üniversitesi, Ankara",
+                "Ahmet Yesevi Üniversitesi, Türkistan",
+                "Ahram Canadian University (ACU)",
+                "Ahsanullah University of Science and Technology (AUST)",
+                "Ahvaz Jundishapur University of Medical Sciences (AJUMS)",
+                "AIB College of Business",
+                "AICAR Business School (Asian Institute of Communication and Research)",
+                "Aichi Bunkyo University / 愛知文教大学",
+                "Aichi Gakuin University / 愛知学院大学",
+                "Aichi Gakusen University / 愛知学泉大学",
+                "Aichi Institute of Technology (AIT) / 愛知工業大学",
+                "Aichi Medical University / 愛知医科大学",
+                "Aichi Prefectural University of Fine Arts and Music / 愛知県立芸術大学",
+                "Aichi Shukutoku University / 愛知淑徳大学",
+                "Aichi University / 愛知大学",
+                "Aichi University of Education / 愛知教育大学",
+                "AIEP de la Universidad Andrés Bello",
+                "Aiken Technical College",
+                "Aims Community College",
+                "AIMS Education",
+                "Ain Shams University",
+                "Air Force Institute of Technology (AFIT)",
+                "Air Force Institute of Technology (AFIT) 空軍航空技術學院",
+                "Air Transport Training College (ATTC)",
+                "Air University (AU)",
+                "Air University (AU) United States Air Force",
+                "AISSMS'S Institute of Information Technology, Pune",
+                "Aisteda University",
+                "Aix-Marseille Université (AMU) Aix-Marseille University",
+                "Ajay Binay Institute of Technology",
+                "Ajayi Crowther University (ACU)",
+                "Ajman University of Science & Technology (AUST)",
+                "Ajou Motor College / 아주자동차대학",
+                "Ajou University / 아주대학교",
+                "AKAD University",
+                "AKAD University Leipzig",
+                "AKAD University Pinneberg",
+                "Akadeemia Nord",
+                "Akademi Farmasi Bhumi Husada",
+                "Akademi Sekretari/LPK Tarakanita",
+                "Akademi Seni Karawitan, Indonesia (ASKI)",
+                "Akademi Seni Tari Indonesia (ASTI)",
+                "Akademia Ekonomiczna im. Karola Adamieckiego w Katowicach",
+                "Akademia Finansów w Warszawie",
+                "Akademia Górniczo-Hutnicza (AGH) / AGH University of Science and Technology",
+                "Akademia Humanistyczna w Pułtusku",
+                "Akademia im. Jana Długosza w Częstochowie",
+                "Akademia Marynarki Wojennej im. Bohaterów Westerplatte",
+                "Akademia Medyczna w Bialymstoku",
+                "Akademia Medyczna w Bydgoszczy",
+                "Akademia Medyczna w Gdańsku",
+                "Akademia Medyczna w Lublinie",
+                "Akademia Medyczna w Warszawie",
+                "Akademia Morska w Gdyni (GMU) Gdynia Maritime University",
+                "Akademia Morska w Szczecinie",
+                "Akademia Muzyczna im. G. i K. Bacewiczów w Łodzi",
+                "Akademia Muzyczna im. Karola Szymanowskiego w Katowicach",
+                "Akademia Muzyczna w Krakowie",
+                "Akademia Muzyczna w Poznaniu",
+                "Akademia Muzyczna we Wrocławiu",
+                "Akademia Obrony Narodowej",
+                "Akademia Pedagogiczna im. Komisji Edukacji Narodowej w Krakowie",
+                "Akademia Pedagogiki Specjalnej im. Marii Grzegorzewskiej",
+                "Akademia Podlaska",
+                "Akademia Polonijna w Częstochowie",
+                "Akademia Pomorska w Słupsku",
+                "Akademia Rolnicza w Szczecinie",
+                "Akademia Rolniczo-Techniczna w Olsztynie",
+                "Akademia Sztuk Pięknych w Krakowie",
+                "Akademia Techniczno-Humanistyczna w Bielsku-Białej",
+                "Akademia Techniczno-Rolnicza w Bydgoszczy",
+                "Akademia Teologii Katolickiej",
+                "Akademia Wychowania Fizycznego i Sportu im. Jędrzeja Śniadeckiego w Gdańsku",
+                "Akademia Wychowania Fizycznego Józefa Piłsudskiego w Warszawie",
+                "Akademia Wychowania Fizycznego w Katowicach",
+                "Akademia Wychowania Fizycznego w Krakowie",
+                "Akademia Wychowania Fizycznego w Poznaniu",
+                "Akademia Wychowania Fizycznego we Wrocławiu",
+                "Akademia Świętokrzyska im. Jana Kochanowskiego",
+                "Akademie der bildenden Künste Wien, Academy of Fine Arts Vienna",
+                "Akademie der Bildenden Künste, München",
+                "Akademie der Bildenden Künste, Nürnberg",
+                "Akademie der Wirtschaftstreuhänder",
+                "Akademie des Deutschen Buchhandels",
+                "Akademie Interne Revision GmbH",
+                "Akademie múzických umění v Praze (AMU) Academy of Performing Arts in Prague",
+                "Akademie STING",
+                "Akademie vytvarnych umění v Praze",
+                "Akademii Medycznej im. Piastów Śląskich we Wrocławiu",
+                "Akademii Muzycznej im. Fryderyka Chopina",
+                "Akademii Muzycznej im. S. Moniuszki w Gdańsku",
+                "Akademija dramske umjetnosti (ADU) Academy of Dramatic Arts, University of Zagreb",
+                "Akademija gledalisee, radio, film, televizijo - U. Ljubljani",
+                "Akademija za glasbo",
+                "Akademija za likovno umetnost",
+                "Akadémia ozbrojených síl generála Milana Rastislava Štefánika",
+                "Akadémia Policajného zboru v Bratislave",
+                "Akadémia Umení v Banskej Bystrici",
+                "Akdeniz Karpaz Üniversitesi (AKÜ) University of the Mediterranean in the Karpas (UMK)",
+                "Akdeniz Üniversitesi",
+                "Akhbar Elyoum Academy",
+                "Akita University / 秋田大学",
+                "Aklan Catholic College (ACC)",
+                "Aksaray Üniversitesi",
+                "Aktau State University named after Sh.Yesenov",
+                "Aktobe State Pedagogical Institute",
+                "Aktobe State University named after K.Zhubanov",
+                "Al Ain University of Science & Technology (AU)",
+                "Al Akhawayn University in Ifrane (AUI) Université Al Akhawayn",
+                "Al al-Bayt University (AABU)",
+                "Al Baha University (BU)",
+                "Al Buraimi University College (BUC)",
+                "Al Ghurair University",
+                "Al Jouf University (JU)",
+                "Al Khawarizmi International College",
+                "Al Yamamah University (YU)",
+                "Al- Balqa' Applied University (BAU)",
+                "Al-Ain University of Science and Technology (AU)",
+                "Al-Azhar University, Gaza",
+                "Al-Baath University",
+                "Al-Farabi College",
+                "Al-Farabi Kazakh National University (Al-Farabi KazNU)",
+                "Al-Haj Abdul Hoque Chowdhury Degree College",
+                "Al-Hamd Academy",
+                "Al-Hamd Islamic University",
+                "Al-Hussein Bin Talal University (AHU)",
+                "Al-Isra University (IU)",
+                "Al-Kafaàt University (AKU)",
+                "Al-Khair University (AJ&K)",
+                "Al-Maaref University (MU)",
+                "Al-Madinah International University (MEDIU)",
+                "Al-Manar University of Tripoli (MUT)",
+                "Al-Zahra College for Women",
+                "Al-Zaytoonah University of Jordan (AZUJ)",
+                "Alabama Agricultural and Mechanical University, Alabama A&M University (AAMU)",
+                "Alabama Department of Postsecondary Education (DPE)",
+                "Alabama Southern Community College (ASCC)",
+                "Alabama State University (ASU)",
+                "Aladi Aruna College of Nursing",
+                "Alafak Institute",
+                "Alagappa Chettiar College of Engineering and Technology (ACCET-Karaikudi)",
+                "Alagappa Institute of Technology (AIT)",
+                "Alagappa University",
+                "Alamance Community College (ACC)",
+                "Alamo Colleges, Alamo Community College District (ACCD)",
+                "Alanus Hochschule",
+                "Alanya Hamdullah Emin Paşa Üniversitesi (Alanya HEP Üniversitesi)",
+                "Alaska Bible College",
+                "Alaska Pacific University",
+                "ALBA Graduate Business School at the American College of Greece",
+                "Albany College of Pharmacy and Health Sciences",
+                "Albany College of Pharmacy and Health Sciences, Colchester",
+                "Albany Law School",
+                "Albany Medical College",
+                "Albany State University (ASU)",
+                "Albany Technical College (ATC)",
+                "Albeda College",
+                "Albert College",
+                "Albert Einstein College of Medicine",
+                "Albert-Ludwigs-Universität Freiburg / University of Freiburg",
+                "Alberta College of Art & Design",
+                "Alberta Vocational College, Bow Valley College (BVC)",
+                "Albertus Magnus College",
+                "Albion College",
+                "Albright College",
+                "Albukhary International University (AIU)",
+                "Alcorn State University",
+                "Alder Graduate School of Ontario",
+                "Alderson-Broaddus College",
+                "Aleksandër Xhuvani University",
+                "Aleppo Institute of Music",
+                "Aletheia University (AU) 真理大學",
+                "Alexander College",
+                "Alexander College Larnaca, Cyprus",
+                "Alexander TEI of Thessaloniki / Α.Τ.Ε.Ι. Θεσσαλονίκης",
+                "Alexandria Cet",
+                "Alexandria Technical and Community College",
+                "Alexandria University",
+                "Alfa univerzitet, Alpha University (University Braća Karić)",
+                "Alfaisal University",
+                "Alfred Adler Institute of Boston",
+                "Alfred Adler Institute of New York",
+                "Alfred Adler Institute of Northwestern Washington",
+                "Alfred Adler Institute of Quebec",
+                "Alfred Adler Institute, San Francisco",
+                "Alfred University",
+                "Alfréd Rényi Institute of Mathematics",
+                "Algerian Petroleum Institute (IAP)",
+                "Algoma University (Algoma U)",
+                "Algonquin Careers Academy",
+                "Algonquin College of Applied Arts and Technology",
+                "Alhosn University",
+                "Alice Lloyd College",
+                "Alice Salomon Hochschule Berlin (ASH Berlin)",
+                "Aligarh Muslim University (AMU)",
+                "Aliter - Escuela Internacional de Negocios",
+                "All Hallows College",
+                "All India Institute of Management Studies (AIIMAS)",
+                "All India Institute of Medical Sciences (AIIMS)",
+                "All India Institute of Medical Sciences, AIIMS",
+                "All India Management Association (AIMA)",
+                "All Saints University of Medicine (ASUM)",
+                "All Souls College, University of Oxford",
+                "All-Russian Institute of Technical Physics (RFNC VNIITF) Всероссийский научно-исследовательский институт технической физики (РФЯЦ – ВНИИТФ)",
+                "All-Russian Research Institute of opportunistic / Всероссийский научно-исследовательский конъюнктурный институт (ВНИКИ)",
+                "All-Russian State Tax Academy (VGNA) Всероссийская государственная налоговая академия (ВГНА)",
+                "Allagappa University",
+                "Allahabad Agricultural Institute",
+                "Allahabad University (AU)",
+                "Allama Iqbal Open University",
+                "Allan Hancock College",
+                "Allegany College of Maryland",
+                "Allegany College of Maryland (ACM) (Allegany Community College) (ACC)",
+                "Allegheny College",
+                "Allen College",
+                "Allen Community College",
+                "Allen School of Health Sciences",
+                "Allen University",
+                "Allensbach Hochschule (WHL) Allensbach University",
+                "Allentown Business School",
+                "Allentown College of Saint Francis de Sales",
+                "Allgemeine Gewerbeschule Basel (AGS)",
+                "Alliance Business School (ABS)",
+                "Alliant International University, Fresno",
+                "Alliant International University, Irvine",
+                "Alliant International University, Los Angeles",
+                "Alliant International University, Sacramento",
+                "Alliant International University, San Diego",
+                "Alliant International University, San Francisco",
+                "Allianze University College of Medical Sciences (AUCMS)",
+                "Allied Health Institute (AHI)",
+                "Allied Schools, Allied American University",
+                "Alma College",
+                "Alma graduate school",
+                "Alma Laboris, Roma",
+                "Almaarefa College",
+                "AlmaCrest International College (ACIC)",
+                "Almamer Wyższa Szkoła Ekonomiczna",
+                "Almatinsk Institute of Power Engineering and Connection (АИЭС)",
+                "Almaty Animal Husbandry and Veterinary Institute",
+                "Almaty Institute of Power Engineering and Telecommunication",
+                "Almaty Institute of Railway Engineers",
+                "Almaty Kurman-gazy State Conservatory",
+                "Almaty Medical Institute",
+                "Almaty State Theatrical and Cinema Institute",
+                "Almaty Technological University",
+                "Almetyevsk State Petroleum Institute (AGNI) Альметьевский государственный нефтяной институт (АГНИ)",
+                "Alpen-Adria-Universität Klagenfurt (UNI Klagenfurt)",
+                "Alpena Community College (ACC)",
+                "Alpha Arts and Science College",
+                "ALRA (The Academy of Live and Recorded Arts)"
+              ],
+              "key": "s1:r3:f4"
+            },
+            {
+              "id": "countryCode-58",
+              "name": "countryCode",
+              "label": "Country",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              },
+              "key": "s1:r3:f5"
+            },
+            {
+              "id": "major-54",
+              "name": "major",
+              "label": "Major",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"major\"]"
+              },
+              "key": "s1:r3:f6"
+            },
+            {
+              "id": "city-59",
+              "name": "city",
+              "label": "City",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"city\"]"
+              },
+              "key": "s1:r3:f7"
+            },
+            {
+              "id": "gpa-60",
+              "name": "gpa",
+              "label": "GPA",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"gpa\"]"
+              },
+              "key": "s1:r3:f8"
+            },
+            {
+              "id": "minor-61",
+              "name": "minor",
+              "label": "Minor",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"minor\"]"
+              },
+              "key": "s1:r3:f9"
+            }
+          ],
+          "key": "s1:r3"
+        },
+        {
+          "entityName": "License",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Licenses and Certificates"
+          },
+          "triggerButtonText": "Add License",
+          "containerType": "profile-item-form",
+          "saveButtonLabel": "Add License",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-issueDate-64",
+              "name": "issueDate",
+              "label": "Issue Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-issueDate-64"
+                  }
+                },
+                {
+                  "label": "Day",
+                  "type": "select",
+                  "part": "day",
+                  "locatorHints": {
+                    "selector": "#day-issueDate-64"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-issueDate-64"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r4"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"issueDate\"])"
+              },
+              "key": "s1:r4:f1"
+            },
+            {
+              "id": "month-expirationDate-65",
+              "name": "expirationDate",
+              "label": "Expiration Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-expirationDate-65"
+                  }
+                },
+                {
+                  "label": "Day",
+                  "type": "select",
+                  "part": "day",
+                  "locatorHints": {
+                    "selector": "#day-expirationDate-65"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-expirationDate-65"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r4"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"expirationDate\"])"
+              },
+              "key": "s1:r4:f2"
+            },
+            {
+              "id": "contentItemId-62",
+              "name": "contentItemId",
+              "label": "License or Certificate",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r4"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "1st Class Power Engineering",
+                "1st Grade Tube Construction and Construction Management Technology",
+                "2nd Class Power Engineering",
+                "2nd Grade Tube Construction and Construction Management Technology",
+                "3Com Certified Solutions Associate (CSA)",
+                "3Com Certified Solutions Expert (CSE)",
+                "3rd Class Power Engineering",
+                "4D - Microsoft Office",
+                "4D - Product Management",
+                "4D 2004 (Environnement 4D)",
+                "4D 2004 - Administration",
+                "4D 2004 - Extensions and Connections",
+                "4D 2004 - XML and Internet",
+                "4th Class Power Engineering",
+                "5th Class Power Engineering",
+                "AAMI Certified biomedical equipment technicians (CBET)",
+                "AAMI Certified Quality System Manager (CQSM)",
+                "AAMI Certified Radiological Equipment Specialist (CRES)",
+                "AAMI Healthcare technology management (HTM)",
+                "AANAC RAC-CT (Resident Assessment Coordinator-Certified)",
+                "AANPCB Adult Nurse Practitioner (AANP-accredited)",
+                "AANPCB Adult-Gerontology Primary Care Nurse Practitioner (AGNP)",
+                "AANPCB Emergency Nurse Practitioner certification (ENP-C) (AAENP)",
+                "AANPCB Family Nurse Practitioner (FNP)",
+                "AAPC Certified ASC Coder (CASCC)",
+                "AAPC Certified Outpatient Coding (COC)",
+                "AAPC Certified Procedural Coder - Hospital (CPC-H)",
+                "AAPC Certified Procedural Coder - Payer (CPC-P)",
+                "AAPC Certified Professional Biller (CPB)",
+                "AAPC Certified Professional Coder (CPC)",
+                "AAPC ICD-10-CM Certification",
+                "ABA Certification in Anesthesiology",
+                "ABA Critical Care Medicine Certification",
+                "ABA Hospice and Palliative Medicine Certification",
+                "ABA Pain Medicine Certification",
+                "ABA Pediatric Anesthesiology Certification",
+                "ABA Sleep Medicine Certification",
+                "ABAI Board Allergy and Immunology certification",
+                "ABB Andrology Laboratory Director (ALD)",
+                "ABB Bioanalyst Clinical Laboratory Director (BCLD)",
+                "ABB Clinical Consultant (CC)",
+                "ABB Embryology Laboratory Director (ELD)",
+                "ABB General Supervisor (GS)",
+                "ABB High-complexity Clinical Laboratory Director (HCLD)",
+                "ABB Public Health Laboratory Director (PHLD)",
+                "ABB Technical Supervisor (TS)",
+                "ABCC Certified Clinical Chemist",
+                "ABCC Molecular Diagnostics Certification",
+                "ABCC Toxicological Chemist Certification",
+                "ABCN Clinical Neuropsychology Certification",
+                "ABD Dermatology Certification",
+                "ABD Pediatric Dermatology Certification",
+                "ABECIP Series CA-600, Mortgage Certification",
+                "ABEM Emergency Medicine Certification",
+                "ABESPA Licensed Speech Therapist",
+                "ABESPA Registration Clinical Fellowship Year (CFY)",
+                "ABFAS Board Certification in Foot Surgery",
+                "ABFM Family Medicine Certification (MC-FP)",
+                "ABGC Genetic Counselors",
+                "ABIM Internal Medicine Certification",
+                "ABIM Interventional Cardiology",
+                "ABMG Clinical Biochemical Genetics",
+                "ABMG Clinical Cytogenetics and Genomics Certificate",
+                "ABMG Clinical Genetics and Genomics Certificate",
+                "ABMG Clinical Molecular Genetics and Genomics",
+                "ABMG Laboratory Genetics and Genomics Certification",
+                "ABMG Medical Biochemical Genetics Certificate",
+                "ABMP Magnetic Resonance Imaging Physics (MRI Physics)",
+                "ABMP Medical Health Physics (MH Physics)",
+                "ABN license Licenced Practical Nurses (LPNs)",
+                "ABN license Registered Nurses (RNs)",
+                "ABNM Neurophysiologic Monitoring Certification",
+                "ABNM Nuclear Medicine Certification",
+                "ABNS Neurological Surgery Certification",
+                "ABO Advanced Certification",
+                "ABO Ophthalmology Certification",
+                "ABOS Orthopedic Surgeon Certification",
+                "ABOto Otolaryngology Certification",
+                "ABP General Pediatrics Certified",
+                "ABP Pathology Certification",
+                "ABPA Backflow Prevention Assembly Tester (ABPA Certified)",
+                "ABPdN Pediatric Neuropsychology Certification",
+                "ABPM Preventive Medicine Certification",
+                "ABPMR Physical Medicine and Rehabilitation Certification",
+                "ABPN Neurology Certification",
+                "ABPN Psychiatry Certification",
+                "ABPS Plastic Surgery Certification",
+                "ABPS Radiation Oncology Certification",
+                "ABPTS Specialist Certification: Cardiovascular & Pulmonary",
+                "ABPTS Specialist Certification: Orthopaedics",
+                "ABPTS Specialist Certification: Sports",
+                "ABR Diagnostic Radiology Certification",
+                "ABR Interventional Radiology Certification",
+                "ABR Medical Physics Certification",
+                "ABS Complex General Surgical Oncology Certification",
+                "ABS General Surgery Certification",
+                "ABS Hospice and Palliative Medicine Certification",
+                "ABS Pediatric Surgery Certification",
+                "ABS Surgery of the Hand Certification",
+                "ABS Surgical Critical Care Certification",
+                "ABS Vascular Surgery Certification",
+                "ABTS Thoracic Surgery Certification",
+                "ABU Urology Certification",
+                "Academy of Certified Social Workers (ACSW)",
+                "ACCA Joint Examination Scheme (JES)",
+                "ACCA Qualified Accountant (ACCA)",
+                "AccessData Certified Examiner (ACE)",
+                "Accident and Health Agent license, California",
+                "Accident and Health Producer",
+                "Accredited ACH Professional (AAP)",
+                "Accredited Adviser in Insurance (AAI)",
+                "Accredited Asset Management Consultant (AAMS)",
+                "Accredited Asset Management Specialist (AAMS)",
+                "Accredited Case Manager (ACM)",
+                "Accredited Customer Service Representative (ACSR)",
+                "Accredited Estate Planner (AEP)",
+                "Accredited Financial Analyst (AFA)",
+                "Accredited Financial Examiner (AFE)",
+                "Accredited Health Care Fraud Investigator (AHFI)",
+                "Accredited in Business Valuation (ABV)",
+                "Accredited in Public Relations (APR)",
+                "Accredited Insurance Examiner (AIE)",
+                "Accredited Insurance Receiver (AIR)",
+                "Accredited Investment Fiduciary (AIF)",
+                "Accredited Investment Fiduciary Analyst (AIFA)",
+                "Accredited Legal Professional (ALP)",
+                "Accredited Portfolio Management Advisor (APMA)",
+                "Accredited Valuation Analyst (AVA)",
+                "Accredited Wealth Management Advisor (AWMA)",
+                "ACE Health Coach Certification",
+                "ACI Aggregate Technician Certification Program: Field Aggregate Testing Technician",
+                "ACI Inspector Certification Program: Concrete Transportation Construction Inspector",
+                "ACL Certified Data Analyst (ACDA)",
+                "ACLP Certified Child Life Specialist (CCLS)",
+                "ACLS Certification (Advanced Cardiac Life Support)",
+                "Acme Packet Certified Professional Network Engineer (ACP-N)",
+                "Acme Packet Certified Professional Support Engineer (ACP-S)",
+                "ACQ 101 Fundamentals of Systems Acquisition Management",
+                "ACRP Certified Clinical Research Coordinator (CCRC)",
+                "ACRP Certified Principal Investigator (CPI)",
+                "ACSM Certified Clinical Exercise Physiologist (CEP)",
+                "ACSM Certified Clinical Exercise Specialist (CES)",
+                "ACSM Certified Group Exercise Instructor (GEI)",
+                "ACSM Certified Health Fitness Specialist (HFS)",
+                "ACSM Certified Personal Trainer (CPT)",
+                "ACSM Exercise is Medicine Credential (EIM)",
+                "ACSM Registered Clinical Exercise Physiologist (RCEP)",
+                "ACSM/ACS Certified Cancer Exercise Trainer",
+                "ACSM/NCPAD Certified Inclusive Fitness Trainer",
+                "ACSM/NPAS Physical Activity in Public Health Specialist (PAPHS)",
+                "ACTCP ADA Coordinator Certification",
+                "Acute Care Certified Pediatric Nurse Practitioner (CPNP-AC)",
+                "Acute Care Nurse Practitioner (ACNPC) Adult",
+                "Acute Care Nurse Practitioner (ACNPC-AG) Adult-Gero.",
+                "Acute Care Nurse Practitioner-Board Certified (ACNP-BC)",
+                "Acute Critical Care RN Knowledge Professional (CCRN-K) Adult",
+                "Acute/Critical Care Clinical Nurse Specialist (ACCNS-AG) Adult-Gero",
+                "Acute/Critical Care Clinical Nurse Specialist (CCNS) Adult, Neonatal, Pediatric",
+                "Acute/Critical Care Nursing (CCRN) Neonatal",
+                "Acute/Critical Care RN (CCRN) Adult",
+                "Acute/Critical Care RN (CCRN) Pediatric",
+                "Acute/Critical Care RN Knowledge Professional (CCRN-K) Neonatal",
+                "Acute/Critical Care RN Knowledge Professional (CCRN-K) Pediatric",
+                "Adaptation Compact (Schneider)",
+                "Adaptec Certified Engineer",
+                "Addiction Medicine ABPM Board Certification",
+                "Administrateurs agréés du Québec (ADMA)",
+                "Administration of Adult Education",
+                "Adobe Certified Associate (ACA)",
+                "Adobe Certified ColdFusion 8 ACE",
+                "Adobe Certified ColdFusion 9 ACE",
+                "Adobe Certified ColdFusion MX 7 Developer",
+                "Adobe Certified Expert (ACE)",
+                "Adobe Certified Training Provider (ACTP)",
+                "ADTRAN Sales Professional for Internetworking (ASP/IN)",
+                "ADTRAN Technical Support Associate for Internetworking (ATSA/IN)",
+                "ADTRAN Technical Support Professional for Internetworking (ATSP/IN)",
+                "Adult Health Clinical Nurse Specialist-Board Certified (ACNS-BC)",
+                "Adult Nurse Practitioner-Board Certified (ANP-BC)",
+                "Adult Psychiatric-Mental Health Clinical Nurse Specialist Certification (PMHCNS-BC)",
+                "Adult Psychiatric-Mental Health Nurse Practitioner Certification (PMHNP-BC)",
+                "Adult-Gerontology Acute Care Nurse Practitioner-Board Certified (AGACNP-BC)",
+                "Adult-Gerontology Clinical Nurse Specialist Certification (AGCNS-BC)",
+                "Adult-Gerontology Primary Care Nurse Practitioner-Board Certified (AGPCNP-BC)",
+                "Advanced AIDS Certified Registered Nurse (AACRN)",
+                "Advanced Cardiac Life Support (ACLS)",
+                "Advanced Cardiac Sonographer (ACS)",
+                "Advanced Certificate in Hospital Management",
+                "Advanced Certified Alcohol & Drug Counselor (ACADC)(IADC)",
+                "Advanced Certified Hospice & Palliative Social Worker (ACHP-SW)",
+                "Advanced Certified Hyperbaric Registered Nurse (ACHRN)",
+                "Advanced Certified Paralegal (ACP)",
+                "Advanced Design Thinking",
+                "Advanced Diabetes Management (CBT)",
+                "Advanced Diabetes Management Certification (BC-ADM)",
+                "Advanced Fetal Monitoring",
+                "Advanced Forensic Nursing (AFN-BC)",
+                "Advanced Genetics Nursing (AGN-BC)",
+                "Advanced Holistic Nurse Board Certified (AHN-BC)",
+                "Advanced Life Support (ALS) Certification",
+                "Advanced Life Support in Obstetrics (ALSO)",
+                "Advanced Medical Life Support (AMLS)",
+                "Advanced Neurovascular Practitioner board certified (ANVP-BC)",
+                "Advanced Oncology Certified Clinical Nurse Specialist (AOCNS)",
+                "Advanced Oncology Certified Nurse (AOCN)",
+                "Advanced Oncology Certified Nurse Practitioner (AOCNP)",
+                "Advanced Practice Holistic Nurse Board Certified (APHN-BC)",
+                "Advanced Practice Nurse (APN)",
+                "Advanced Practice Nurse in Genetics (APNG)",
+                "Advanced Practice Registered Nurse (APRN)",
+                "Advanced Practice Registered Nurse Intern",
+                "Advanced Practice Registered Nurse Intern without Prescriptive Practice",
+                "Advanced Practice Registered Nurse with Prescriptive Authority",
+                "Advanced Practice Registered Nurse without Prescriptive Practice",
+                "Advanced Project Management Certification (APMC)",
+                "Advanced Public Health Nursing-Board Certified (APHN-BC)",
+                "Advanced Rigging (RA)",
+                "Advanced Safety Professional (ASP)",
+                "Advanced Scaffolding (SA)",
+                "Advanced Teradata Certified Professional V2R5",
+                "Advanced Trauma Care for Nurses (ATCN)",
+                "Advanced Trauma Life Support (ATLS)",
+                "Advances in Labour and Risk Management (ALARM)",
+                "Aerospace and Advanced Manufacturing Journey-Level Certificate",
+                "Aerospace Electrical Assembly Mechanic Certificate",
+                "Aerospace Manufacturing Assembly Mechanic Certificate",
+                "Aerospace Manufacturing Composites Certificate",
+                "Aerospace Manufacturing Core Certificate",
+                "Aerospace Quality Assurance Certificate",
+                "Aerospace Tooling Mechanic Certificate",
+                "AFAA Challenge Exam",
+                "AFPA Holistic Nutritionist Certification",
+                "Agile Analysis Certification (IIBA-AAC)",
+                "Agriculture (Grades 6-12)",
+                "AHA ACLS Instructor (Advanced Cardiac Life Support Instructor)",
+                "AHA ACLS Instructor Essentials",
+                "AHA Basic Life Support (BLS)",
+                "AHA Basic Life Support for Healthcare Professional (AHA BLS Healthcare)",
+                "AHA Basic Life Support Instructor (AHA BLS Instructor)",
+                "AHA Heartsaver CPR AED",
+                "AHA Heartsaver Pediatric First Aid CPR AED",
+                "AHA Instructor",
+                "AHA Pediatric Advanced Emergency Assessment, Recognition and Stabilization (AHA PEARS)",
+                "AHA Pediatric Advanced Life Support Instructor (AHA PALS Instructor)",
+                "AHiMA Certified Professional in Health Informatics (CPHI)",
+                "AHIMA Healthcare Technology Specialist Certificate",
+                "AHIMA ICD-10-CM/PCS Trainer Certificate",
+                "AIA Architect Member",
+                "AIA Associate Membership",
+                "AICP certified planners",
+                "AIDS Certified Registered Nurse (ACRN)",
+                "Air Conditioning, Refrigeration, and Heating Technology (HVAC)",
+                "Aircraft Dispatcher Certificate",
+                "Airframe & Powerplant Certificate (A&P)",
+                "Airline Transport Pilot Certificate (ATP)",
+                "Airline Transport Pilot License (ATPL)",
+                "Airman Leadership School (ALS)",
+                "AIRS Advanced Certified Internet Recruiter (AIRS ACIR)",
+                "AIRS Certified Diversity Recruiter (AIRS CDR)",
+                "AIRS Certified Internet Recruiter (AIRS CIR)",
+                "AJAC Apprenticeship Program Aircraft Mechanic Airframe",
+                "AJAC Apprenticeship Program Industrial Maintenance Mechanic",
+                "AJAC Apprenticeship Program Machining (Aircraft-Oriented)",
+                "AJAC Apprenticeship Program Metal Fabrication",
+                "AJAC Apprenticeship Program Tool and Die Maker",
+                "ALA Certificate Specialist Advanced Kitchen and Bath Lighting",
+                "ALA Certificate Specialist Advanced Lamps and Light Sources",
+                "ALA Certificate Specialist Advanced Recessed and Track Lighting",
+                "Alabama Controlled Substances Certificate (ACSC)",
+                "Alabama Electrical Contractors Licensed",
+                "Alabama Licensed Attorney",
+                "Alabama Pharmacy Intern/Extern Application",
+                "Alabama Respiratory Therapist License",
+                "Alabama Veterinarian, Licensed",
+                "Alabama Veterinary Technician, Licensed",
+                "Alaska Licensed Attorney",
+                "Alaska Veterinarian, Licensed",
+                "ALAVTN Veterinary Technician Specialist-Lab Animal Medicine (VTS-LAM)",
+                "Alcatel Certified Field Expert (ACFE) (OmniPCX 4400)",
+                "Alcatel Certified Switch Expert - Infrastructure (ACSE - Infrastructure)",
+                "Alcatel Certified Switch Professional (ACSP)",
+                "Alcatel Certified Switch Specialist - Infrastructure (ACSS - Infrastructure)",
+                "Alcatel Certified Switch Specialist WLAN (ACSS-WLAN)",
+                "Alcatel Certified System Expert (ACSE) (OmniPCX 4400)",
+                "Alcatel Qualified Field Professional (AQFP) (OmniPCX 4400)",
+                "Alcatel-Lucent Mobile Routing Professional (MRP) Certification",
+                "Alcatel-Lucent Network Routing Specialist (NRS) Certification",
+                "Alcatel-Lucent Network Routing Specialist I (NRS I) Certification",
+                "Alcatel-Lucent Network Routing Specialist II (NRS II) Certification",
+                "Alcatel-Lucent Service Routing Architect (SRA) Certification",
+                "Alcatel-Lucent Triple Play Routing Professional (3RP) Certification",
+                "Alcohol & Drug Counselor (ADC)",
+                "Allied Member",
+                "Amateur First-Class Radio Operator",
+                "Amateur Fourth-Class Radio Operator",
+                "Amateur operator license",
+                "Amateur Second-Class Radio Operator",
+                "Amateur Third-Class Radio Operator",
+                "Ambulatory Care Nursing Certification (RN-BC)",
+                "American Association of Snowboard Instructors (AASI)",
+                "American Board of Audiology Certified (ABA Certified)",
+                "American Board of Optometry Board Certification",
+                "American CPR Affiliate Instructor",
+                "American Culinary Federation (ACF) Membership",
+                "American Red Cross Basic Life Support Instructor",
+                "American Sign Language Endorsement",
+                "AMFI Certification",
+                "AMT Medical Assistant (MA)",
+                "AMT Medical Technologists (MT)",
+                "AMT Registered Phlebotomy Technician (RPT)",
+                "ANA Advanced Practice Registered Nurses (APRN)",
+                "ANBIMA Investments Specialists Certification (CEA)",
+                "ANBIMA Managers Certification (CGA)",
+                "Andrology Laboratory Scientist Qualifications, ALS(AAB)",
+                "Angiography (Angio)",
+                "Anti-Money Laundering Professional Certification (AMLP)",
+                "Antibiotic Stewardship Certification",
+                "AOTA Board Certification in Mental Health (BCMH)",
+                "AOTA Board Certification in Pediatrics (BCP)",
+                "AOTA Board Certified Gerontology (BCG)",
+                "AOTA Board Certified Physical Rehabilitation (BCPR)",
+                "AOTA Specialty Certification Driving and Community Mobility (SCDCM)",
+                "AOTA Specialty Certification Environmental Modification",
+                "AOTA Specialty Certification Feeding, Eating, and Swallowing",
+                "AOTA Specialty Certification in School Systems (SCSS, SCSS-A)",
+                "AOTA Specialty Certification Low Vision (SCLV)",
+                "APhA Pharmacy-Based Immunization Delivery Certificate",
+                "APHON Pediatric Chemotherapy and Biotherapy Providers Certificate",
+                "API 510 - Pressure Vessel inspector",
+                "API 570 - Piping Inspector",
+                "APICS Certified Fellow in Production and Inventory Management (CFPIM)",
+                "APICS Certified in Production and Inventory Management (CPIM)",
+                "APM Registered Project Professional (RPP)",
+                "APMP-Foundation Certification",
+                "APMP-Practitioner Certification",
+                "APMP-Professional Certification",
+                "APN Prescriptive Authority Certification (RXN status)",
+                "APN Provisional Prescriptive Authority (RXN-P status)",
+                "Apple Certified Associate - Mac Integration",
+                "Apple Certified Support Professional",
+                "Apple Certified System Administrator",
+                "Apple Certified Technical Coordinator",
+                "Apply First Aid (Senior First Aid or Level II First Aid)",
+                "Apprentice Plumber",
+                "Approved Person",
+                "APRISMA Certified Engineer (ACE)",
+                "APT US&C Certified Public Finance Administrator (CPFA)",
+                "APTA Specialist: Cardiovascular & Pulmonary",
+                "APTA Specialist: Clinical Electrophysiology",
+                "APTA Specialist: Geriatrics",
+                "APTA Specialist: Neurology",
+                "APTA Specialist: Orthopedics",
+                "ARB Radiation Oncology Certification",
+                "ARBV Registered Architect - Victoria",
+                "Architect, Québec",
+                "Architecting Microsoft Azure Solutions",
+                "ArcSight ESM Security Analyst (AESA)",
+                "ARDMS Registered Diagnostic Cardiac Sonographer - Pediatric Echocardiography (PE)",
+                "ARDMS Registered Diagnostic Medical Sonographer - Abdomen (AB)",
+                "ARDMS Registered Diagnostic Medical Sonographer - Breast (BR)",
+                "ARDMS Registered Diagnostic Medical Sonographer - Fetal Echocardiography (FE)",
+                "ARDMS Registered Diagnostic Medical Sonographer - Obstetrics and Gynecology (OB/GYN)",
+                "ARDMS Registered Diagnostic Medical Sonographer - Pediatric Sonography (PS)",
+                "Arizona Licensed Attorney",
+                "Arizona Veterinarian, Licensed",
+                "Arizona Veterinary Technician, Certified",
+                "Arkansas Licensed Attorney",
+                "Arkansas Veterinarian, Licensed",
+                "Arkansas Veterinary Technician, Certified",
+                "ARMA Registered Medical Assistant (R.M.A.)",
+                "ARMRIT Certification",
+                "ARRT Certificate",
+                "ARRT Certified Bone Densitometry (BD)",
+                "ARRT Certified Breast Sonography (BS)",
+                "ARRT Certified Computed Tomography (CT)",
+                "ARRT Certified Mammography (M)",
+                "ARRT Certified Nuclear Medicine Technology (N)",
+                "ARRT Certified Quality Management (QM)",
+                "ARRT Certified Radiation Therapy",
+                "ARRT Certified Radiography (R)",
+                "ARRT Certified Sonography (S)",
+                "ARRT Radiologic Technologist Fluoroscopy",
+                "ARRT Registered Radiologist Assistant (RRA)",
+                "Art (Grades K-12)",
+                "Art Therapists Board Certification (ATR-BC)",
+                "Art Therapy Certified Supervisor (ATCS)",
+                "ARTP Certificate of Competence in Blood Gas Sampling and Analysis",
+                "ASCP Cytotechnologist (CT)",
+                "ASCP Diplomate in Laboratory Management (DLM)",
+                "ASCP Donor Phlebotomy Technician (DPT)",
+                "ASCP Hemapheresis Practitioner (HP)",
+                "ASCP Histotechnician (HT)",
+                "ASCP Histotechnologist (HTL)",
+                "ASCP International Medical Technologist (MT)",
+                "ASCP Medical Laboratory Assistant (MLA)",
+                "ASCP Medical Laboratory Scientists (MLS)",
+                "ASCP Medical Laboratory Technician (MLT)",
+                "ASCP Molecular Pathology (MP)",
+                "ASCP Pathologist Assistant (PA)",
+                "ASCP Phlebotomy Technician (PBT)",
+                "ASCP Qualification in Apheresis (QIA)",
+                "ASCP Qualification in Immunohistochemistry (QIHC)",
+                "ASCP Qualification in Laboratory Safety (QLS)",
+                "ASCP Specialist in Blood Banking (SBB)",
+                "ASCP Specialist in Chemistry (SC)",
+                "ASCP Specialist in Cytotechnology (SCT)",
+                "ASCP Specialist in Hematology (SH)",
+                "ASCP Specialist in Microbiology (SM)",
+                "ASCP Specialist in Molecular Biology (SMB)",
+                "ASCP Specialist in Virology (SV)",
+                "ASCP Technologist in Blood Banking (BB)",
+                "ASCP Technologist in Chemistry (C)",
+                "ASCP Technologist in Cytogenetics (CG)",
+                "ASCP Technologist in Hematology (H)",
+                "ASCP Technologist in Microbiology (M)",
+                "ASCP Technologist in Molecular Biology (MB)",
+                "ASE certified, Engine Machinist",
+                "ASET Certified Electrocardiography Technician (CET)",
+                "ASHP Medication Safety Certificate",
+                "ASIC RG 105 Licensing: Organisational competence",
+                "ASNT Ultrasonic Testing (UT)",
+                "ASPT Certified EKG Technican",
+                "ASPT Certified Phlebotomy Technician",
+                "ASQ Certified Quality Auditor (CQA)",
+                "Assessor Skills",
+                "Assistant Laboratory Animal Technician (ALAT)",
+                "Assisted Housing Manager (ACM)",
+                "Assistive Technology Professional (ATP)",
+                "Associate Accounting Technicians (AATs)",
+                "Associate Business Continuity Professional (ABCP)",
+                "Associate Certified Chaplain (ACC)",
+                "Associate Certified Outsourcing Professional (aCOP)",
+                "Associate Chartered Accountant (ACA) (U.K.)",
+                "Associate Company Secretary (ACS)",
+                "Associate Compliance Professional (ACP)",
+                "Associate Computing Professional (ACP)",
+                "Associate DBIA Certification",
+                "Associate Engineering Technologist (AT)",
+                "Associate Environmental Professional (AEP)",
+                "Associate Ergonomics Professional (AEP)",
+                "Associate Fellow of Industrial Health (AFIH)",
+                "Associate Fisheries Professional (AFP)",
+                "Associate Human Factors Professional (AHFP)",
+                "Associate in Captive Insurance (ACI)",
+                "Associate in Claims (AIC)",
+                "Associate in Commercial Underwriting (AU)",
+                "Associate in Fidelity and Surety Bonding (AFSB)",
+                "Associate in General Insurance (AINS)",
+                "Associate in Information Technology (AIT)",
+                "Associate In Insurance Account Management (AIAM)",
+                "Associate in Insurance Accounting and Finance (AIAF)",
+                "Associate in Insurance Services (AIS)",
+                "Associate in Loss Control Management (ALCM)",
+                "Associate in Management (AIM)",
+                "Associate in Marine Insurance Management (AMIM)",
+                "Associate in Personal Insurance (API)",
+                "Associate in Premium Auditing (APA)",
+                "Associate in Regulation and Compliance (ARC)",
+                "Associate in Reinsurance (ARe)",
+                "Associate in Research and Planning (ARP)",
+                "Associate in Risk Management (ARM)",
+                "Associate in Risk Management-ERM (ARM-E)",
+                "Associate in Surplus Lines Insurance (ASLI)",
+                "Associate Insurance Agency Administration (AIAA)",
+                "Associate Insurance Data Manager (AIDM)",
+                "Associate Member Business Continuity Institute (AMBCI)",
+                "Associate Membership of Association of Corporate Treasurers (AMCT)",
+                "Associate of the Conference of Consulting Actuaries (ACA)",
+                "Associate of the Insurance Institute of Canada (AIIC)",
+                "Associate of the Society of Actuaries (ASA)",
+                "Associate Professional in Human Resources (aPHR)",
+                "Associate Professional in Human Resources - International (aPHRi)",
+                "Associate Professional in Insurance Regulation (APIR)",
+                "Associate Professional Risk Manager (APRM)",
+                "Associate Safety Professional (ASP)",
+                "Associate's Certificate in Business Analysis",
+                "Associate, Academy of Life Underwriting (AALU)",
+                "Associate, Annuity Products & Administration (AAPA)",
+                "Associate, Canadian Institute of Actuaries (AICA)",
+                "Associate, Casualty Actuarial Society (ACAS)",
+                "Associate, Financial Services Institute (AFSI)",
+                "Associate, Insurance Regulatory Compliance (AIRC)",
+                "Associate, Life and Health Claims (ALHC)",
+                "Associate, Life Management Institute (ALMI)",
+                "Associate, Reinsurance Administration (ARA)",
+                "Associated Person",
+                "Associated Professional Members (APM)",
+                "ASTS Fellowship Accreditation",
+                "ATD Instructional Design Certificate",
+                "Athletic Trainers (ATs)",
+                "ATRI Aquatic Therapeutic Exercise Certification (ATRIC)",
+                "Audiologist",
+                "Augmentative and Alternative Communication (AAC) Graduate Certificate",
+                "Australian Securities and Investments Commission Regulatory Guide 146, Tier 1 (ASIC RG146, Tier 1)",
+                "Australian Securities and Investments Commission Regulatory Guide 146, Tier 2 (ASIC RG146, Tier 2)",
+                "Authorized Liquefied Petroleum Gas Facilities Manager",
+                "Auto Claims Law Specialist (ACLS)",
+                "Automated Examination Specialist (AES)",
+                "Automobile Claim Law Associate (ACLA)",
+                "Automobile Claim Law Specialist (ACLS)"
+              ],
+              "key": "s1:r4:f3"
+            },
+            {
+              "id": "countryCode-63",
+              "name": "countryCode",
+              "label": "Country",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r4"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              },
+              "key": "s1:r4:f4"
+            }
+          ],
+          "key": "s1:r4"
+        }
+      ],
+      "hasSubmitButton": true,
+      "hasNextButton": false
+    }
+  ],
+  "scannedAt": "2026-12-02T13:32:00.972Z"
+}

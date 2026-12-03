@@ -63,7 +63,7 @@
           "key": "s1:f2"
         },
         {
-          "id": "title-31",
+          "id": "title-35",
           "name": "title",
           "label": "Title",
           "type": "select",
@@ -102,7 +102,7 @@
           "key": "s1:f4"
         },
         {
-          "id": "country-28",
+          "id": "country-29",
           "name": "country",
           "label": "Country *",
           "type": "select",
@@ -118,7 +118,7 @@
           "key": "s1:f5"
         },
         {
-          "id": "addressLine1-40",
+          "id": "addressLine1-41",
           "name": "addressLine1",
           "label": "Address Line 1 *",
           "type": "select",
@@ -134,7 +134,7 @@
           "key": "s1:f6"
         },
         {
-          "id": "postalCode-42",
+          "id": "postalCode-43",
           "name": "postalCode",
           "label": "ZIP Code *",
           "type": "select",
@@ -150,7 +150,7 @@
           "key": "s1:f7"
         },
         {
-          "id": "city-43",
+          "id": "city-44",
           "name": "city",
           "label": "City *",
           "type": "select",
@@ -166,7 +166,7 @@
           "key": "s1:f8"
         },
         {
-          "id": "region2-44",
+          "id": "region2-45",
           "name": "region2",
           "label": "State *",
           "type": "select",
@@ -182,7 +182,7 @@
           "key": "s1:f9"
         },
         {
-          "id": "region1-45",
+          "id": "region1-46",
           "name": "region1",
           "label": "County *",
           "type": "select",
@@ -228,7 +228,7 @@
           "key": "s1:f12"
         },
         {
-          "id": "lastName-29",
+          "id": "lastName-33",
           "name": "lastName",
           "label": "Last Name",
           "type": "input",
@@ -243,7 +243,7 @@
           "key": "s1:f13"
         },
         {
-          "id": "firstName-30",
+          "id": "firstName-34",
           "name": "firstName",
           "label": "First Name",
           "type": "input",
@@ -258,7 +258,7 @@
           "key": "s1:f14"
         },
         {
-          "id": "middleNames-32",
+          "id": "middleNames-36",
           "name": "middleNames",
           "label": "Middle Name",
           "type": "input",
@@ -273,7 +273,7 @@
           "key": "s1:f15"
         },
         {
-          "id": "knownAs-33",
+          "id": "knownAs-37",
           "name": "knownAs",
           "label": "Preferred First Name",
           "type": "input",
@@ -288,7 +288,7 @@
           "key": "s1:f16"
         },
         {
-          "id": "namInformation15-34",
+          "id": "namInformation15-38",
           "name": "namInformation15",
           "label": "Preferred Last Name",
           "type": "input",
@@ -303,7 +303,7 @@
           "key": "s1:f17"
         },
         {
-          "id": "email-35",
+          "id": "email-39",
           "name": "email",
           "label": "Email Address",
           "type": "email",
@@ -318,7 +318,7 @@
           "key": "s1:f18"
         },
         {
-          "id": "addressLine2-41",
+          "id": "addressLine2-42",
           "name": "addressLine2",
           "label": "Address Line 2",
           "type": "input",
@@ -333,7 +333,7 @@
           "key": "s1:f19"
         },
         {
-          "id": "bnymErpEmpName-38",
+          "id": "bnymErpEmpName-31",
           "name": "bnymErpEmpName",
           "label": "If Yes, please enter the employee first and last name. If no, then enter N/A.",
           "type": "input",
@@ -348,7 +348,7 @@
           "key": "s1:f20"
         },
         {
-          "id": "bnymErpEmpEmail-39",
+          "id": "bnymErpEmpEmail-32",
           "name": "bnymErpEmpEmail",
           "label": "Please enter the employee BNY email address or N/A if this doesn't apply to you",
           "type": "input",
@@ -643,7 +643,7 @@
           "key": "s2:f12"
         },
         {
-          "id": "300001958718368-16",
+          "id": "300001958718368-17",
           "name": "300001958718368",
           "label": "Salary Expectation in Local Currency",
           "type": "select",
@@ -657,24 +657,12 @@
             "role": "combobox"
           },
           "options": [
-            "Euro",
-            "Pound Sterling",
-            "Irish Pound",
-            "Indian Rupee",
-            "UAE Dirham",
-            "Australian Dollar",
-            "Brazilian Real",
-            "Canadian Dollar",
-            "US Dollar",
-            "Polish Zloty",
-            "Hong Kong Dollar",
-            "Singapore Dollar",
-            "Israeli Shekel"
+            "US Dollar"
           ],
           "key": "s2:f13"
         },
         {
-          "id": "300001960508302-17",
+          "id": "300001960508302-18",
           "name": "300001960508302",
           "label": "Please select your total compensation expectations (including base and bonus).",
           "type": "select",
@@ -688,13 +676,13 @@
             "role": "combobox"
           },
           "options": [
+            "60,001 - 70,000",
             "0 - 10,000",
             "10,001 - 20,000",
             "20,001 - 30,000",
             "30,001 - 40,000",
             "40,001 - 50,000",
             "50,001 - 60,000",
-            "60,001 - 70,000",
             "70,001 - 100,000",
             "100,001 - 125,000",
             "125,001 - 150,000",
@@ -743,7 +731,7 @@
           "key": "s2:f14"
         },
         {
-          "id": "300007226822725-23",
+          "id": "300007226822725-24",
           "name": "300007226822725",
           "label": "Do any of the following apply to you?",
           "type": "select",
@@ -758,15 +746,15 @@
             "role": "combobox"
           },
           "options": [
+            "None of these apply to me",
             "You are currently serving as a Government Official or you have served as a Government Official at any time during the past five years",
             "You are subject to post-employment restrictions or employment bans as a result of employment with a government or regulatory authority",
-            "You, any member of your household, or any business partner of yours is a current or former United States Federal Government employee/official acting in a procurement capacity, or personally or substantially involved in a procurement matter",
-            "None of these apply to me"
+            "You, any member of your household, or any business partner of yours is a current or former United States Federal Government employee/official acting in a procurement capacity, or personally or substantially involved in a procurement matter"
           ],
           "key": "s2:f15"
         },
         {
-          "id": "300001960398307-27",
+          "id": "300001960398307-28",
           "name": "300001960398307",
           "label": "Please select your minimum annual base salary requirement.",
           "type": "select",
@@ -780,57 +768,7 @@
             "role": "combobox"
           },
           "options": [
-            "0 - 10,000",
-            "10,001 - 20,000",
-            "20,001 - 30,000",
-            "30,001 - 40,000",
-            "40,001 - 50,000",
-            "50,001 - 60,000",
-            "60,001 - 70,000",
-            "70,001 - 100,000",
-            "100,001 - 125,000",
-            "125,001 - 150,000",
-            "150,001 - 175,000",
-            "175,001 - 200,000",
-            "201,001 - 225,000",
-            "225,001 - 250,000",
-            "250,001 - 275,000",
-            "275,001 - 300,000",
-            "300,001 - 325,000",
-            "325,001 - 350,000",
-            "350,001 - 375,000",
-            "375,001 - 400,000",
-            "400,001 - 425,000",
-            "425,001 - 450,000",
-            "450,001 - 475,000",
-            "475,001 - 500,000",
-            "500,001 - 525,000",
-            "525,001 - 550,000",
-            "550,001 - 575,000",
-            "575,001 - 600,000",
-            "600,001 - 625,000",
-            "625,001 - 650,000",
-            "650,001 - 675,000",
-            "675,001 - 700,000",
-            "700,001 - 725,000",
-            "725,001 - 750,000",
-            "750,001 - 775,000",
-            "775,001 - 800,000",
-            "800,001 - 825,000",
-            "825,001 - 850,000",
-            "850,001 - 875,000",
-            "875,001 - 900,000",
-            "900,001 - 925,000",
-            "925,001 - 950,000",
-            "950,001 - 975,000",
-            "975,001 - 1,000,000",
-            "1,000,001 - 1,500,000",
-            "1,500,001 - 2,000,000",
-            "2,000,001 - 3,000,000",
-            "3,000,001 - 4,000,000",
-            "4,000,001 - 5,000,000",
-            "5,000.001 - 10,000,000",
-            "10,000,000+"
+            "60,001 - 70,000"
           ],
           "key": "s2:f16"
         }
@@ -843,7 +781,7 @@
           "initiallyActive": false,
           "revealedFields": [
             {
-              "id": "300007323946127-46",
+              "id": "300007323946127-47",
               "name": "300007323946127",
               "label": "Please provide information about professional license(s) and/or certifications you hold or have previously held",
               "type": "textarea",
@@ -893,7 +831,7 @@
               "key": "s2:c2:f1"
             },
             {
-              "id": "300007226823140-48",
+              "id": "300007226823140-49",
               "name": "300007226823140",
               "label": "Please provide the names and dates of employment (present and past) for each accounting firm. Please include the month / year for each date. For example: March 1997 - March 2020.",
               "type": "textarea",
@@ -922,7 +860,7 @@
           "initiallyActive": false,
           "revealedFields": [
             {
-              "id": "300007226823079-49",
+              "id": "300007226823079-50",
               "name": "300007226823079",
               "label": "Can you please specify the type of accessibility accommodation you would like to request?",
               "type": "textarea",
@@ -951,7 +889,7 @@
           "initiallyActive": false,
           "revealedFields": [
             {
-              "id": "300008926488759-50",
+              "id": "300008926488759-51",
               "name": "300008926488759",
               "label": "Please select the option that best describes the nature of your previous employment.",
               "type": "select",
@@ -976,7 +914,7 @@
               "key": "s2:c4:f1"
             },
             {
-              "id": "300007226822926-51",
+              "id": "300007226822926-52",
               "name": "300007226822926",
               "label": "Please provide your name at the time of that employment. If you know the information, please also provide your employee ID or xID, and the name of your last direct manager.",
               "type": "textarea",
@@ -1005,7 +943,7 @@
           "initiallyActive": false,
           "revealedFields": [
             {
-              "id": "300007222963398-52",
+              "id": "300007222963398-53",
               "name": "300007222963398",
               "label": "Please provide the name, location, and job title of the relative or member of your household.",
               "type": "textarea",
@@ -1051,7 +989,7 @@
           "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
           "subFields": [
             {
-              "id": "month-startDate-55",
+              "id": "month-startDate-56",
               "name": "startDate",
               "label": "Start Date",
               "type": "datepicker",
@@ -1061,7 +999,7 @@
                   "type": "select",
                   "part": "month",
                   "locatorHints": {
-                    "selector": "#month-startDate-55"
+                    "selector": "#month-startDate-56"
                   }
                 },
                 {
@@ -1069,7 +1007,7 @@
                   "type": "select",
                   "part": "year",
                   "locatorHints": {
-                    "selector": "#year-startDate-55"
+                    "selector": "#year-startDate-56"
                   }
                 }
               ],
@@ -1085,7 +1023,7 @@
               "key": "s3:r1:f1"
             },
             {
-              "id": "month-endDate-56",
+              "id": "month-endDate-57",
               "name": "endDate",
               "label": "End Date",
               "type": "datepicker",
@@ -1095,7 +1033,7 @@
                   "type": "select",
                   "part": "month",
                   "locatorHints": {
-                    "selector": "#month-endDate-56"
+                    "selector": "#month-endDate-57"
                   }
                 },
                 {
@@ -1103,7 +1041,7 @@
                   "type": "select",
                   "part": "year",
                   "locatorHints": {
-                    "selector": "#year-endDate-56"
+                    "selector": "#year-endDate-57"
                   }
                 }
               ],
@@ -1119,7 +1057,7 @@
               "key": "s3:r1:f2"
             },
             {
-              "id": "employerName-53",
+              "id": "employerName-54",
               "name": "employerName",
               "label": "Employer Name",
               "type": "input",
@@ -1135,7 +1073,7 @@
               "key": "s3:r1:f3"
             },
             {
-              "id": "jobTitle-54",
+              "id": "jobTitle-55",
               "name": "jobTitle",
               "label": "Job Title",
               "type": "input",
@@ -1151,8 +1089,8 @@
               "key": "s3:r1:f4"
             },
             {
-              "id": "af-checkbox-currentJobFlag-57",
-              "name": "af-checkbox-currentJobFlag-57",
+              "id": "af-checkbox-currentJobFlag-58",
+              "name": "af-checkbox-currentJobFlag-58",
               "label": "Current Job",
               "type": "checkbox",
               "context": {
@@ -1162,12 +1100,12 @@
               },
               "required": false,
               "locatorHints": {
-                "selector": "[name=\"af-checkbox-currentJobFlag-57\"]"
+                "selector": "[name=\"af-checkbox-currentJobFlag-58\"]"
               },
               "key": "s3:r1:f5"
             },
             {
-              "id": "employerCity-58",
+              "id": "employerCity-59",
               "name": "employerCity",
               "label": "Employer City",
               "type": "input",
@@ -1183,7 +1121,7 @@
               "key": "s3:r1:f6"
             },
             {
-              "id": "responsibilities-59",
+              "id": "responsibilities-60",
               "name": "responsibilities",
               "label": "Responsibilities",
               "type": "textarea",
@@ -1199,7 +1137,7 @@
               "key": "s3:r1:f7"
             },
             {
-              "id": "businessType-60",
+              "id": "businessType-61",
               "name": "businessType",
               "label": "Type of Business",
               "type": "input",
@@ -1215,7 +1153,7 @@
               "key": "s3:r1:f8"
             },
             {
-              "id": "department-61",
+              "id": "department-62",
               "name": "department",
               "label": "Department or Division or Post",
               "type": "input",
@@ -1245,7 +1183,7 @@
           "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
           "subFields": [
             {
-              "id": "month-startDate-64",
+              "id": "month-startDate-65",
               "name": "startDate",
               "label": "Start Date",
               "type": "datepicker",
@@ -1255,7 +1193,7 @@
                   "type": "select",
                   "part": "month",
                   "locatorHints": {
-                    "selector": "#month-startDate-64"
+                    "selector": "#month-startDate-65"
                   }
                 },
                 {
@@ -1263,7 +1201,7 @@
                   "type": "select",
                   "part": "year",
                   "locatorHints": {
-                    "selector": "#year-startDate-64"
+                    "selector": "#year-startDate-65"
                   }
                 }
               ],
@@ -1279,7 +1217,7 @@
               "key": "s3:r2:f1"
             },
             {
-              "id": "month-endDate-65",
+              "id": "month-endDate-66",
               "name": "endDate",
               "label": "End Date",
               "type": "datepicker",
@@ -1289,7 +1227,7 @@
                   "type": "select",
                   "part": "month",
                   "locatorHints": {
-                    "selector": "#month-endDate-65"
+                    "selector": "#month-endDate-66"
                   }
                 },
                 {
@@ -1297,7 +1235,7 @@
                   "type": "select",
                   "part": "year",
                   "locatorHints": {
-                    "selector": "#year-endDate-65"
+                    "selector": "#year-endDate-66"
                   }
                 }
               ],
@@ -1313,7 +1251,7 @@
               "key": "s3:r2:f2"
             },
             {
-              "id": "contentItemId-62",
+              "id": "contentItemId-63",
               "name": "contentItemId",
               "label": "Degree",
               "type": "select",
@@ -1342,7 +1280,7 @@
               "key": "s3:r2:f3"
             },
             {
-              "id": "major-63",
+              "id": "major-64",
               "name": "major",
               "label": "Major",
               "type": "input",
@@ -1358,7 +1296,7 @@
               "key": "s3:r2:f4"
             },
             {
-              "id": "educator-66",
+              "id": "educator-67",
               "name": "educator",
               "label": "Educator",
               "type": "input",
@@ -1374,7 +1312,7 @@
               "key": "s3:r2:f5"
             },
             {
-              "id": "completedAmount-67",
+              "id": "completedAmount-68",
               "name": "completedAmount",
               "label": "Completed Amount",
               "type": "input",
@@ -1424,7 +1362,7 @@
           "key": "s4:f1"
         },
         {
-          "id": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD-8",
+          "id": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD-9",
           "name": "US-STANDARD-ORA_VETERAN_STATUS-STANDARD",
           "label": "Veteran Status",
           "type": "select",
@@ -1445,7 +1383,7 @@
           "key": "s4:f2"
         },
         {
-          "id": "US-STANDARD-ORA_GENDER-STANDARD-11",
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-12",
           "name": "US-STANDARD-ORA_GENDER-STANDARD",
           "label": "Gender",
           "type": "select",
@@ -1531,7 +1469,7 @@
           "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
           "subFields": [
             {
-              "id": "month-issueDate-70",
+              "id": "month-issueDate-71",
               "name": "issueDate",
               "label": "Issue Date",
               "type": "datepicker",
@@ -1541,7 +1479,7 @@
                   "type": "select",
                   "part": "month",
                   "locatorHints": {
-                    "selector": "#month-issueDate-70"
+                    "selector": "#month-issueDate-71"
                   }
                 },
                 {
@@ -1549,7 +1487,7 @@
                   "type": "select",
                   "part": "day",
                   "locatorHints": {
-                    "selector": "#day-issueDate-70"
+                    "selector": "#day-issueDate-71"
                   }
                 },
                 {
@@ -1557,7 +1495,7 @@
                   "type": "select",
                   "part": "year",
                   "locatorHints": {
-                    "selector": "#year-issueDate-70"
+                    "selector": "#year-issueDate-71"
                   }
                 }
               ],
@@ -1573,7 +1511,7 @@
               "key": "s4:r1:f1"
             },
             {
-              "id": "month-expirationDate-71",
+              "id": "month-expirationDate-72",
               "name": "expirationDate",
               "label": "Expiration Date",
               "type": "datepicker",
@@ -1583,7 +1521,7 @@
                   "type": "select",
                   "part": "month",
                   "locatorHints": {
-                    "selector": "#month-expirationDate-71"
+                    "selector": "#month-expirationDate-72"
                   }
                 },
                 {
@@ -1591,7 +1529,7 @@
                   "type": "select",
                   "part": "day",
                   "locatorHints": {
-                    "selector": "#day-expirationDate-71"
+                    "selector": "#day-expirationDate-72"
                   }
                 },
                 {
@@ -1599,7 +1537,7 @@
                   "type": "select",
                   "part": "year",
                   "locatorHints": {
-                    "selector": "#year-expirationDate-71"
+                    "selector": "#year-expirationDate-72"
                   }
                 }
               ],
@@ -1615,7 +1553,7 @@
               "key": "s4:r1:f2"
             },
             {
-              "id": "contentItemId-68",
+              "id": "contentItemId-69",
               "name": "contentItemId",
               "label": "License or Certificate",
               "type": "select",
@@ -2134,7 +2072,7 @@
               "key": "s4:r1:f3"
             },
             {
-              "id": "countryCode-69",
+              "id": "countryCode-70",
               "name": "countryCode",
               "label": "Country",
               "type": "select",
@@ -2151,7 +2089,7 @@
               "key": "s4:r1:f4"
             },
             {
-              "id": "completedTrainingUnits-72",
+              "id": "completedTrainingUnits-73",
               "name": "completedTrainingUnits",
               "label": "Other License/Certification",
               "type": "input",
@@ -2174,6 +2112,6 @@
       "hasNextButton": false
     }
   ],
-  "scannedAt": "2026-11-25T07:17:24.112Z",
+  "scannedAt": "2026-12-02T11:04:04.302Z",
   "jobKey": "job_413"
 }

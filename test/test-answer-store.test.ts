@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdtemp, readFile, readdir, rm, stat, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createTestAnswerStore } from '../src/oracle/test-answer-store.mjs';
+import { createTestAnswerStore, postingKeyFromUrl } from '../src/oracle/test-answer-store.mjs';
 import { downloadTestFile } from '../src/oracle/test-file-download.mjs';
 
 const roots: string[] = [];
@@ -138,5 +138,15 @@ describe('private dummy answer store', () => {
       scanFile: f.scanFile,
       answers: [{ questionKey: 's1:f6', value: 'Not In List' }]
     })).rejects.toThrow('invalid_choice');
+  });
+
+  it('extracts alphanumeric requisition IDs in postingKeyFromUrl', () => {
+    expect(postingKeyFromUrl('https://fa-etqd-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/PF2026000273')).toBe(
+      'fa-etqd-saasfaprod1.fa.ocs.oraclecloud.com|PF2026000273'
+    );
+    expect(postingKeyFromUrl('https://tenant.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/REQ-123_A/apply/section/1')).toBe(
+      'tenant.fa.us2.oraclecloud.com|REQ-123_A'
+    );
+    expect(() => postingKeyFromUrl('http://tenant.fa.us2.oraclecloud.com/job/123')).toThrow('invalid_posting_url');
   });
 });

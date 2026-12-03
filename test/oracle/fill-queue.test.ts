@@ -1,0 +1,215 @@
+import { describe, it, expect } from 'vitest';
+import { interleaveByClientAndTenant, runFillQueue } from '../../src/oracle/fill-queue.mjs';
+
+function createVirtualClock() {
+  let currentMs = 0;
+  const waiters: Array<{ at: number; resolve: () => void }> = [];
+  let pumpScheduled = false;
+
+  const pump = () => {
+    pumpScheduled = false;
+    if (waiters.length === 0) return;
+    waiters.sort((a, b) => a.at - b.at);
+    const earliest = waiters[0]?.at ?? currentMs;
+    if (earliest > currentMs) currentMs = earliest;
+    while (waiters.length > 0 && (waiters[0]?.at ?? Infinity) <= currentMs) {
+      const next = waiters.shift();
+      next?.resolve();
+    }
+    if (waiters.length > 0 && !pumpScheduled) {
+      pumpScheduled = true;
+      setTimeout(pump, 0);
+    }
+  };
+
+  const now = () => currentMs;
+  const sleep = (ms: number, signal?: AbortSignal): Promise<void> => {
+    if (ms <= 0 || signal?.aborted) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      const entry = { at: currentMs + ms, resolve };
+      waiters.push(entry);
+      signal?.addEventListener('abort', () => {
+        const idx = waiters.indexOf(entry);
+        if (idx !== -1) waiters.splice(idx, 1);
+        resolve();
+      }, { once: true });
+      if (!pumpScheduled) {
+        pumpScheduled = true;
+        setTimeout(pump, 0);
+      }
+    });
+  };
+
+  return { now, sleep };
+}
+
+const makeItem = (jobKey: string, applywizzId: string, tenantHost: string) => ({
+  resolvedAnswerId: `ra-${jobKey}-${applywizzId}`,
+  jobKey,
+  applywizzId,
+  jobUrl: `https://${tenantHost}/job/${jobKey}`,
+  tenantHost,
+  email: `${applywizzId.toLowerCase()}@company.test`,
+  scanMap: { sections: [] },
+  answers: [],
+  status: 'ready',
+});
+
+describe('fill-queue', () => {
+  it('interleaves items round-robin by client and tenant so consecutive items spread across clients', () => {
+    const items = [
+      makeItem('job_1', 'AWL-A', 't1.example'),
+      makeItem('job_2', 'AWL-A', 't2.example'),
+      makeItem('job_3', 'AWL-B', 't1.example'),
+      makeItem('job_4', 'AWL-B', 't3.example'),
+      makeItem('job_5', 'AWL-C', 't2.example'),
+    ];
+    const ordered = interleaveByClientAndTenant(items);
+    expect(ordered.map(i => `${i.applywizzId}:${i.jobKey}`)).toEqual([
+      'AWL-A:job_1',
+      'AWL-B:job_3',
+      'AWL-C:job_5',
+      'AWL-A:job_2',
+      'AWL-B:job_4',
+    ]);
+  });
+
+  it('staggers 3 workers at 0s/10s/20s and enforces 30s worker gap', async () => {
+    const clock = createVirtualClock();
+    const starts: Array<{ key: string; worker: number; at: number }> = [];
+    const items = [
+      makeItem('job_1', 'AWL-A', 't1.example'),
+      makeItem('job_2', 'AWL-B', 't2.example'),
+      makeItem('job_3', 'AWL-C', 't3.example'),
+      makeItem('job_4', 'AWL-D', 't4.example'),
+    ];
+
+    const summary = await runFillQueue({
+      items,
+      workersCount: 3,
+      fillItemFn: async (item, workerIndex) => {
+        starts.push({ key: item.jobKey, worker: workerIndex, at: clock.now() });
+        return { status: 'submit_visible', filledCount: 5, prefilledCount: 0, skippedCount: 0, unmappedCount: 0 };
+      },
+      options: {
+        staggerMs: 10_000,
+        workerCooldownMs: 30_000,
+        clientCooldownMs: 60_000,
+        tenantBufferMs: 30_000,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+
+    expect(summary.succeededCount).toBe(4);
+    expect(starts.slice(0, 3)).toEqual([
+      { key: 'job_1', worker: 0, at: 0 },
+      { key: 'job_2', worker: 1, at: 10_000 },
+      { key: 'job_3', worker: 2, at: 20_000 },
+    ]);
+    expect(starts[3]).toEqual({ key: 'job_4', worker: 0, at: 30_000 });
+  });
+
+  it('enforces 60s per-client cooling-off period while pulling ahead to ready clients', async () => {
+    const clock = createVirtualClock();
+    const starts: Array<{ key: string; client: string; at: number }> = [];
+    const items = [
+      makeItem('job_1', 'AWL-A', 't1.example'),
+      makeItem('job_2', 'AWL-A', 't2.example'),
+      makeItem('job_3', 'AWL-B', 't3.example'),
+    ];
+
+    const summary = await runFillQueue({
+      items,
+      workersCount: 2,
+      fillItemFn: async (item) => {
+        starts.push({ key: item.jobKey, client: item.applywizzId, at: clock.now() });
+        return { status: 'submit_visible', filledCount: 1, prefilledCount: 0, skippedCount: 0, unmappedCount: 0 };
+      },
+      options: {
+        staggerMs: 10_000,
+        workerCooldownMs: 30_000,
+        clientCooldownMs: 60_000,
+        tenantBufferMs: 30_000,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+
+    expect(summary.succeededCount).toBe(3);
+    const secondA = starts.find(s => s.key === 'job_2');
+    expect(secondA?.at).toBeGreaterThanOrEqual(60_000);
+  });
+
+  it('pauses tenant after 2 consecutive block errors and does not trip on captcha_detected', async () => {
+    const clock = createVirtualClock();
+    const items = [
+      makeItem('job_1', 'AWL-A', 'blocked.example'),
+      makeItem('job_2', 'AWL-B', 'blocked.example'),
+      makeItem('job_3', 'AWL-C', 'blocked.example'),
+      makeItem('job_4', 'AWL-D', 'cap.example'),
+      makeItem('job_5', 'AWL-E', 'cap.example'),
+    ];
+
+    const summary = await runFillQueue({
+      items,
+      workersCount: 1,
+      fillItemFn: async (item) => {
+        if (item.tenantHost === 'blocked.example') throw new Error('oracle_service_error');
+        throw new Error('captcha_detected');
+      },
+      options: {
+        staggerMs: 0,
+        workerCooldownMs: 30_000,
+        clientCooldownMs: 60_000,
+        tenantBufferMs: 30_000,
+        blockThreshold: 2,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+
+    expect(summary.pausedTenants).toEqual(['blocked.example']);
+    expect(summary.pausedCount).toBe(1);
+    expect(summary.blockedCount).toBe(4); // 2 on blocked.example + 2 captcha_detected on cap.example
+  });
+
+  it('aborts hung fill at 5m timeout and supports abortSignal cancellation', async () => {
+    const clock = createVirtualClock();
+    const ac = new AbortController();
+    let hungAborted = false;
+    const items = [
+      makeItem('job_1', 'AWL-A', 't1.example'),
+      makeItem('job_2', 'AWL-B', 't2.example'),
+      makeItem('job_3', 'AWL-C', 't3.example'),
+    ];
+
+    const summary = await runFillQueue({
+      items,
+      workersCount: 1,
+      fillItemFn: async (item, _workerIdx, signal) => {
+        if (item.jobKey === 'job_1') {
+          signal?.addEventListener('abort', () => { hungAborted = true; }, { once: true });
+          await new Promise(() => {});
+        }
+        ac.abort();
+        return { status: 'submit_visible', filledCount: 1, prefilledCount: 0, skippedCount: 0, unmappedCount: 0 };
+      },
+      options: {
+        staggerMs: 0,
+        workerCooldownMs: 30_000,
+        clientCooldownMs: 60_000,
+        tenantBufferMs: 30_000,
+        jobTimeoutMs: 300_000,
+        abortSignal: ac.signal,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+
+    expect(hungAborted).toBe(true);
+    expect(summary.timedOutCount).toBe(1);
+    expect(summary.succeededCount).toBe(1);
+    expect(summary.cancelledCount).toBe(1);
+  });
+});

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { resolveApplicationPipeline } from '../src/resolution/resolve-pipeline.mjs';
 import { saveBankUpserts } from '../src/resolution/ai-resolver.mjs';
+import { getLinkedPairsForResolution, resolveLinkedBatch } from '../src/resolution/batch-resolver.mjs';
 import { createTestAnswerStore, postingKeyFromUrl } from '../src/oracle/test-answer-store.mjs';
 import { mockSyntheticCandidateData } from '../test/resolution/fixtures/mock-candidate.mjs';
 
@@ -84,11 +85,124 @@ async function loadDataFromDb(applywizzId) {
 }
 
 /**
+ * Parses CLI arguments for both single-URL and multi-client batch resolution.
+ * @param {string[]} args
+ * @returns {{
+ *   mode: 'url' | 'job_key' | 'range' | 'client' | 'all_pending',
+ *   clientId: string | undefined,
+ *   jobKey: string | undefined,
+ *   range: string | undefined,
+ *   url: string | undefined,
+ *   force: boolean,
+ *   dryRun: boolean,
+ *   offline: boolean,
+ * }}
+ */
+export function parseResolveCliArgs(args) {
+  const flagValue = (/** @type {string} */ flag) => {
+    const idx = args.indexOf(flag);
+    return idx !== -1 && idx + 1 < args.length ? args[idx + 1] : undefined;
+  };
+  const clientId = flagValue('--client');
+  const jobKey = flagValue('--job-key');
+  const range = flagValue('--range');
+  const url = flagValue('--url');
+  const allPending = args.includes('--all-pending');
+
+  /** @type {'url' | 'job_key' | 'range' | 'client' | 'all_pending' | null} */
+  let mode = null;
+  if (url) mode = 'url';
+  else if (range) mode = 'range';
+  else if (jobKey) mode = 'job_key';
+  else if (allPending) mode = 'all_pending';
+  else if (clientId) mode = 'client';
+
+  if (!mode) {
+    throw new Error('usage: node scripts/resolve-cli.mjs (--client <id> --url <url> | --job-key <key> | --range <job_a..job_b> | --client <id> | --all-pending) [--force] [--dry-run] [--offline]');
+  }
+
+  return {
+    mode,
+    clientId,
+    jobKey,
+    range,
+    url,
+    force: args.includes('--force'),
+    dryRun: args.includes('--dry-run'),
+    offline: args.includes('--offline'),
+  };
+}
+
+/**
  * Main resolution CLI entry point
  * @param {string[]} args
  * @param {{ loadDataFromDbFn?: (applywizzId: string) => Promise<any> }} [options]
+ * @returns {Promise<any>}
  */
 export async function main(args, options = {}) {
+  const parsed = parseResolveCliArgs(args);
+  const isBatchMode = !parsed.offline && (
+    parsed.mode === 'range' ||
+    parsed.mode === 'all_pending' ||
+    (parsed.mode === 'client' && !parsed.url) ||
+    (parsed.mode === 'job_key' && !parsed.clientId)
+  );
+
+  if (isBatchMode) {
+    const dbUrl = process.env.DATABASE_URL;
+    if (!dbUrl) throw new Error('missing_database_url');
+    let Pool;
+    try {
+      Pool = createRequire(process.cwd())('pg').Pool;
+    } catch {
+      Pool = createRequire('/tmp/db-inspect/')('pg').Pool;
+    }
+    const pool = new Pool({ connectionString: dbUrl, max: 5, ssl: { rejectUnauthorized: false } });
+    try {
+      const pairs = await getLinkedPairsForResolution(pool, {
+        mode: parsed.mode === 'url' ? 'job_key' : parsed.mode,
+        jobKey: parsed.jobKey,
+        range: parsed.range,
+        clientId: parsed.clientId,
+        force: parsed.force,
+      });
+
+      if (parsed.dryRun) {
+        console.log(`\n[DRY RUN] Batch resolve mode=${parsed.mode}, linked pairs=${pairs.length}`);
+        pairs.forEach((p, idx) => console.log(`  ${idx + 1}. ${p.applywizzId} | ${p.jobKey}`));
+        return { dryRun: true, totalPairs: pairs.length, pairs };
+      }
+
+      if (pairs.length === 0) {
+        console.log('No linked (applywizz_id, job_key) pairs eligible for resolution.');
+        return { totalPairs: 0, succeededClients: 0, failedClients: [], results: [] };
+      }
+
+      const summary = await resolveLinkedBatch({
+        dbClient: pool,
+        pairs,
+        aiOptions: {
+          apiKey: process.env.ANTHROPIC_API_KEY,
+          model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
+        },
+      });
+
+      console.log(`\n=== Batch Resolution Summary ===`);
+      console.log(`Pairs processed: ${summary.totalPairs} | Clients succeeded: ${summary.succeededClients} | Clients failed: ${summary.failedClients.length}`);
+      for (const r of summary.results) {
+        console.log(`  - [${r.status}] ${r.applywizzId} / ${r.jobKey} (id=${r.id}, T1=${r.tierSummary.tier1}, T2=${r.tierSummary.tier2}, T3=${r.tierSummary.tier3}, unresolved=${r.tierSummary.unresolved})`);
+      }
+      if (summary.failedClients.length > 0) {
+        console.warn('Failed clients:');
+        for (const f of summary.failedClients) console.warn(`  - ${f.applywizzId}: ${f.error}`);
+        process.exitCode = 1;
+      }
+      return summary;
+    } finally {
+      await pool.end();
+    }
+  }
+
   const clientIdx = args.indexOf('--client');
   const urlIdx = args.indexOf('--url');
   const jobKeyIdx = args.indexOf('--job-key');

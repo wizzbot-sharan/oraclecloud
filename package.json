@@ -21,6 +21,7 @@
     "probe:dom": "node scripts/oracle-dom-probe.mjs",
     "probe:interactive": "node scripts/oracle-interactive-probe.mjs",
     "scan": "node scripts/oracle-scan-cli.mjs",
+    "import:jobs": "node scripts/import-jobs-csv.mjs",
     "sync:jobs": "node scripts/sync-jobs.mjs",
     "sync:clients": "node scripts/sync-clients.mjs",
     "parse:resumes": "node scripts/parse-resumes.mjs",

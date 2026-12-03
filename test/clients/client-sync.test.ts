@@ -62,4 +62,27 @@ describe('client onboarding sync', () => {
     await upsertClientOnboardingRow({ query }, normalizeOnboardingRecord({ lead_id: 'AWL-9', visatypes: 'OPT' }));
     expect(query).toHaveBeenCalledTimes(1);
   });
+
+  it('batches in groups of 5 with a 1000ms pause between batches', async () => {
+    const ids = Array.from({ length: 7 }, (_, i) => `AWL-${i + 1}`);
+    const sleeps: number[] = [];
+    const mockFetch = vi.fn(async (url: string | URL) => {
+      const s = String(url);
+      if (s.includes('/active-clients')) {
+        return new Response(JSON.stringify({ applywizz_ids: ids }), { status: 200 });
+      }
+      const id = new URL(s).searchParams.get('lead_id');
+      return new Response(JSON.stringify({ success: true, data: { lead_id: id, full_name: `Client ${id}` } }), { status: 200 });
+    });
+
+    const summary = await syncActiveClients({ query: vi.fn(async () => ({ rows: [] })) }, {
+      activeClientsUrl: 'https://example.test/api/active-clients',
+      onboardingApiUrl: 'https://example.test/api/client-onboarding-details',
+      fetchImpl: mockFetch as unknown as typeof fetch,
+      sleepImpl: async (ms: number) => { sleeps.push(ms); },
+    });
+
+    expect(summary).toEqual({ totalIds: 7, syncedCount: 7, skippedCount: 0, errors: [] });
+    expect(sleeps).toEqual([1000]);
+  });
 });

@@ -3,8 +3,8 @@ Status: DRAFT
 
 # Project state
 
-- **Phase/current stage:** Milestone 1 (Selected real-client dry run). Single-URL scanning, 4-tier Answer Resolution, and end-to-end dry-run fill (`job_413` `s1`–`s4` -> `submit_visible`; `job_415` `s1` -> `submit_visible`) verified locally.
-- **Date:** 2026-12-02 (Asia/Kolkata).
+- **Phase/current stage:** Milestone 2 (Multi-client dry-run pipeline). Multi-worker scanning (`scan_runs`), `import:jobs` CSV intake, client-grouped batch resolution (`resolved_answers` + DB-first viewer), and 3-mode round-robin dry-run filling (`fill_runs`) verified locally (`job_420` / `AWL-30849` reached `submit_visible`).
+- **Date:** 2026-12-03 (Asia/Kolkata).
 
 ## Done
 
@@ -25,13 +25,13 @@ Status: DRAFT
 
 ## In progress
 
-- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Single-URL scanning functionally complete for Milestone 1 (`job_413` & `job_12` rescans capture `options[]`, `multiple: true`, `datepicker` `parts`; `test/oracle-scan-phase.test.ts` 16/16 passing). Login flow (`src/oracle/login-phase.mjs`) updated for `/easy-apply/` URLs, custom email labels (`findEmailField` skipping `#honey-pot-1`), chevron `Next`, `"Decline"` cookie dialogs, and `easy_apply` -> `clickManualApply` redirect to `/section/1` (`17/17` tests).
-- [Task 004 manual test fill](tasks/004-manual-test-fill.md): Human-paced filling, `--deny-permission-prompts`, `"Verify it's you"` OTP detection (`login-phase.mjs`), async `Uploading...` wait, DOM-verified prefill equivalence (`isControlPrefilledEquivalent` + `prefilledKeys`), ancestor-aware `centerInViewport` + `5s` `boundingBox` guard, Oracle `role="grid"` / `.cx-select__list-item` combobox support + `clickComboOption` DOM fallback, `State → City → County → Postal Code` cascade order, per-question combobox query cases (`buildComboQueries` + `US_STATE_MAP`), `openRepeaterForEntry` + `safeWriteError` repeatable wrapping, and `[data-profile-item-tile="true"]` Experience-by-employer / Education-by-degree tile deduplication implemented. Live `TEST_EMAIL` dry-run on `job_413` reached `submit_visible`; live `job_415` (`fa-evmr-saasfaprod1|42147`) dry-run reached `submit_visible` (`59` filled, `48` prefilled, `17` skipped, `1` unmapped live, `error: null`).
-- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Resolver Upgrade + `>=500`-option searchable comboboxes + onboarding-first names + `field-rules.mjs` + `parse:resumes` (`src/clients/resume-parser.mjs`, `scripts/parse-resumes.mjs`) + reverse 5/6-digit postal code extraction (`client-aggregator.mjs`) + Education `08` (August) end month, Master's `-2y` / Bachelor's `-4y` start date derivation, and required repeatable `unresolvedQuestions` surfacing (`deterministic-mapper.mjs`) implemented. Verified `corepack pnpm verify` (`21/21` files, `195/195` tests) and live `job_415` `resolve` -> `fill:dry-run` (`submit_visible`).
+- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Multi-worker round-robin scan queue (`src/oracle/scan-queue.mjs`, `sql/002_create_scan_runs.sql`, `TEST_EMAIL_1..3`), `--url`/`--job-key`/`--range`/`--unscanned`/`--resolve`, and `import:jobs` CSV intake (`scripts/import-jobs-csv.mjs`) implemented. Batch scan `job_410`–`job_416` succeeded 6/7 (`job_416` failed `easy_apply_redirect_timeout`).
+- [Task 004 manual test fill](tasks/004-manual-test-fill.md): Implemented 3-mode fill CLI (`--answer-set --url`, `--client --job-key|--url`, `--range`), `sql/004_create_fill_runs.sql`, `src/oracle/fill-db.mjs`, round-robin `src/oracle/fill-queue.mjs` (`0s`/`10s`/`20s` stagger, `30s` worker/tenant gap, `60s` client cool-off, `10m` timeout, 2-strike host circuit breaker), `captcha_detected`/`WAF4SaaS` fast-fail, alphanumeric `postingKeyFromUrl`, and `prepareFileAnswers` directory fix. Live `job_420` (`AWL-30849`) DB-backed dry-run succeeded (`submit_visible`).
+- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Added `sql/003_create_resolved_answers.sql`, `src/resolution/resolved-answers-store.mjs`, client-grouped `src/resolution/batch-resolver.mjs` (`35`-question Tier 3 chunking), required-only Experience/Education sub-field mapping (`deterministic-mapper.mjs`), `sync:clients` 5-client/1s batching (`client-sync.mjs`), batch `resolve` CLI, and DB-first viewer editing (`serve-viewer.mjs`, `tools/form-viewer/index.html`).
 
 ## Next step
 
-- Verify remaining Milestone 1 postings (`job_414`, `job_416`) or obtain owner approval to begin Milestone 2.
+- Run a 3-worker `--range` dry-run fill (`corepack pnpm fill:dry-run --range ...`), optionally add Tier 3B JudgeLM (`claude-sonnet-5-5`) for `needs_review` leftovers, or begin Milestone 3/4 planning.
 
 ## Open questions and blockers
 

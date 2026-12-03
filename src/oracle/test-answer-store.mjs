@@ -13,7 +13,7 @@ export const defaultTestStoreDirectory = join(tmpdir(), `oraclecloud-test-store-
 /** @param {string} url */
 export function postingKeyFromUrl(url) {
   const parsed = new URL(url);
-  const id = parsed.pathname.match(/\/job\/(\d+)(?:\/|$)/)?.[1] || parsed.pathname.match(/\/requisitions\/preview\/(\d+)(?:\/|$)/)?.[1];
+  const id = parsed.pathname.match(/\/job\/([A-Za-z0-9_-]+)(?:\/|$)/)?.[1] || parsed.pathname.match(/\/requisitions\/preview\/([A-Za-z0-9_-]+)(?:\/|$)/)?.[1];
   if (!id || !/^https:$/.test(parsed.protocol)) throw new Error('invalid_posting_url');
   return `${parsed.hostname.toLowerCase()}|${id}`;
 }

@@ -211,4 +211,89 @@ describe('local scan viewer', () => {
       await new Promise<void>(resolve => server.close(() => resolve()));
     }
   });
+
+  it('loads a DB resolved answer set in the viewer, highlights unresolved fields, and saves updates in place via PUT', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(3000);
+      page.on('pageerror', error => { throw error; });
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      const scanMap = {
+        schemaVersion: 2,
+        pageTitle: 'Software Engineer',
+        topology: 'single-page',
+        totalFields: 2,
+        sections: [{
+          key: 's1',
+          sectionTitle: 'Questions',
+          fields: [
+            { key: 's1:f1', label: 'First Name', type: 'text', required: true },
+            { key: 's1:f2', label: 'Willing to relocate?', type: 'radio', options: ['Yes', 'No'], required: true },
+          ],
+          conditionalBranches: [],
+          repeatableGroups: [],
+        }],
+      };
+      let putPayload: unknown = null;
+      await page.route('http://viewer.test/**', async route => {
+        const reqUrl = route.request().url();
+        if (reqUrl.endsWith('/api/scans')) {
+          return route.fulfill({ contentType: 'application/json', body: JSON.stringify([]) });
+        }
+        if (reqUrl.includes('/api/resolved-answers?')) {
+          return route.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify([{ id: 'ra-1', applywizz_id: 'AWL-1', job_key: 'job_413', status: 'needs_review', unresolved_count: 1 }]),
+          });
+        }
+        if (reqUrl.endsWith('/api/resolved-answers/ra-1') && route.request().method() === 'GET') {
+          return route.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify({
+              record: {
+                id: 'ra-1',
+                applywizz_id: 'AWL-1',
+                job_key: 'job_413',
+                status: 'needs_review',
+                answers: [{ questionKey: 's1:f1', value: 'Alex' }],
+                unresolved_questions: [{ key: 's1:f2', label: 'Willing to relocate?' }],
+              },
+              scanMap,
+              stale: false,
+            }),
+          });
+        }
+        if (reqUrl.endsWith('/api/resolved-answers/ra-1') && route.request().method() === 'PUT') {
+          putPayload = JSON.parse(route.request().postData() || '{}');
+          return route.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify({
+              record: { id: 'ra-1', status: 'ready', unresolved_questions: [] },
+              bankUpsertsCount: 1,
+            }),
+          });
+        }
+        return route.fulfill({ contentType: 'text/html', body: html });
+      });
+
+      await page.goto('http://viewer.test/');
+      await page.locator('#resolvedSetSelect option[value="ra-1"]').waitFor({ state: 'attached' });
+      await page.locator('#loadResolvedSet').click();
+      await page.locator('[data-question="s1:f2"]').first().waitFor();
+      expect(await page.locator('#sectionContainer').textContent()).toContain('UNRESOLVED');
+      await page.locator('.pill-btn[data-question="s1:f2"][data-option="Yes"]').click();
+      await page.locator('#saveAnswerSet').click();
+      await page.waitForFunction(() => document.getElementById('saveStatus')?.textContent?.includes('question_bank updates'));
+      expect(await page.locator('#saveStatus').textContent()).toContain('status: ready, 1 question_bank updates');
+      expect(putPayload).toEqual({
+        answers: [
+          { questionKey: 's1:f1', value: 'Alex' },
+          { questionKey: 's1:f2', value: 'Yes' },
+        ],
+      });
+    } finally {
+      await browser.close();
+    }
+  });
 });
