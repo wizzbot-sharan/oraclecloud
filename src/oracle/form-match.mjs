@@ -25,6 +25,7 @@ const groupIdentity = group => `${normal(group.context?.heading)}\u001e${normal(
 const groupShape = group => (group.subFields || []).map((/** @type {any} */ field) => `${normal(field.label)}:${fieldShape(field)}`).sort().join('\u001f');
 /** @param {any} reviewed @param {any} live */
 const groupsMatchShape = (reviewed, live) => {
+  if ((reviewed?.parentRequired ?? null) !== (live?.parentRequired ?? null)) return false;
   const revSubs = [...(reviewed.subFields || [])].sort((a, b) => normal(a.label).localeCompare(normal(b.label)));
   const liveSubs = [...(live.subFields || [])].sort((a, b) => normal(a.label).localeCompare(normal(b.label)));
   if (revSubs.length !== liveSubs.length) return false;

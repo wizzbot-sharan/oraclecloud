@@ -1,7 +1,7 @@
 // Status: DRAFT
 import { aggregateCandidate } from './client-aggregator.mjs';
 import { matchOracleLocation } from './location-matcher.mjs';
-import { mapDeterministicFacts } from './deterministic-mapper.mjs';
+import { mapDeterministicFacts, resolveTriggeredConditionalBranches } from './deterministic-mapper.mjs';
 import { matchQuestionBank, applyManualCorrections } from './bank-matcher.mjs';
 import { resolveWithClaudeFallback } from './ai-resolver.mjs';
 
@@ -41,7 +41,11 @@ export async function resolveApplicationPipeline({
   );
 
   // 3. Tier 1: Deterministic mapping (Contact, Location, Work Auth, Demographics, Repeatables)
-  const tier1 = applyManualCorrections(mapDeterministicFacts(scanMap, candidate, location), scanMap, candidateBankRows);
+  const tier1Raw = mapDeterministicFacts(scanMap, candidate, location);
+  const triggeredBranches = new Set(
+    resolveTriggeredConditionalBranches(scanMap, tier1Raw.resolvedAnswers, new Set(), candidate, location, tier1Raw.unresolvedQuestions).newlyTriggeredBranchKeys
+  );
+  const tier1 = applyManualCorrections(tier1Raw, scanMap, candidateBankRows);
 
   // 4. Tier 2: Question Bank Matching
   /** @type {any[]} */
@@ -51,6 +55,22 @@ export async function resolveApplicationPipeline({
     const tier2 = matchQuestionBank(remainingAfterTier2, candidateBankRows);
     tier2Answers = tier2.resolvedAnswers;
     remainingAfterTier2 = tier2.remainingUnresolved;
+  }
+
+  // 4b. Re-check conditional branches triggered by Tier 2 or manual-override answers
+  const postTier2Cond = resolveTriggeredConditionalBranches(scanMap, [...tier1.resolvedAnswers, ...tier2Answers], triggeredBranches, candidate, location, remainingAfterTier2);
+  postTier2Cond.newlyTriggeredBranchKeys.forEach(k => triggeredBranches.add(k));
+  if (postTier2Cond.resolvedAnswers.length > 0) {
+    tier1.resolvedAnswers.push(...postTier2Cond.resolvedAnswers);
+  }
+  if (postTier2Cond.unresolvedQuestions.length > 0) {
+    let extraUnresolved = postTier2Cond.unresolvedQuestions;
+    if (candidateBankRows.length > 0) {
+      const extraBank = matchQuestionBank(extraUnresolved, candidateBankRows);
+      tier2Answers.push(...extraBank.resolvedAnswers);
+      extraUnresolved = extraBank.remainingUnresolved;
+    }
+    remainingAfterTier2 = [...remainingAfterTier2, ...extraUnresolved];
   }
 
   // 5. Tier 3: Claude AI Resolver
@@ -67,6 +87,35 @@ export async function resolveApplicationPipeline({
     sonnetAnswers = sonnet.resolvedAnswers;
     remainingUnresolved = sonnet.remainingUnresolved;
     bankUpserts = [...haiku.bankUpserts, ...sonnet.bankUpserts];
+
+    // 5b. Re-check conditional branches triggered by Tier 3 answers
+    const postTier3Cond = resolveTriggeredConditionalBranches(
+      scanMap,
+      [...tier1.resolvedAnswers, ...tier2Answers, ...tier3Answers, ...sonnetAnswers],
+      triggeredBranches,
+      candidate,
+      location
+    );
+    postTier3Cond.newlyTriggeredBranchKeys.forEach(k => triggeredBranches.add(k));
+    if (postTier3Cond.resolvedAnswers.length > 0) {
+      tier1.resolvedAnswers.push(...postTier3Cond.resolvedAnswers);
+    }
+    if (postTier3Cond.unresolvedQuestions.length > 0) {
+      let extraUnresolved = postTier3Cond.unresolvedQuestions;
+      if (candidateBankRows.length > 0) {
+        const extraBank = matchQuestionBank(extraUnresolved, candidateBankRows);
+        tier2Answers.push(...extraBank.resolvedAnswers);
+        extraUnresolved = extraBank.remainingUnresolved;
+      }
+      if (extraUnresolved.length > 0) {
+        const followUp = await resolveWithClaudeFallback(extraUnresolved, candidate, aiOptions);
+        tier3Answers.push(...followUp.haiku.resolvedAnswers);
+        sonnetAnswers.push(...followUp.sonnet.resolvedAnswers);
+        bankUpserts.push(...followUp.haiku.bankUpserts, ...followUp.sonnet.bankUpserts);
+        extraUnresolved = followUp.sonnet.remainingUnresolved;
+      }
+      remainingUnresolved = [...remainingUnresolved, ...extraUnresolved];
+    }
   }
 
   // 6. Assemble all answers formatted for the filler

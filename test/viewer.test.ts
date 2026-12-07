@@ -399,4 +399,40 @@ describe('local scan viewer', () => {
       expect(requests[0]?.scope).toEqual({ mode: 'pair', clientId: 'CLIENT-1', value: 'job_410' });
     } finally { await browser.close(); }
   });
+
+  it('enables Apply directly when unresolvedCount is 0 even without prior Save review', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(3000);
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      const scanMap = { pageTitle: 'Synthetic', topology: 'single-page', sections: [{ sectionTitle: 'Form', fields: [], conditionalBranches: [], repeatableGroups: [] }] };
+      const requests: { command: string }[] = [];
+      await page.route('http://viewer.test/**', route => {
+        const url = route.request().url();
+        const json = (body: unknown) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+        if (url.endsWith('/api/config')) return json({ dryFill: true });
+        if (url.endsWith('/api/pairs')) return json([{ applywizzId: 'CLIENT-1', jobKey: 'job_410', resolvedAnswerId: 'ra-1', status: 'ready', unresolvedCount: 0, reviewed: false, eligibleForApply: true }]);
+        if (url.endsWith('/api/scans') || url.includes('/api/resolved-answers?') || url.includes('/api/dashboard-runs') || url.includes('/api/pipeline-runs')) return json([]);
+        if (url.endsWith('/api/resolved-answers/ra-1')) return json({ record: { id: 'ra-1', answers: [], unresolved_questions: [] }, scanMap, stale: false });
+        if (url.endsWith('/api/commands/preview')) {
+          const body = JSON.parse(route.request().postData() || '{}');
+          requests.push(body);
+          return json({ command: body.command, scope: body.scope, targets: [{ jobKey: 'job_410', applywizzId: 'CLIENT-1' }], count: 1 });
+        }
+        if (url.endsWith('/api/commands/run')) {
+          requests.push(JSON.parse(route.request().postData() || '{}'));
+          return json({ id: '00000000-0000-0000-0000-000000000001', status: 'running', count: 1 });
+        }
+        return route.fulfill({ contentType: 'text/html', body: html });
+      });
+      await page.goto('http://viewer.test/');
+      await page.locator('[data-client="CLIENT-1"]').click();
+      await page.locator('[data-pair="CLIENT-1|job_410"]').click();
+      expect(await page.locator('#applyPair').isDisabled()).toBe(false);
+      await page.locator('#applyPair').click();
+      await expect.poll(() => requests.length).toBe(2);
+      expect(requests.map(r => r.command)).toEqual(['fill', 'fill']);
+    } finally { await browser.close(); }
+  });
 });

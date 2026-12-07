@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { basename } from 'node:path';
 import { getJobsByRange, getUnscannedJobs, getUrlByJobKey } from '../jobs/job-sync.mjs';
 import { getLinkedPairsForResolution } from '../resolution/batch-resolver.mjs';
-import { getFillJobByClientAndKey, getFillJobsByRange } from '../oracle/fill-db.mjs';
+import { getFillJobByClientAndKey, getFillJobsByRange, assertNoSubmissionAttempt } from '../oracle/fill-db.mjs';
 
 const COMMANDS = new Set(['sync_clients', 'parse_resumes', 'sync_jobs', 'scan', 'resolve', 'scan_resolve', 'fill', 'submit']);
 /** @type {Record<string, string[]>} */
@@ -72,10 +72,9 @@ export async function previewCommand(db, command, input) {
   } else if (command === 'fill' || command === 'submit') {
     if (scope.mode === 'pair') {
       try {
-        const item = await getFillJobByClientAndKey(db, { applywizzId: scope.clientId || '', jobKey: scope.value, allowFilled: command === 'submit' });
+        const item = await getFillJobByClientAndKey(db, { applywizzId: scope.clientId || '', jobKey: scope.value });
         if (command === 'submit') {
-          const prior = await db.query('SELECT 1 FROM public.submission_attempts WHERE job_key=$1 AND LOWER(applywizz_id)=LOWER($2) AND retry_authorized_at IS NULL LIMIT 1', [item.jobKey, item.applywizzId]);
-          if (prior.rows.length) throw new Error('submission_attempt_exists');
+          await assertNoSubmissionAttempt(db, item);
         }
         targets = [{ jobKey: item.jobKey, applywizzId: item.applywizzId }];
       } catch (error) {

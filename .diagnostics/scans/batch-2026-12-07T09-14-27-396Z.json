@@ -1,0 +1,29 @@
+{
+  "runId": "751d8506-ee97-423f-9f72-9f56c1b5971f",
+  "mode": "job_key",
+  "workers": 1,
+  "status": "completed_with_errors",
+  "counts": {
+    "total": 1,
+    "succeeded": 0,
+    "failed": 1,
+    "timedOut": 0,
+    "paused": 0,
+    "cancelled": 0
+  },
+  "pausedTenants": [],
+  "results": [
+    {
+      "jobKey": "job_439",
+      "jobUrl": "https://erqh.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/34849",
+      "tenantHost": "erqh.fa.us2.oraclecloud.com",
+      "workerIndex": 0,
+      "status": "failed",
+      "errorCode": "job_unavailable",
+      "errorMessage": "job_unavailable",
+      "durationMs": 24687,
+      "startedAt": "2026-12-07T09:13:59.497Z",
+      "finishedAt": "2026-12-07T09:14:24.184Z"
+    }
+  ]
+}

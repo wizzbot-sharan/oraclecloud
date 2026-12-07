@@ -64,4 +64,13 @@ describe('reviewed scan to live form matching', () => {
     expect(result.issues).toEqual([]);
     expect(result.matches).toHaveLength(2);
   });
+
+  it('flags a changed repeatable parentRequired marker as a structural mismatch', () => {
+    const reviewedGroup = { ...group('s1:r1', 'Licenses'), parentRequired: false };
+    const liveGroup = { ...group('s1:r1', 'Licenses'), parentRequired: true };
+    const result = matchFormMaps(map([], [reviewedGroup]), map([], [liveGroup]));
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: 'repeater', reviewedKey: 's1:r1', code: 'changed' }),
+    ]));
+  });
 });

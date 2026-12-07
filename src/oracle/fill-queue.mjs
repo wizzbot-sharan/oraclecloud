@@ -85,7 +85,7 @@ function toErrorCode(err) {
  * - Staggered worker startup (`0s`, `10s`, `20s`)
  * - 30s worker gap (`workerCooldownMs`)
  * - 60s per-client cooling-off (`clientCooldownMs`) + max 1 active job per client
- * - 30s per-tenant buffer (`tenantBufferMs`) + max 1 active job per tenant
+ * - 60s per-tenant buffer (`tenantBufferMs`) + max 1 active job per tenant
  * - 5m watchdog timeout (`jobTimeoutMs`)
  * - 2-strike host circuit breaker (`blockThreshold`)
  * - Graceful `abortSignal` cancellation
@@ -129,7 +129,7 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
   const staggerMs = options.staggerMs ?? 10_000;
   const workerCooldownMs = options.workerCooldownMs ?? 30_000;
   const clientCooldownMs = options.clientCooldownMs ?? 60_000;
-  const tenantBufferMs = options.tenantBufferMs ?? 30_000;
+  const tenantBufferMs = options.tenantBufferMs ?? 60_000;
   const jobTimeoutMs = options.jobTimeoutMs ?? 600_000;
   const blockThreshold = options.blockThreshold ?? 2;
   const now = options.now ?? (() => Date.now());

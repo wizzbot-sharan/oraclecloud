@@ -10,6 +10,87 @@ function cleanText(val) {
   return trimmed || null;
 }
 
+const MONTH_INDEX = /** @type {Record<string, number>} */ ({
+  jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+  apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+  aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9,
+  nov: 10, november: 10, dec: 11, december: 11,
+});
+
+/**
+ * Parses a resume date string into a total month index (year * 12 + month).
+ * @param {unknown} raw
+ * @param {boolean} isCurrent
+ * @param {Date} nowDate
+ * @returns {number | null}
+ */
+function parseYearMonth(raw, isCurrent, nowDate) {
+  if (isCurrent) return nowDate.getUTCFullYear() * 12 + nowDate.getUTCMonth();
+  const text = String(raw || '').trim();
+  if (!text) return null;
+  if (/^(present|current|now|till date|to date)$/i.test(text)) {
+    return nowDate.getUTCFullYear() * 12 + nowDate.getUTCMonth();
+  }
+  let m = text.match(/^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?$/);
+  if (m) return Number(m[1]) * 12 + Math.min(11, Math.max(0, Number(m[2]) - 1));
+  m = text.match(/^(\d{1,2})[-/](\d{4})$/);
+  if (m) return Number(m[2]) * 12 + Math.min(11, Math.max(0, Number(m[1]) - 1));
+  m = text.match(/^([a-zA-Z]+)\s+(\d{4})$/);
+  if (m && m[1] && MONTH_INDEX[m[1].toLowerCase()] !== undefined) {
+    return Number(m[2]) * 12 + (MONTH_INDEX[m[1].toLowerCase()] ?? 0);
+  }
+  m = text.match(/^(\d{4})$/);
+  if (m) return Number(m[1]) * 12;
+  return null;
+}
+
+/**
+ * Computes non-overlapping total years of work experience from resume entries.
+ * @param {Array<{startDate?: string|null, endDate?: string|null, isCurrent?: boolean}>} workExperience
+ * @param {Date} [nowDate]
+ * @returns {string | null}
+ */
+export function computeExperienceYears(workExperience, nowDate = new Date()) {
+  /** @type {Array<[number, number]>} */
+  const intervals = [];
+  for (const item of workExperience || []) {
+    const start = parseYearMonth(item.startDate, false, nowDate);
+    if (start === null) continue;
+    const end = parseYearMonth(item.endDate, Boolean(item.isCurrent), nowDate);
+    if (end === null || end < start) continue;
+    intervals.push([start, Math.max(start + 1, end)]);
+  }
+  if (!intervals.length) return null;
+  intervals.sort((a, b) => a[0] - b[0]);
+  /** @type {Array<[number, number]>} */
+  const merged = [];
+  for (const [s, e] of intervals) {
+    const last = merged[merged.length - 1];
+    if (!last || s > last[1]) merged.push([s, e]);
+    else last[1] = Math.max(last[1], e);
+  }
+  const totalMonths = merged.reduce((sum, [s, e]) => sum + (e - s), 0);
+  return String(Math.round(totalMonths / 12));
+}
+
+/**
+ * Produces a PII-redacted excerpt of raw_resume_text (strips emails, phones, and leading address/contact header).
+ * @param {unknown} rawText
+ * @returns {string | null}
+ */
+export function redactResumeText(rawText) {
+  const text = String(rawText || '').trim();
+  if (!text) return null;
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const startIdx = lines.slice(0, 4).some(l => /@|\d{3}[-.\s]?\d{3}[-.\s]?\d{4}|linkedin\.com/i.test(l)) ? 3 : 0;
+  const scrubbed = lines
+    .slice(startIdx)
+    .join('\n')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]')
+    .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}/g, '[REDACTED_PHONE]');
+  return scrubbed.slice(0, 6000) || null;
+}
+
 /**
  * Aggregates candidate records into a normalized model following exact source rules:
  * - Identity (name) prefers client_onboarding_details (first_name, middle_name, last_name) with resume_parsed fallback; email/phone from resume_parsed.
@@ -272,6 +353,8 @@ export function aggregateCandidate({ resumeParsed, clientOnboarding, clientProfi
     currentCountryTimezone: cleanText(profile.current_country_timezone)
   };
 
+  const initials = `${firstName[0] || ''}${lastName[0] || ''}`.toUpperCase() || null;
+
   return {
     applywizzId: resumeParsed.applywizz_id || profile.applywizz_id,
     identity: {
@@ -279,6 +362,7 @@ export function aggregateCandidate({ resumeParsed, clientOnboarding, clientProfi
       middleName,
       lastName,
       fullName,
+      initials,
       email: personalEmail,
       phone: {
         raw: rawPhone,
@@ -304,6 +388,8 @@ export function aggregateCandidate({ resumeParsed, clientOnboarding, clientProfi
     skills: Array.isArray(resumeParsed.skills) ? resumeParsed.skills : [],
     certifications: Array.isArray(resumeParsed.certifications) ? resumeParsed.certifications : [],
     experienceYears: cleanText(profile.experience),
+    computedExperienceYears: computeExperienceYears(workExperience),
+    resumeExcerpt: redactResumeText(resumeParsed.raw_resume_text),
     workAuth,
     legalDisclosures,
     demographics,

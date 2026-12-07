@@ -176,4 +176,47 @@ describe('Candidate Aggregator', () => {
     expect(withFiveDigitTail.residentialAddress.state).toBe('Texas');
     expect(withFiveDigitTail.residentialAddress.city).toBe('Frisco');
   });
+
+  it('computes initials and non-overlapping computedExperienceYears from workExperience', () => {
+    const candidate = aggregateCandidate({
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        work_experience: [
+          { employer: 'A', job_title: 'Dev', start_date: '2020-01', end_date: '2022-01' },
+          { employer: 'B', job_title: 'Sr Dev', start_date: '2021-07', end_date: '2024-01' },
+        ]
+      },
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        first_name: 'Alex',
+        last_name: 'Morgan',
+        experience: null,
+      }
+    });
+    expect(candidate.identity.initials).toBe('AM');
+    expect(candidate.experienceYears).toBeNull();
+    expect(candidate.computedExperienceYears).toBe('4');
+  });
+
+  it('redacts emails, phone numbers, and leading contact header into resumeExcerpt', () => {
+    const candidate = aggregateCandidate({
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        raw_resume_text: [
+          'Alex Morgan',
+          'alex.morgan@example.com | (555) 123-4567',
+          'Falls Church, VA',
+          'SUMMARY: Network engineer with C++ and Python coursework.',
+          'Contact backup: backup@example.org or 703-555-9999'
+        ].join('\n'),
+      },
+      clientOnboarding: { ...mockSyntheticCandidateData.clientProfile, ...mockSyntheticCandidateData.clientAdditionalInfo },
+    });
+    expect(candidate.resumeExcerpt).toContain('Network engineer with C++ and Python coursework.');
+    expect(candidate.resumeExcerpt).not.toContain('alex.morgan@example.com');
+    expect(candidate.resumeExcerpt).not.toContain('555-9999');
+    expect(candidate.resumeExcerpt).toContain('[REDACTED_EMAIL]');
+    expect(candidate.resumeExcerpt).toContain('[REDACTED_PHONE]');
+  });
 });

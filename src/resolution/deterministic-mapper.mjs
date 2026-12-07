@@ -226,12 +226,59 @@ function deriveEducationStartDate(item) {
 
 /**
  * Resolves a single repeatable sub-field with disambiguated compound-before-bare rules.
- * @param {'experience'|'education'} kind
+ * @param {'experience'|'education'|'license'|'skill'|'language'} kind
  * @param {any} subField
  * @param {any} item
  */
 function resolveRepeatableSubField(kind, subField, item) {
   const labelNorm = normalizeLabel(subField.label);
+
+  if (kind === 'license') {
+    if (labelNorm.includes('license') || labelNorm.includes('certificate') || labelNorm.includes('certification') || labelNorm === 'name' || labelNorm.includes('title')) {
+      if (!item.name) return null;
+      return subField.options?.length
+        ? (reconcileChoice(item.name, subField.options) ?? (subField.options.length >= 500 ? item.name : null))
+        : item.name;
+    }
+    if (labelNorm.includes('issuer') || labelNorm.includes('authority') || labelNorm.includes('organization') || labelNorm.includes('board')) {
+      return item.issuer || null;
+    }
+    if (labelNorm.includes('number') || labelNorm === 'id') return item.number || null;
+    if ((labelNorm.includes('issue') || labelNorm.includes('start') || labelNorm.includes('from')) && subField.type === 'datepicker') {
+      return formatDateParts(item.issueDate, subField.parts);
+    }
+    if ((labelNorm.includes('expir') || labelNorm.includes('end') || labelNorm.includes('to')) && subField.type === 'datepicker') {
+      return formatDateParts(item.expirationDate, subField.parts);
+    }
+    return null;
+  }
+
+  if (kind === 'skill') {
+    if (labelNorm.includes('skill') || labelNorm === 'name' || labelNorm.includes('competenc')) {
+      if (!item.name) return null;
+      return subField.options?.length
+        ? (reconcileChoice(item.name, subField.options) ?? (subField.options.length >= 500 ? item.name : null))
+        : item.name;
+    }
+    if (labelNorm.includes('proficiency') || labelNorm.includes('level')) {
+      return item.proficiency ? (subField.options?.length ? reconcileChoice(item.proficiency, subField.options) : item.proficiency) : null;
+    }
+    if (labelNorm.includes('years') || labelNorm.includes('experience')) return item.years || null;
+    return null;
+  }
+
+  if (kind === 'language') {
+    if (labelNorm.includes('language') || labelNorm === 'name') {
+      if (!item.name) return null;
+      return subField.options?.length
+        ? (reconcileChoice(item.name, subField.options) ?? (subField.options.length >= 500 ? item.name : null))
+        : item.name;
+    }
+    if (labelNorm.includes('proficiency') || labelNorm.includes('reading') || labelNorm.includes('writing') || labelNorm.includes('speaking')) {
+      return item.proficiency ? (subField.options?.length ? reconcileChoice(item.proficiency, subField.options) : item.proficiency) : null;
+    }
+    return null;
+  }
 
   if (kind === 'experience') {
     if (labelNorm.includes('supervisor')) return null;
@@ -341,6 +388,8 @@ function resolveStandardField(field, candidate, location) {
     matchedValue = reconcileBool(Boolean(candidate.companyHistory?.workedForCompanyBefore));
   } else if ((canon.includes('relatives') || canon.includes('household')) && !canon.includes('volcker') && !canon.includes('covered fund')) {
     matchedValue = reconcileBool(Boolean(candidate.relatives?.hasRelativesInCompany));
+  } else if (/\breferred\s+by\s+(?:someone|anyone|an?\s+employee|agency)\b/i.test(labelNorm) || /\bdid\s+(?:a|an)\s+.+\s+employee\s+refer\s+you\b/i.test(labelNorm)) {
+    matchedValue = reconcileBool(Boolean(candidate.companyHistory?.referredByAgency));
   }
 
   // D. Legal Disclosures
@@ -426,6 +475,35 @@ function isOptionalTruncatedSelect(field) {
   return field?.type === 'select' && Array.isArray(field.options) && field.options.length >= 500 && field.required !== true;
 }
 
+const SSN_VALUE_FIELD_TYPES = new Set(['input', 'text', 'textarea', 'password']);
+
+/**
+ * Returns true when any required text/input field in the scanned form explicitly asks
+ * for a Social Security Number or the last 4 digits of an SSN.
+ * @param {any} scanMap
+ * @returns {boolean}
+ */
+export function hasSsnRequirement(scanMap) {
+  /** @param {any} field */
+  const isSsnField = (field) => {
+    if (!field || field.required !== true) return false;
+    if (!SSN_VALUE_FIELD_TYPES.has(String(field.type || '').toLowerCase())) return false;
+    const label = String(field.label || '');
+    return /\b(social\s+security\s+(number|no\.?|#)|ssn)\b/i.test(label)
+      || /\blast\s*(4|four)\s*digits\s*(of\s*(your\s*)?)?(social\s+security|ssn)\b/i.test(label);
+  };
+  for (const section of scanMap?.sections || []) {
+    if ((section.fields || []).some(isSsnField)) return true;
+    for (const branch of section.conditionalBranches || []) {
+      if ((branch.revealedFields || []).some(isSsnField)) return true;
+    }
+    for (const group of section.repeatableGroups || []) {
+      if ((group.subFields || []).some(isSsnField)) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Tier 1 Deterministic Fact Mapper.
  * Resolves required questions from candidate profile and resume facts.
@@ -458,6 +536,7 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
         for (const item of candidate.workExperience) {
           for (const subField of group.subFields || []) {
             if (subField.required !== true) continue;
+            if (item.isCurrent && normalizeLabel(subField.label).includes('end date')) continue;
             const val = resolveRepeatableSubField('experience', subField, item);
             if (val !== null && val !== undefined) {
               resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, entryContext: item.employer || item.entryKey, value: val, source: 'tier1_resume_experience', confidence: 1.0 });
@@ -488,6 +567,64 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
             }
           }
         });
+      } else if (group.parentRequired === true) {
+        const entityNorm = `${String(group.entityName || '').toLowerCase()} ${triggerText} ${heading}`;
+        const isLicense = /license|certificate|certification/.test(entityNorm);
+        const isSkill = /\bskill/.test(entityNorm);
+        const isLanguage = /\blanguage/.test(entityNorm);
+        /** @type {'license' | 'skill' | 'language' | null} */
+        const kind = isLicense ? 'license' : (isSkill ? 'skill' : (isLanguage ? 'language' : null));
+        /** @type {Array<{ entryKey: string, entryContext: string, name?: string, issuer?: string, number?: string, issueDate?: string, expirationDate?: string, proficiency?: string, years?: string }>} */
+        let items = [];
+        if (kind === 'license') {
+          const certs = Array.isArray(candidate.certifications) ? candidate.certifications : [];
+          items = certs.map((/** @type {any} */ c, /** @type {number} */ idx) => typeof c === 'string'
+            ? { entryKey: `lic-${idx + 1}`, entryContext: c.trim(), name: c.trim() }
+            : {
+              entryKey: `lic-${idx + 1}`,
+              entryContext: String(c?.name || c?.title || `lic-${idx + 1}`).trim(),
+              name: String(c?.name || c?.title || '').trim(),
+              issuer: c?.issuer || c?.authority || null,
+              number: c?.number || c?.licenseNumber || null,
+              issueDate: c?.issueDate || c?.issue_date || null,
+              expirationDate: c?.expirationDate || c?.expiration_date || null,
+            }).filter((/** @type {any} */ c) => Boolean(c.name));
+          if (items.length === 0 && candidate.licenses?.financialLicenses) {
+            items = [{ entryKey: 'lic-1', entryContext: candidate.licenses.financialLicenses, name: candidate.licenses.financialLicenses }];
+          }
+        } else if (kind === 'skill') {
+          const skills = Array.isArray(candidate.skills) ? candidate.skills : [];
+          items = skills.map((/** @type {any} */ s, /** @type {number} */ idx) => typeof s === 'string'
+            ? { entryKey: `skill-${idx + 1}`, entryContext: s.trim(), name: s.trim() }
+            : { entryKey: `skill-${idx + 1}`, entryContext: String(s?.name || `skill-${idx + 1}`).trim(), name: String(s?.name || '').trim(), proficiency: s?.proficiency || null, years: s?.years || null })
+            .filter((/** @type {any} */ s) => Boolean(s.name));
+        } else if (kind === 'language') {
+          const langs = Array.isArray(candidate.languages) ? candidate.languages : [];
+          items = langs.map((/** @type {any} */ l, /** @type {number} */ idx) => typeof l === 'string'
+            ? { entryKey: `lang-${idx + 1}`, entryContext: l.trim(), name: l.trim() }
+            : { entryKey: `lang-${idx + 1}`, entryContext: String(l?.name || l?.language || `lang-${idx + 1}`).trim(), name: String(l?.name || l?.language || '').trim(), proficiency: l?.proficiency || null })
+            .filter((/** @type {any} */ l) => Boolean(l.name));
+        }
+
+        const requiredSubs = (group.subFields || []).filter((/** @type {any} */ sf) => sf.required === true);
+        if (items.length === 0 || !kind) {
+          const fallbackKey = `${kind || 'group'}-1`;
+          const fallbackCtx = group.entityName || group.triggerButtonText || 'Required Group';
+          for (const subField of requiredSubs) {
+            unresolvedQuestions.push({ ...subField, entryKey: fallbackKey, entryContext: fallbackCtx });
+          }
+        } else {
+          for (const item of items) {
+            for (const subField of requiredSubs) {
+              const val = resolveRepeatableSubField(kind, subField, item);
+              if (val !== null && val !== undefined) {
+                resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, entryContext: item.entryContext, value: val, source: `tier1_resume_${kind}`, confidence: 1.0 });
+              } else {
+                unresolvedQuestions.push({ ...subField, entryKey: item.entryKey, entryContext: item.entryContext });
+              }
+            }
+          }
+        }
       }
     }
 
@@ -537,10 +674,102 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
         processField(revealed);
       }
     }
+
+    // 4. Omit County * from unresolvedQuestions when Postal Code or City+State resolved in this section
+    const hasPostal = Array.from(resolvedByKeyOrLabel.keys()).some(k => {
+      const n = normalizeLabel(k);
+      return n === 'postal code' || n === 'zip code';
+    });
+    const hasCity = Array.from(resolvedByKeyOrLabel.keys()).some(k => normalizeLabel(k) === 'city');
+    const hasState = Array.from(resolvedByKeyOrLabel.keys()).some(k => {
+      const n = normalizeLabel(k);
+      return n === 'state' || n === 'state/province';
+    });
+    if (hasPostal || (hasCity && hasState)) {
+      const sectionKeyPrefix = section.key ? `${section.key}:` : '';
+      for (let idx = unresolvedQuestions.length - 1; idx >= 0; idx--) {
+        const q = unresolvedQuestions[idx];
+        if (!q || q.entryKey) continue;
+        if (sectionKeyPrefix && q.key && !String(q.key).startsWith(sectionKeyPrefix)) continue;
+        if (normalizeLabel(q.label) === 'county') {
+          unresolvedQuestions.splice(idx, 1);
+        }
+      }
+    }
   }
 
   return {
     resolvedAnswers,
     unresolvedQuestions
   };
+}
+
+/**
+ * Evaluates conditional branches whose parent question was resolved in Tier 2 or Tier 3
+ * (after Tier 1), returning newly resolved Tier 1 child answers and remaining unresolved child fields.
+ *
+ * @param {any} scanMap
+ * @param {any[]} resolvedAnswersSoFar
+ * @param {Set<string>} alreadyTriggeredBranchKeys
+ * @param {any} candidate
+ * @param {any} location
+ * @param {any[]} [existingUnresolvedQuestions]
+ */
+export function resolveTriggeredConditionalBranches(scanMap, resolvedAnswersSoFar, alreadyTriggeredBranchKeys, candidate, location, existingUnresolvedQuestions = []) {
+  /** @type {Map<string, any>} */
+  const answerByKey = new Map();
+  /** @type {Set<string>} */
+  const knownChildKeys = new Set();
+  for (const ans of resolvedAnswersSoFar || []) {
+    if (ans?.questionKey && !ans.entryKey) {
+      answerByKey.set(ans.questionKey, ans.value);
+      knownChildKeys.add(ans.questionKey);
+    }
+  }
+  for (const q of existingUnresolvedQuestions || []) {
+    if (q?.key && !q.entryKey) knownChildKeys.add(q.key);
+  }
+
+  /** @type {any[]} */
+  const resolvedAnswers = [];
+  /** @type {any[]} */
+  const unresolvedQuestions = [];
+  /** @type {string[]} */
+  const newlyTriggeredBranchKeys = [];
+
+  for (const section of scanMap?.sections || []) {
+    const baseFields = section.fields || [];
+    const hasCompositePhone = baseFields.some((/** @type {any} */ f) => f.type === 'phone')
+      || (section.conditionalBranches || []).some((/** @type {any} */ b) => (b.revealedFields || []).some((/** @type {any} */ f) => f.type === 'phone'));
+
+    for (const branch of section.conditionalBranches || []) {
+      const branchId = branch.key || `${section.key || ''}:${branch.parentQuestionKey}:${branch.triggerOption}`;
+      if (alreadyTriggeredBranchKeys.has(branchId)) continue;
+
+      const parentField = baseFields.find((/** @type {any} */ f) => (f.name || f.id || f.label) === branch.parentQuestionKey || f.key === branch.parentQuestionKey);
+      const parentKey = parentField?.key || branch.parentQuestionKey;
+      const parentVal = answerByKey.get(parentKey);
+      if (!matchesBranchTrigger(parentVal, branch.triggerOption)) continue;
+
+      newlyTriggeredBranchKeys.push(branchId);
+      for (const field of branch.revealedFields || []) {
+        if (field?.key && knownChildKeys.has(field.key)) continue;
+        if (isOptionalTruncatedSelect(field)) continue;
+        const labelNorm = normalizeLabel(field.label);
+        const isResumeUpload = labelNorm.includes('upload resume') || labelNorm === 'resume';
+        if (!field.required && !isResumeUpload) continue;
+        if (hasCompositePhone && field.type === 'select' && (String(field.id || '').startsWith('country-codes-dropdown') || field.name === 'phoneNumber')) {
+          continue;
+        }
+        const resolved = resolveStandardField(field, candidate, location);
+        if (resolved) {
+          resolvedAnswers.push({ questionKey: field.key, value: resolved.value, source: resolved.source, confidence: 1.0 });
+        } else if (field.required) {
+          unresolvedQuestions.push(field);
+        }
+      }
+    }
+  }
+
+  return { resolvedAnswers, unresolvedQuestions, newlyTriggeredBranchKeys };
 }

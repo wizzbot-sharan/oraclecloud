@@ -11,7 +11,8 @@ import {
   recordScanRunItem,
   finishScanRun,
   parseCsvRows,
-  importOracleJobsCsv
+  importOracleJobsCsv,
+  dropJobKeyForSsn
 } from '../../src/jobs/job-sync.mjs';
 
 describe('Job Intake Synchronization', () => {
@@ -315,5 +316,18 @@ describe('Job Intake Synchronization', () => {
     const insertCall = mockDb.query.mock.calls[2] as [string, unknown[]];
     expect(insertCall[0]).toContain('INSERT INTO public.oracle_jobs');
     expect(insertCall[1]).toEqual(['Beta', 'https://beta.fa.us2.oraclecloud.com/job/2', 85, 'Alex Morgan', 'AWL-100']);
+  });
+
+  it('drops a job_key across resolved_answers, form_templates, oracle_jobs, and jobs', async () => {
+    const mockDb = { query: vi.fn().mockResolvedValue({ rows: [] }) };
+    const dropped = await dropJobKeyForSsn(mockDb, 'job_444');
+    expect(dropped).toBe(true);
+    expect(mockDb.query).toHaveBeenCalledTimes(4);
+    expect(mockDb.query.mock.calls.map(c => String(c[0]))).toEqual([
+      'DELETE FROM public.resolved_answers WHERE job_key = $1',
+      'DELETE FROM public.form_templates WHERE job_key = $1',
+      'DELETE FROM public.oracle_jobs WHERE job_key = $1',
+      'DELETE FROM public.jobs WHERE job_key = $1',
+    ]);
   });
 });

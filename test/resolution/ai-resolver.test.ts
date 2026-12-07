@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { resolveWithClaude, resolveWithClaudeFallback, buildResolutionPrompt, saveBankUpserts, STATIC_SYSTEM_PROMPT } from '../../src/resolution/ai-resolver.mjs';
+import { resolveWithClaude, resolveWithClaudeFallback, buildResolutionPrompt, saveBankUpserts, SONNET_FALLBACK_PROMPT, STATIC_SYSTEM_PROMPT } from '../../src/resolution/ai-resolver.mjs';
 import { aggregateCandidate } from '../../src/resolution/client-aggregator.mjs';
 import { mockSyntheticCandidateData } from './fixtures/mock-candidate.mjs';
 
@@ -257,5 +257,35 @@ describe('Claude AI Resolver (Tier 3)', () => {
     const failed = await resolveWithClaudeFallback([mockQuestions[0]], candidate, options);
     expect(failed.sonnet.remainingUnresolved).toHaveLength(1);
     expect(create).toHaveBeenCalledTimes(3);
+  });
+
+  it('includes inline schema in SONNET_FALLBACK_PROMPT, disables thinking on Sonnet fetch calls, and passes resumeExcerpt + computedExperienceYears', async () => {
+    expect(SONNET_FALLBACK_PROMPT).toContain('"resolutions"');
+    expect(STATIC_SYSTEM_PROMPT).toContain('resumeExcerpt');
+    const prompt = buildResolutionPrompt(mockQuestions, {
+      ...candidate,
+      experienceYears: null,
+      computedExperienceYears: '5',
+      resumeExcerpt: 'Coursework: C++ and simulation modeling.',
+    });
+    expect(prompt).toContain('"experienceYears": "5"');
+    expect(prompt).toContain('Coursework: C++ and simulation modeling.');
+
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ content: [{ type: 'text', text: '{"resolutions":[]}' }] }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await resolveWithClaude([mockQuestions[0]], candidate, {
+        apiKey: 'synthetic-key',
+        model: 'claude-sonnet-5-5',
+        systemPrompt: SONNET_FALLBACK_PROMPT,
+      });
+      const reqBody = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as { body: string }).body));
+      expect(reqBody.thinking).toEqual({ type: 'between_tools' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

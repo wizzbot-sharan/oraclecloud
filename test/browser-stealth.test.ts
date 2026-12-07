@@ -27,10 +27,14 @@ describe('Stealth Browser Factory', () => {
 
     expect(fp.webdriver).toBeFalsy();
     expect(fp.userAgent).not.toMatch(/HeadlessChrome/i);
+    const expectedMajor = session.browser?.version().split('.')[0];
+    if (expectedMajor) expect(fp.userAgent).toContain(`Chrome/${expectedMajor}.0.0.0`);
     expect(fp.hasChrome).toBe(true);
     expect(fp.hasChromeRuntime).toBe(true);
     expect(fp.pluginsCount).toBeGreaterThanOrEqual(3);
     expect(fp.languages).toContain('en-US');
+    const tz = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect(tz).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
   });
 
   it('humanType types into an input and dispatches change', async () => {

@@ -910,4 +910,57 @@ describe('synthetic dry-run fill', () => {
       skill: (window as unknown as { skillAddClicks?: number }).skillAddClicks || 0,
     }))).toEqual({ exp: 0, edu: 0, skill: 0 });
   });
+
+  it('locates generic repeatables like Add Reference and scopes container lookup to the triggered block when another block has an open form', async () => {
+    await page.setContent(`
+      <main>
+        <h2>Application</h2>
+        <div class="apply-flow-block">
+          <h3>Education</h3>
+          <div class="profile-item-content">
+            <div class="input-row"><div class="input-row__label">Legacy Open</div><input name="legacyOpen" type="text"></div>
+          </div>
+        </div>
+        <div class="apply-flow-block">
+          <h3>References</h3>
+          <button id="add-ref" type="button">Add Reference</button>
+          <div id="ref-mount"></div>
+        </div>
+        <button type="button">Submit</button>
+      </main>
+    `);
+    await page.evaluate(() => {
+      document.querySelector('#add-ref')?.addEventListener('click', () => {
+        document.querySelector('#ref-mount')!.innerHTML = `
+          <div class="profile-item-content">
+            <div class="input-row"><div class="input-row__label">Reference Name</div><input name="refName" type="text" required></div>
+            <button type="button" class="save-btn">Save</button>
+            <button type="button" class="cancel-btn">Cancel</button>
+          </div>
+        `;
+        document.querySelector('#ref-mount .cancel-btn')?.addEventListener('click', () => { document.querySelector('#ref-mount')!.innerHTML = ''; });
+        document.querySelector('#ref-mount .save-btn')?.addEventListener('click', () => {
+          (window as unknown as { savedRef?: string }).savedRef = (document.querySelector('[name="refName"]') as HTMLInputElement).value;
+          document.querySelector('#ref-mount')!.innerHTML = '';
+        });
+      });
+    });
+
+    const refGroup = {
+      key: 's1:r1',
+      entityName: 'Reference',
+      triggerButtonText: 'Add Reference',
+      containerType: 'profile-item-form',
+      context: { sectionTitle: 'Application', heading: 'References' },
+      subFields: [
+        { key: 's1:r1:f1', label: 'Reference Name', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="refName"]' } },
+      ],
+    };
+
+    const res = await dryRunFillCurrentSection(page, section([], [refGroup]), [
+      { questionKey: 's1:r1:f1', entryKey: 'ref-1', value: 'Jordan Lee' },
+    ]);
+    expect(res.filledKeys).toEqual(['s1:r1:f1']);
+    expect(await page.evaluate(() => (window as unknown as { savedRef?: string }).savedRef)).toBe('Jordan Lee');
+  }, 15000);
 });

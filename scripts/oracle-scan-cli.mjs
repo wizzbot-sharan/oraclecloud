@@ -18,9 +18,11 @@ import {
   createScanRun,
   recordScanRunItem,
   finishScanRun,
+  dropJobKeyForSsn,
 } from '../src/jobs/job-sync.mjs';
 import { interleaveByTenant, runScanQueue } from '../src/oracle/scan-queue.mjs';
 import { getLinkedPairsForResolution, resolveLinkedBatch } from '../src/resolution/batch-resolver.mjs';
+import { hasSsnRequirement } from '../src/resolution/deterministic-mapper.mjs';
 
 try {
   process.loadEnvFile('.env');
@@ -265,6 +267,20 @@ async function scanSingleJob(job, account, ctx) {
     await page.waitForTimeout(20000);
 
     const formMap = await scanFullApplication(page);
+    if (hasSsnRequirement(formMap)) {
+      let dropKey = job.jobKey ?? null;
+      if (!dropKey && ctx.pool) {
+        dropKey = await getJobKeyByUrl(ctx.pool, job.jobUrl);
+      }
+      if (ctx.pool && dropKey) {
+        await dropJobKeyForSsn(ctx.pool, dropKey);
+      }
+      if (ctx.pool && ctx.runId) {
+        await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: dropKey || undefined, stage: 'ssn_drop', status: 'dropped_ssn' });
+      }
+      console.warn(`${workerTag} ✗ Dropped ${dropKey || label} (explicitly requires SSN / last 4 digits)`);
+      return;
+    }
     if (ctx.pool && ctx.runId) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: job.jobKey || undefined, stage: 'scan', status: 'completed', details: { sections: formMap.totalSections, fields: formMap.totalFields } });
 
     const outputPath = join(ctx.outputDir, `${slug}-form-map.json`);
@@ -354,7 +370,7 @@ async function main() {
     console.log(`\n======================================================`);
     console.log(`[SCANNER] Run ${runId}`);
     console.log(`Mode: ${opts.mode} | Jobs: ${interleaved.length} | Workers: ${effectiveWorkers}`);
-    console.log(`Stagger: 0s/10s/20s | Tenant buffer: 30s | Account cooldown: 30s | Timeout: 5m`);
+    console.log(`Stagger: 0s/10s/20s | Tenant buffer: 60s | Account cooldown: 60s | Timeout: 5m`);
     console.log(`======================================================\n`);
 
     const summary = await runScanQueue({
@@ -363,8 +379,8 @@ async function main() {
       scanJobFn: (job, account, _workerIndex, signal) => scanSingleJob(job, account, { headed: opts.headed, outputDir, pool, signal, runId }),
       options: {
         staggerMs: 10_000,
-        tenantBufferMs: 30_000,
-        accountCooldownMs: 30_000,
+        tenantBufferMs: 60_000,
+        accountCooldownMs: 60_000,
         jobTimeoutMs: 300_000,
         blockThreshold: 2,
         onServiceErrorPause: ({ tenantHost, errorCode, pauseMs, resumeAt }) => {

@@ -651,3 +651,19 @@ export async function importOracleJobsCsv(dbClient, csvText, options = {}) {
     insertedCount: toInsert.length,
   };
 }
+
+/**
+ * Drops a job_key completely from resolved_answers, form_templates, oracle_jobs, and jobs
+ * when its scanned form explicitly requires an SSN or SSN last 4 digits.
+ *
+ * @param {any} dbClient
+ * @param {string} jobKey
+ */
+export async function dropJobKeyForSsn(dbClient, jobKey) {
+  if (!dbClient || !jobKey) return false;
+  await dbClient.query('DELETE FROM public.resolved_answers WHERE job_key = $1', [jobKey]);
+  await dbClient.query('DELETE FROM public.form_templates WHERE job_key = $1', [jobKey]);
+  await dbClient.query('DELETE FROM public.oracle_jobs WHERE job_key = $1', [jobKey]);
+  await dbClient.query('DELETE FROM public.jobs WHERE job_key = $1', [jobKey]);
+  return true;
+}

@@ -1,0 +1,1909 @@
+{
+  "schemaVersion": 2,
+  "url": "https://hcwp.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2016232/apply/section/1",
+  "pageTitle": "Manufacturing Operator 2 - Coherent Corp. US Careers",
+  "topology": "single-page",
+  "totalSections": 1,
+  "totalFields": 43,
+  "sections": [
+    {
+      "key": "s1",
+      "stepNumber": 1,
+      "sectionTitle": "Job application form",
+      "fields": [
+        {
+          "id": "phoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "phone",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "parts": [
+            {
+              "label": "Country code",
+              "type": "select",
+              "locatorHints": {
+                "selector": ".phone-row input[role=\"combobox\"]"
+              }
+            },
+            {
+              "label": "Phone Number",
+              "type": "tel",
+              "locatorHints": {
+                "selector": ".phone-row input[type=\"tel\"]"
+              }
+            }
+          ],
+          "locatorHints": {
+            "selector": ".phone-row"
+          },
+          "key": "s1:f1"
+        },
+        {
+          "id": "Select the races you identify with.",
+          "name": "Select the races you identify with.",
+          "label": "Select the races you identify with.",
+          "type": "checkbox_group",
+          "required": false,
+          "options": [
+            "American Indian or Alaska Native",
+            "Asian",
+            "Black or African American",
+            "Native Hawaiian or other Pacific Islander",
+            "White"
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "locatorHints": {
+            "selector": ".input-row--radiogroup[role=\"group\"]"
+          },
+          "key": "s1:f2"
+        },
+        {
+          "id": "month-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-16",
+          "name": "US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1",
+          "label": "Newly Separated Veteran Discharge Date",
+          "type": "datepicker",
+          "parts": [
+            {
+              "label": "Month",
+              "type": "select",
+              "part": "month",
+              "locatorHints": {
+                "selector": "#month-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-16"
+              }
+            },
+            {
+              "label": "Day",
+              "type": "select",
+              "part": "day",
+              "locatorHints": {
+                "selector": "#day-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-16"
+              }
+            },
+            {
+              "label": "Year",
+              "type": "select",
+              "part": "year",
+              "locatorHints": {
+                "selector": "#year-US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1-16"
+              }
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": ".datepicker-row:has([name=\"US-DDF-militaryDischargeDate-PER_INFORMATION_DATE1\"])"
+          },
+          "key": "s1:f3"
+        },
+        {
+          "id": "title",
+          "name": "title",
+          "label": "Title",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "options": [
+            "Doctor",
+            "Miss",
+            "Mr.",
+            "Mrs.",
+            "Ms."
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"title\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f4"
+        },
+        {
+          "id": "300000141207439",
+          "name": "300000141207439",
+          "label": "Were you referred by someone at Coherent?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000141207439\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f5"
+        },
+        {
+          "id": "300000186169686",
+          "name": "300000186169686",
+          "label": "How did you hear about Coherent?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Referral",
+            "Website",
+            "LinkedIn/Indeed",
+            "Social Media",
+            "Postcard/Mailer"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000186169686\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f6"
+        },
+        {
+          "id": "300000150296114",
+          "name": "300000150296114",
+          "label": "If hired can you submit verification of your legal right to work in the US?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000150296114\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f7"
+        },
+        {
+          "id": "300000150296110",
+          "name": "300000150296110",
+          "label": "Are you willing to undergo a background check, in accordance with local law/regulations?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000150296110\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f8"
+        },
+        {
+          "id": "300000150296106",
+          "name": "300000150296106",
+          "label": "Will you require visa assistance now or in the future from our company?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"300000150296106\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f9"
+        },
+        {
+          "id": "natTravelFlag",
+          "name": "natTravelFlag",
+          "label": "Travel Domestically",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Work Preferences"
+          },
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"natTravelFlag\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f10"
+        },
+        {
+          "id": "relocateFlag",
+          "name": "relocateFlag",
+          "label": "Willing to Relocate",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Work Preferences"
+          },
+          "required": false,
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "locatorHints": {
+            "selector": "[data-qa=\"relocateFlag\"]",
+            "role": "radiogroup"
+          },
+          "key": "s1:f11"
+        },
+        {
+          "id": "Do you have a disability?",
+          "name": "Do you have a disability?",
+          "label": "Do you have a disability?",
+          "type": "radio_pills",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Voluntary Self-Identification of Disability"
+          },
+          "required": false,
+          "options": [
+            "Yes, I have a disability, or have had one in the past",
+            "No, I do not have a disability and have not had one in the past",
+            "I do not want to answer"
+          ],
+          "locatorHints": {
+            "selector": ".input-row:has(.input-row__label:has-text(\"Do you have a disability?\"))",
+            "role": "radiogroup"
+          },
+          "key": "s1:f12"
+        },
+        {
+          "id": "country-codes-dropdownphoneNumber",
+          "name": "phoneNumber",
+          "label": "Phone Number",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"phoneNumber\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f13"
+        },
+        {
+          "id": "country-29",
+          "name": "country",
+          "label": "Country *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"country\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f14"
+        },
+        {
+          "id": "addressLine1-38",
+          "name": "addressLine1",
+          "label": "Address Line 1",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"addressLine1\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f15"
+        },
+        {
+          "id": "city-40",
+          "name": "city",
+          "label": "City",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"city\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f16"
+        },
+        {
+          "id": "region2-41",
+          "name": "region2",
+          "label": "State",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"region2\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f17"
+        },
+        {
+          "id": "postalCode-42",
+          "name": "postalCode",
+          "label": "Postal Code",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"postalCode\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f18"
+        },
+        {
+          "id": "region1-43",
+          "name": "region1",
+          "label": "County *",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "input[name=\"region1\"]",
+            "role": "combobox"
+          },
+          "key": "s1:f19"
+        },
+        {
+          "id": "US-STANDARD-ORA_GENDER-STANDARD-10",
+          "name": "US-STANDARD-ORA_GENDER-STANDARD",
+          "label": "Gender",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-STANDARD-ORA_GENDER-STANDARD\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Female",
+            "Male"
+          ],
+          "key": "s1:f20"
+        },
+        {
+          "id": "US-DDF-VeteranSelfIdentification-PER_INFORMATION14-11",
+          "name": "US-DDF-VeteranSelfIdentification-PER_INFORMATION14",
+          "label": "Veteran Self-Identification Status",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-VeteranSelfIdentification-PER_INFORMATION14\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Declines to Self-Identify",
+            "Not a Protected Veteran",
+            "Protected Veteran Declines to Self-Identify"
+          ],
+          "key": "s1:f21"
+        },
+        {
+          "id": "US-DDF-OraHrxSexAtBirth-PER_INFORMATION16-17",
+          "name": "US-DDF-OraHrxSexAtBirth-PER_INFORMATION16",
+          "label": "Sex at Birth",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-OraHrxSexAtBirth-PER_INFORMATION16\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Male",
+            "Female"
+          ],
+          "key": "s1:f22"
+        },
+        {
+          "id": "US-DDF-OraHrxVISexAtBirth-PER_INFORMATION17-18",
+          "name": "US-DDF-OraHrxVISexAtBirth-PER_INFORMATION17",
+          "label": "Visually identified Sex at Birth",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-OraHrxVISexAtBirth-PER_INFORMATION17\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Male",
+            "Female"
+          ],
+          "key": "s1:f23"
+        },
+        {
+          "id": "US-DDF-OraHrxCNotDiscloseSex-PER_INFORMATION18-19",
+          "name": "US-DDF-OraHrxCNotDiscloseSex-PER_INFORMATION18",
+          "label": "I choose not to disclose my sex",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-OraHrxCNotDiscloseSex-PER_INFORMATION18\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "key": "s1:f24"
+        },
+        {
+          "id": "US-DDF-OraHrxVIEthinicity-PER_INFORMATION20-20",
+          "name": "US-DDF-OraHrxVIEthinicity-PER_INFORMATION20",
+          "label": "Visually identified Ethnicity or Race",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-OraHrxVIEthinicity-PER_INFORMATION20\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "White",
+            "Two or more races",
+            "Black or African American",
+            "I am Hispanic or Latino",
+            "Asian",
+            "Native Hawaiian or other Pacific Islander",
+            "American Indian or Alaska Native"
+          ],
+          "key": "s1:f25"
+        },
+        {
+          "id": "US-DDF-OraHrxRegionalEthnicity-PER_INFORMATION21-21",
+          "name": "US-DDF-OraHrxRegionalEthnicity-PER_INFORMATION21",
+          "label": "Regional Ethnicity or Race",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-OraHrxRegionalEthnicity-PER_INFORMATION21\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "Middle Eastern or North African"
+          ],
+          "key": "s1:f26"
+        },
+        {
+          "id": "US-DDF-OraHrxCNotDiscloseEthnicity-PER_INFORMATION19-22",
+          "name": "US-DDF-OraHrxCNotDiscloseEthnicity-PER_INFORMATION19",
+          "label": "I choose not to disclose my ethnicity or race",
+          "type": "select",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "input[name=\"US-DDF-OraHrxCNotDiscloseEthnicity-PER_INFORMATION19\"]",
+            "role": "combobox"
+          },
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "key": "s1:f27"
+        },
+        {
+          "id": "lastName-30",
+          "name": "lastName",
+          "label": "Last Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"lastName\"]"
+          },
+          "key": "s1:f28"
+        },
+        {
+          "id": "firstName-31",
+          "name": "firstName",
+          "label": "First Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"firstName\"]"
+          },
+          "key": "s1:f29"
+        },
+        {
+          "id": "middleNames-33",
+          "name": "middleNames",
+          "label": "Middle Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"middleNames\"]"
+          },
+          "key": "s1:f30"
+        },
+        {
+          "id": "email-34",
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Contact Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"email\"]"
+          },
+          "key": "s1:f31"
+        },
+        {
+          "id": "addressLine2-39",
+          "name": "addressLine2",
+          "label": "Address Line 2",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Address"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"addressLine2\"]"
+          },
+          "key": "s1:f32"
+        },
+        {
+          "id": "300000150296118-25",
+          "name": "300000150296118",
+          "label": "How many years of relevant experience do you have?",
+          "type": "textarea",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"300000150296118\"]"
+          },
+          "key": "s1:f33"
+        },
+        {
+          "id": "attachment-upload-2",
+          "name": "attachment-upload",
+          "label": "Upload Resume",
+          "type": "file",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          },
+          "key": "s1:f34"
+        },
+        {
+          "id": "attachment-upload-3",
+          "name": "attachment-upload",
+          "label": "Upload Cover Letter",
+          "type": "file",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"attachment-upload\"]"
+          },
+          "key": "s1:f35"
+        },
+        {
+          "id": "dq-option-4",
+          "name": "dq-option-4",
+          "label": "I am Hispanic or Latino.",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"dq-option-4\"]"
+          },
+          "key": "s1:f36"
+        },
+        {
+          "id": "af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-12",
+          "name": "af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-12",
+          "label": "Disabled Veteran",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-disableveteran-PER_INFORMATION11-12\"]"
+          },
+          "key": "s1:f37"
+        },
+        {
+          "id": "af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-13",
+          "name": "af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-13",
+          "label": "Active Duty Wartime or Campaign Badge Veterans",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-activedutywartime-PER_INFORMATION12-13\"]"
+          },
+          "key": "s1:f38"
+        },
+        {
+          "id": "af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-14",
+          "name": "af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-14",
+          "label": "Armed Forces Service Medal Veteran",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-armedForcesServiceMedal-PER_INFORMATION13-14\"]"
+          },
+          "key": "s1:f39"
+        },
+        {
+          "id": "af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-15",
+          "name": "af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-15",
+          "label": "Recently Separated Veteran",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"af-checkbox-US-DDF-recentlySeparatedVeteran-PER_INFORMATION15-15\"]"
+          },
+          "key": "s1:f40"
+        },
+        {
+          "id": "job-alerts-checkbox",
+          "name": "job-alerts-checkbox",
+          "label": "I agree to receive updates about new job opportunities.",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": "[name=\"job-alerts-checkbox\"]"
+          },
+          "key": "s1:f41"
+        },
+        {
+          "id": "I agree to receive  marketing emails from Coherent about news and other information that may interest me",
+          "name": "I agree to receive  marketing emails from Coherent about news and other information that may interest me",
+          "label": "I agree to receive marketing emails from Coherent about news and other information that may interest me",
+          "type": "checkbox",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Diversity Information"
+          },
+          "required": false,
+          "locatorHints": {
+            "selector": ".input-row__control-item:has(input[type=\"checkbox\"])"
+          },
+          "key": "s1:f42"
+        },
+        {
+          "id": "fullName-4",
+          "name": "fullName",
+          "label": "Full Name",
+          "type": "input",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "E-Signature"
+          },
+          "required": true,
+          "locatorHints": {
+            "selector": "[name=\"fullName\"]"
+          },
+          "key": "s1:f43"
+        }
+      ],
+      "conditionalBranches": [
+        {
+          "parentQuestionKey": "Were you referred by someone at Coherent?",
+          "parentPrompt": "Were you referred by someone at Coherent?",
+          "triggerOption": "Yes",
+          "initiallyActive": false,
+          "revealedFields": [
+            {
+              "id": "300000141207457-44",
+              "name": "300000141207457",
+              "label": "Please enter the name of the person who referred you:",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Application Questions",
+                "parentKey": "s1:c1"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"300000141207457\"]"
+              },
+              "key": "s1:c1:f1"
+            }
+          ],
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Application Questions"
+          },
+          "key": "s1:c1"
+        }
+      ],
+      "repeatableGroups": [
+        {
+          "entityName": "Links",
+          "triggerButtonText": "Add Another Link",
+          "containerType": "inline-links",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Supporting Documents and URLs"
+          },
+          "subFields": [
+            {
+              "id": "siteLink",
+              "name": "siteLink",
+              "label": "Link URL",
+              "type": "url",
+              "required": false,
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "Supporting Documents and URLs",
+                "parentKey": "s1:r1"
+              },
+              "locatorHints": {
+                "selector": "input[type=\"url\"][name^=\"siteLink-\"]"
+              },
+              "key": "s1:r1:f1"
+            }
+          ],
+          "key": "s1:r1"
+        },
+        {
+          "entityName": "Experience",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Work and Education History"
+          },
+          "triggerButtonText": "Add Experience",
+          "containerType": "timeline-form",
+          "saveButtonLabel": "Add Experience",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "month-startDate-47",
+              "name": "startDate",
+              "label": "Start Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-startDate-47"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-startDate-47"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"startDate\"])"
+              },
+              "key": "s1:r2:f1"
+            },
+            {
+              "id": "month-endDate-48",
+              "name": "endDate",
+              "label": "End Date",
+              "type": "datepicker",
+              "parts": [
+                {
+                  "label": "Month",
+                  "type": "select",
+                  "part": "month",
+                  "locatorHints": {
+                    "selector": "#month-endDate-48"
+                  }
+                },
+                {
+                  "label": "Year",
+                  "type": "select",
+                  "part": "year",
+                  "locatorHints": {
+                    "selector": "#year-endDate-48"
+                  }
+                }
+              ],
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": ".datepicker-row:has([name=\"endDate\"])"
+              },
+              "key": "s1:r2:f2"
+            },
+            {
+              "id": "countryCode-50",
+              "name": "countryCode",
+              "label": "Employer Country",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"countryCode\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Afghanistan",
+                "Aland Islands",
+                "Albania",
+                "Algeria",
+                "American Samoa",
+                "Andorra",
+                "Angola",
+                "Anguilla",
+                "Antarctica",
+                "Antigua and Barbuda",
+                "Argentina",
+                "Armenia",
+                "Aruba",
+                "Australia",
+                "Austria",
+                "Azerbaijan",
+                "Bahamas",
+                "Bahrain",
+                "Bangladesh",
+                "Barbados",
+                "Belarus",
+                "Belgium",
+                "Belize",
+                "Benin",
+                "Bermuda",
+                "Bhutan",
+                "Bolivia",
+                "Bosnia and Herzegovina",
+                "Botswana",
+                "Bouvet Island",
+                "Brazil",
+                "British Indian Ocean Territory",
+                "Brunei Darussalam",
+                "Bulgaria",
+                "Burkina Faso",
+                "Burundi",
+                "Cabo Verde",
+                "Cambodia",
+                "Cameroon",
+                "Canada",
+                "Caribbean Netherlands",
+                "Cayman Islands",
+                "Central African Republic",
+                "Chad",
+                "Chile",
+                "China",
+                "Christmas Island",
+                "Cocos (Keeling) Islands",
+                "Colombia",
+                "Comoros",
+                "Congo-Brazzaville",
+                "Cook Islands",
+                "Costa Rica",
+                "Cote d'Ivoire",
+                "Croatia",
+                "Cuba",
+                "Curacao",
+                "Cyprus",
+                "Czech Republic",
+                "Denmark",
+                "Djibouti",
+                "Dominica",
+                "Dominican Republic",
+                "DR Congo-Kinshasa",
+                "Ecuador",
+                "Egypt",
+                "El Salvador",
+                "Equatorial Guinea",
+                "Eritrea",
+                "Estonia",
+                "Eswatini",
+                "Ethiopia",
+                "Falkland Islands (Malvinas)",
+                "Faroe Islands",
+                "Fiji",
+                "Finland",
+                "France",
+                "French Guiana",
+                "French Polynesia",
+                "French Southern Territories",
+                "Gabon",
+                "Gambia",
+                "Georgia",
+                "Germany",
+                "Ghana",
+                "Gibraltar",
+                "Greece",
+                "Greenland",
+                "Grenada",
+                "Guadeloupe",
+                "Guam",
+                "Guatemala",
+                "Guernsey",
+                "Guinea",
+                "Guinea-Bissau",
+                "Guyana",
+                "Haiti",
+                "Heard Island and McDonald Islands",
+                "Holy See (Vatican City State)",
+                "Honduras",
+                "Hong Kong - Special Administrative Region of China",
+                "Hungary",
+                "Iceland",
+                "India",
+                "Indonesia",
+                "Iran, Islamic Republic of",
+                "Iraq",
+                "Ireland",
+                "Isle of Man",
+                "Israel",
+                "Italy",
+                "Jamaica",
+                "Japan",
+                "Jersey",
+                "Jordan",
+                "Kazakhstan",
+                "Kenya",
+                "Kiribati",
+                "Korea, Democratic People's Republic of",
+                "Korea, Republic of",
+                "Kosovo",
+                "Kuwait",
+                "Kyrgyzstan",
+                "Lao People's Democratic Republic",
+                "Latvia",
+                "Lebanon",
+                "Lesotho",
+                "Liberia",
+                "Libya",
+                "Liechtenstein",
+                "Lithuania",
+                "Luxembourg",
+                "Macao Special Administrative Region of China",
+                "Madagascar",
+                "Malawi",
+                "Malaysia",
+                "Maldives",
+                "Mali",
+                "Malta",
+                "Marshall Islands",
+                "Martinique",
+                "Mauritania",
+                "Mauritius",
+                "Mayotte",
+                "Mexico",
+                "Micronesia, Federated States of",
+                "Moldova",
+                "Monaco",
+                "Mongolia",
+                "Montenegro",
+                "Montserrat",
+                "Morocco",
+                "Mozambique",
+                "Myanmar",
+                "Namibia",
+                "Nauru",
+                "Nepal",
+                "Netherlands",
+                "Netherlands Antilles",
+                "New Caledonia",
+                "New Zealand",
+                "Nicaragua",
+                "Niger",
+                "Nigeria",
+                "Niue",
+                "Norfolk Island",
+                "North Macedonia",
+                "Northern Mariana Islands",
+                "Norway",
+                "Oman",
+                "Pakistan",
+                "Palau",
+                "Palestine, State of",
+                "Panama",
+                "Papua New Guinea",
+                "Paraguay",
+                "Peru",
+                "Philippines",
+                "Pitcairn",
+                "Poland",
+                "Portugal",
+                "Puerto Rico",
+                "Qatar",
+                "Reunion",
+                "Romania",
+                "Russian Federation",
+                "Rwanda",
+                "Saint Barthelemy",
+                "Saint Helena, Ascension and Tristan da Cunha",
+                "Saint Kitts and Nevis",
+                "Saint Lucia",
+                "Saint Martin (French part)",
+                "Saint Pierre and Miquelon",
+                "Saint Vincent and the Grenadines",
+                "Samoa",
+                "San Marino",
+                "Sao Tome and Principe",
+                "Saudi Arabia",
+                "Senegal",
+                "Serbia",
+                "Seychelles",
+                "Sierra Leone",
+                "Singapore",
+                "Sint Maarten",
+                "Slovakia",
+                "Slovenia",
+                "Solomon Islands",
+                "Somalia",
+                "South Africa",
+                "South Georgia and the South Sandwich Islands",
+                "Spain",
+                "Sri Lanka",
+                "Sudan",
+                "Suriname",
+                "Svalbard and Jan Mayen",
+                "Sweden",
+                "Switzerland",
+                "Syrian Arab Republic",
+                "Taiwan - (Province of China)",
+                "Tajikistan",
+                "Tanzania, United Republic of",
+                "Thailand",
+                "Timor-Leste",
+                "Togo",
+                "Tokelau",
+                "Tonga",
+                "Trinidad and Tobago",
+                "Tunisia",
+                "Turkmenistan",
+                "Turks and Caicos Islands",
+                "Tuvalu",
+                "Türkiye",
+                "Uganda",
+                "Ukraine",
+                "United Arab Emirates",
+                "United Kingdom",
+                "United States",
+                "United States Minor Outlying Islands",
+                "Uruguay",
+                "Uzbekistan",
+                "Vanuatu",
+                "Venezuela",
+                "Vietnam",
+                "Virgin Islands, British",
+                "Virgin Islands, U.S.",
+                "Wallis and Futuna",
+                "Western Sahara",
+                "Yemen",
+                "Zambia",
+                "Zimbabwe"
+              ],
+              "key": "s1:r2:f3"
+            },
+            {
+              "id": "employerName-45",
+              "name": "employerName",
+              "label": "Employer Name",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "[name=\"employerName\"]"
+              },
+              "key": "s1:r2:f4"
+            },
+            {
+              "id": "jobTitle-46",
+              "name": "jobTitle",
+              "label": "Job Title",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"jobTitle\"]"
+              },
+              "key": "s1:r2:f5"
+            },
+            {
+              "id": "af-checkbox-currentJobFlag-49",
+              "name": "af-checkbox-currentJobFlag-49",
+              "label": "Current Job",
+              "type": "checkbox",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r2"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-currentJobFlag-49\"]"
+              },
+              "key": "s1:r2:f6"
+            }
+          ],
+          "key": "s1:r2"
+        },
+        {
+          "entityName": "Education",
+          "context": {
+            "sectionTitle": "Job application form",
+            "heading": "Work and Education History"
+          },
+          "triggerButtonText": "Add Education",
+          "containerType": "timeline-form",
+          "saveButtonLabel": "Add Education",
+          "cancelButtonSelector": "button.cancel-btn:visible, button:has-text(\"Cancel\"):visible, button:has-text(\"Discard\"):visible",
+          "subFields": [
+            {
+              "id": "contentItemId-51",
+              "name": "contentItemId",
+              "label": "Degree",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": true,
+              "locatorHints": {
+                "selector": "input[name=\"contentItemId\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Associate's Degree",
+                "Bachelor's Degree",
+                "Certificate",
+                "Diploma",
+                "High School",
+                "Junior High School",
+                "Master's Degree",
+                "Other education level",
+                "Ph.D.",
+                "Post-Doctorate Qualification",
+                "Primary School",
+                "Some College",
+                "Specialized College",
+                "Vocational Certificate"
+              ],
+              "key": "s1:r3:f1"
+            },
+            {
+              "id": "educationalEstablishment-53",
+              "name": "educationalEstablishment",
+              "label": "School",
+              "type": "select",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "input[name=\"educationalEstablishment\"]",
+                "role": "combobox"
+              },
+              "options": [
+                "Not listed",
+                "A.T. Still University",
+                "Aalborg Universitet",
+                "Aalto-yliopisto",
+                "Aarhus Universitet",
+                "Abilene Christian University",
+                "Abraham Baldwin Agri Col",
+                "Academy of Art University",
+                "Acharya Nagarjuna University",
+                "Adams State University",
+                "Adamson University Philippines",
+                "Adelphi University",
+                "Adler Graduate School",
+                "Adler University",
+                "Adrian College",
+                "Adv Aeronautics Training Cent",
+                "Advance Management And Tech",
+                "Advance Technology Centre",
+                "AdventHealth University",
+                "Agnes Scott College",
+                "Aimst University Kedah",
+                "Air Force Inst of Tech",
+                "Aix-Marseille Université",
+                "Akamai University",
+                "Alabama A&M University",
+                "Alabama State University",
+                "Alaska Bible College",
+                "Alaska Pacific University",
+                "Albany Col Pharm & Health Sci",
+                "Albany Law School",
+                "Albany Medical College",
+                "Albany State University",
+                "Albert,Frei Univ, Zurich",
+                "Albertus Magnus College",
+                "Albion College",
+                "Albright College",
+                "Alcorn State University",
+                "Alderson Broaddus University",
+                "Alfred State College",
+                "Alfred University",
+                "Alice Lloyd College",
+                "Allegheny College",
+                "Allen College",
+                "Allen University",
+                "Alliant International Uni",
+                "Alma College",
+                "Alvernia University",
+                "Alverno College",
+                "Ama Computer University",
+                "Amberton University",
+                "American Baptist College",
+                "American Film Inst Cons",
+                "American International College",
+                "American Jewish University",
+                "American University",
+                "American University of Beirut",
+                "Amherst College",
+                "Amity University",
+                "Amravati University",
+                "Anadolu Üniversitesi",
+                "Ananthapur University",
+                "Anderson University",
+                "Anderson University, Indiana",
+                "Andhra University",
+                "Andrews University",
+                "Angelo State University",
+                "Angkasa Training Centre",
+                "Ankara Üniversitesi",
+                "Anna Maria College",
+                "Anna University",
+                "Antioch Uni Santa Barbara",
+                "Antioch University",
+                "Antioch University Los Angeles",
+                "Antioch University New England",
+                "Antioch University Seattle",
+                "Aoyama Gakuin University",
+                "Appalachian Bible College",
+                "Appalachian Col of Pharm",
+                "Appalachian State University",
+                "Aquinas College",
+                "Aquinas College, Tennessee",
+                "Arcadia University",
+                "Arizona Christian University",
+                "Arizona State University",
+                "Arkansas Baptist College",
+                "Arkansas State University",
+                "Arkansas Tech University",
+                "Arlington Baptist University",
+                "Art Academy of Cincinnati",
+                "Art Instit of Chicago",
+                "ArtCenter College of Design",
+                "Asbury University",
+                "Ashland University",
+                "Asia E University",
+                "Asian Institute of Science",
+                "Assoc of Chartered Certified",
+                "Assumption College",
+                "Atatürk Üniversitesi",
+                "Ateneo De Davao University",
+                "Athens State University",
+                "Atlanta Metropolitan State Col",
+                "Auburn Uni at Montgomery",
+                "Auburn University",
+                "Augsburg College",
+                "Augusta University",
+                "Augustana College",
+                "Augustana University",
+                "Aurora University",
+                "Austin College",
+                "Austin Peay State University",
+                "Ave Maria University",
+                "Averett University",
+                "Avila University",
+                "Azerbaycan Dov Iq Univ",
+                "Azusa Pacific University",
+                "Babson College",
+                "Bacone College",
+                "Baguio College of Technology",
+                "Baker College",
+                "Baker University",
+                "Baldwin Wallace University",
+                "Ball State University",
+                "Bangalore University",
+                "Bank Street Col of Education",
+                "Baptist Bible College",
+                "Baptist Memorial Col Health Sc",
+                "Baptist Uni of the Americas",
+                "Bar-Ilan University",
+                "Barclay College",
+                "Bard College",
+                "Bard College at Simon's Rock",
+                "Barnard College",
+                "Barnes-Jewish Col Goldfarb Sch",
+                "Barry University",
+                "Barton College",
+                "Baruch College, CUNY",
+                "Bastyr University",
+                "Batangas State University",
+                "Bates College",
+                "Bay Path University",
+                "Bay State College",
+                "Baylor College of Medicine",
+                "Baylor University",
+                "Beacon College",
+                "Becker College",
+                "Beihang University",
+                "Beijin,Fore Stud, Zurich",
+                "Beijin,Lang Cult, Zurich",
+                "Beijing Jiaotong University",
+                "Beijing Normal University",
+                "Beijing Univ of Post&Tele",
+                "Belhaven University",
+                "Bellarmine University",
+                "Bellevue College",
+                "Bellevue University",
+                "Bellin College",
+                "Belmont Abbey College",
+                "Belmont University",
+                "Beloit College",
+                "Bemidji State University",
+                "Ben-G Gur Univ of Th Unv Neg",
+                "Benedict College",
+                "Benedictine College",
+                "Benedictine University",
+                "Benjamin Franklin Inst of Tech",
+                "Bennett College",
+                "Bennington College",
+                "Bentley University",
+                "Berea College",
+                "Berkeley College",
+                "Berklee College of Music",
+                "Berry College",
+                "Bethany College",
+                "Bethany College, Kansas",
+                "Bethany Lutheran College",
+                "Bethel College",
+                "Bethel University",
+                "Bethel University, Tennessee",
+                "Bethesda University",
+                "Bethune-Cookman University",
+                "Beulah Heights University",
+                "Bharathidasan University",
+                "Biju Patnaik University",
+                "Biola University",
+                "Birmingham-Southern College",
+                "Bismarck State College",
+                "Black Hills State University",
+                "Blackburn College",
+                "Blessing-Rieman Col of Nursing",
+                "Bloomfield College",
+                "Bloomsburg Uni of Pennsylvania",
+                "Blue Mountain College",
+                "Bluefield College",
+                "Bluefield State College",
+                "Bluffton University",
+                "Board of Technical Education",
+                "Bob Jones University",
+                "Bogaziçi Üniversitesi",
+                "Boise Bible College",
+                "Boise State University",
+                "Boricua College",
+                "Boston Architectural College",
+                "Boston College",
+                "Boston Grad School of Psych",
+                "Boston University",
+                "Bowdoin College",
+                "Bowie State University",
+                "Bowling Green State University",
+                "Bradley University",
+                "Brandeis University",
+                "Brandman University",
+                "Brazosport College",
+                "Brenau University",
+                "Brescia University",
+                "Brevard College",
+                "Brewton-Parker College",
+                "Briar Cliff University",
+                "Bridgewater College",
+                "Bridgewater State University",
+                "Brigham Young Uni-Hawaii",
+                "Brigham Young University",
+                "Brigham Young University-Idaho",
+                "Brooklyn College",
+                "Brooklyn Law School",
+                "Broward College",
+                "Brown Mackie College",
+                "Brown University",
+                "Bryan Col of Health Sci",
+                "Bryan College",
+                "Bryant and Stratton College",
+                "Bryant University",
+                "Bryn Athyn College",
+                "Bryn Mawr College",
+                "Bucknell University",
+                "Buena Vista University",
+                "Buffalo State College",
+                "Bulacan State University",
+                "Butler University",
+                "Cabarrus Col of Health Sci",
+                "Cabrini University",
+                "Cagayan State University",
+                "Cairn University",
+                "Cal Poly, Pomona",
+                "Cal Poly, San Luis Obispo",
+                "Cal State Maritime Acad",
+                "Cal State, Dom Hills",
+                "Caldwell University",
+                "Calif Inst of Integral Studies",
+                "Calif Inst of Tech",
+                "Calif Inst of the Arts",
+                "Calif State Uni Bakersfield",
+                "Calif State Uni Channel Island",
+                "Calif State Uni Chico",
+                "Calif State Uni East Bay",
+                "Calif State Uni Fresno",
+                "Calif State Uni Fullerton",
+                "Calif State Uni Long Beach",
+                "Calif State Uni Los Angeles",
+                "Calif State Uni Monterey Bay",
+                "Calif State Uni Northridge",
+                "Calif State Uni Sacramento",
+                "Calif State Uni San Bernardino",
+                "Calif State Uni San Marcos",
+                "Calif State Uni Stanislaus",
+                "Calif Uni of Pennsylvania",
+                "Calif Western School of Law",
+                "California Baptist University",
+                "California College of the Arts",
+                "California Lutheran University",
+                "Calumet College of St. Joseph",
+                "Calvary University",
+                "Calvin College",
+                "Camarines Sur Poly Colleges",
+                "Cambridge College",
+                "Cameron University",
+                "Campbell University",
+                "Campbellsville University",
+                "Campell University, Usa",
+                "Canisius College",
+                "Capella University",
+                "Capital University",
+                "Capitol Technology University",
+                "Cardiff University",
+                "Cardinal Stritch University",
+                "Carleton College",
+                "Carlow University",
+                "Carnegie Mellon University",
+                "Carroll College",
+                "Carroll University",
+                "Carson-Newman University",
+                "Carthage College",
+                "Case Western Reserve Uni",
+                "Castleton University",
+                "Catawba College",
+                "Cazenovia College",
+                "Cebu Institute of Technology",
+                "Cedar Crest College",
+                "Cedarville University",
+                "Cent Christian of Bible",
+                "Cent Christian of Kan",
+                "Centenary College of Louisiana",
+                "Centenary University",
+                "Central Baptist College",
+                "Central College",
+                "Central Connecticut State Uni",
+                "Central Institute of Tech",
+                "Central Methodist University",
+                "Central Michigan University",
+                "Central Penn College",
+                "Central Philiphines University",
+                "Central South University",
+                "Central State University",
+                "Central Washington University",
+                "Centralia College",
+                "Centre College",
+                "Chadron State College",
+                "Chalmers tekniska högskola",
+                "Chamberlain University",
+                "Chaminade Uni of Honolulu",
+                "Champlain College",
+                "Chang'an University",
+                "Chapman University",
+                "Charles Sturt University",
+                "Charleston Southern University",
+                "Chatham University",
+                "Chestnut Hill College",
+                "Cheyney Uni of Pennsylvania",
+                "Chiang Mai University",
+                "Chicago Sch of Prof Psych",
+                "Chicago State University",
+                "China Agricultural University",
+                "Chipola College",
+                "Chongqing University",
+                "Chowan University",
+                "Christ,zu K Univ,",
+                "Christian Brothers University",
+                "Christopher Newport University",
+                "Chulalongkorn University",
+                "Chuo University",
+                "Cincinnati Christian Uni",
+                "City And Guilds of London Inst",
+                "City University of Hong Kong",
+                "City University of Seattle",
+                "City, University of London",
+                "Claflin University",
+                "Claremont Graduate University",
+                "Claremont McKenna College",
+                "Clarion Uni of Pennsylvania",
+                "Clark Atlanta University",
+                "Clark University",
+                "Clarke University",
+                "Clarks Summit University",
+                "Clarkson College",
+                "Clarkson University",
+                "Clayton State University",
+                "Clear Creek Baptist Bible Col",
+                "Cleary University",
+                "Clemson University",
+                "Cleveland Institute of Art",
+                "Cleveland Institute of Music",
+                "Cleveland State University",
+                "Cleveland Uni-Kansas City",
+                "Cntr for Inst & Adv Skill Trng",
+                "Coastal Carolina University",
+                "Coe College",
+                "Cogswell Polytechnical College",
+                "Coker University",
+                "Col of Our Lady of the Elms",
+                "Colby College",
+                "Colby-Sawyer College",
+                "Colegio De Dagupan",
+                "Colgate University",
+                "College Anjung",
+                "College for Creative Studies",
+                "College Maxwell",
+                "College of Biblical Studies",
+                "College of Central Florida",
+                "College of Charleston",
+                "College of Coastal Georgia",
+                "College of Mount Saint Vincent",
+                "College of Saint Elizabeth",
+                "College of Saint Mary",
+                "College of Southern Nevada",
+                "College of St. Joseph",
+                "College of Staten Island",
+                "College of the Atlantic",
+                "College of the Holy Cross",
+                "College of the Ozarks",
+                "College of William & Mary",
+                "College Olympia",
+                "College Rifa",
+                "College Utara",
+                "Colorado Christian University",
+                "Colorado College",
+                "Colorado Mesa University",
+                "Colorado School of Mines",
+                "Colorado State Uni-Pueblo",
+                "Colorado State University",
+                "Colorado Technical University",
+                "Columbia Basin College",
+                "Columbia Col South Carolina",
+                "Columbia College",
+                "Columbia College Chicago",
+                "Columbia College Hollywood",
+                "Columbia College of Nursing",
+                "Columbia International Uni",
+                "Columbia Univ NYC",
+                "Columbus Col of Art & Design",
+                "Columbus State University",
+                "Computer College Arellano",
+                "Concord University",
+                "Concordia College",
+                "Concordia College Alabama",
+                "Concordia College-New York",
+                "Concordia University Ann Arbor",
+                "Concordia University Chicago",
+                "Concordia University Irvine",
+                "Concordia University Texas",
+                "Concordia University Wisconsin",
+                "Concordia University, Nebraska",
+                "Concordia University, Oregon",
+                "Concordia University, St. Paul",
+                "Connecticut College",
+                "Conventry University",
+                "Converse College",
+                "Conway School of Land/Des",
+                "Cooper Union Adv of Sci & Art",
+                "Coppin State University",
+                "Corban University",
+                "Cornell College",
+                "Cornell University",
+                "Cornerstone University",
+                "Cornish College of the Arts",
+                "Cosmopoint Ins of InfoTech",
+                "Cottey College",
+                "Covenant College",
+                "Coventry University",
+                "Cox College",
+                "Cranbrook Academy of Art",
+                "CRDREW Sch of Med",
+                "Creighton University",
+                "Criswell College",
+                "Crossroads College",
+                "Crowley's Ridge College",
+                "Crown College",
+                "Culver-Stockton College",
+                "Cumberland University",
+                "CUNY School of Law",
+                "Curry College",
+                "Curtin Univ of Tech",
+                "Curtis Institute of Music",
+                "D'Youville College",
+                "Daemen College",
+                "Dakota State University",
+                "Dakota Wesleyan University",
+                "Dallas Baptist University",
+                "Dallas Christian College",
+                "Dalton State College",
+                "Danmarks Tekniske Universitet",
+                "Dartmouth College",
+                "Davenport University",
+                "Davidson College",
+                "Davis & Elkins College",
+                "Davis College",
+                "Daytona State College",
+                "De La Salle Lipa",
+                "De Montfort University",
+                "Dean College",
+                "Defiance College",
+                "Delaware State University",
+                "Delaware Valley University",
+                "Delta State University",
+                "Denison University",
+                "Denver College of Nursing",
+                "DePaul University",
+                "DePauw University",
+                "Des Moines University",
+                "DeSales University",
+                "DeVry University",
+                "Dharma Realm Buddhist Uni",
+                "Dickinson College",
+                "Dickinson State University",
+                "Dillard University",
+                "Dixie State University",
+                "Doane University",
+                "Dokuz Eylül Üniversitesi",
+                "Dom Sch of Phil & Theo",
+                "Dominican College",
+                "Dominican Uni of Calif",
+                "Dominican University",
+                "Don Mariano Marcos Mem St Univ",
+                "Donghua University",
+                "Donnelly College",
+                "Dordt University",
+                "Doshisha University",
+                "Drake University",
+                "Drew University",
+                "Drexel University",
+                "Drury University",
+                "Dublin Institute of Technology"
+              ],
+              "key": "s1:r3:f2"
+            },
+            {
+              "id": "major-52",
+              "name": "major",
+              "label": "Major",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"major\"]"
+              },
+              "key": "s1:r3:f3"
+            },
+            {
+              "id": "yearAcquired-54",
+              "name": "yearAcquired",
+              "label": "Year Acquired",
+              "type": "input",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"yearAcquired\"]"
+              },
+              "key": "s1:r3:f4"
+            },
+            {
+              "id": "af-checkbox-graduatedFlag-55",
+              "name": "af-checkbox-graduatedFlag-55",
+              "label": "Graduated",
+              "type": "checkbox",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"af-checkbox-graduatedFlag-55\"]"
+              },
+              "key": "s1:r3:f5"
+            },
+            {
+              "id": "comments-56",
+              "name": "comments",
+              "label": "Comments",
+              "type": "textarea",
+              "context": {
+                "sectionTitle": "Job application form",
+                "heading": "",
+                "parentKey": "s1:r3"
+              },
+              "required": false,
+              "locatorHints": {
+                "selector": "[name=\"comments\"]"
+              },
+              "key": "s1:r3:f6"
+            }
+          ],
+          "key": "s1:r3"
+        }
+      ],
+      "hasSubmitButton": true,
+      "hasNextButton": false
+    }
+  ],
+  "scannedAt": "2026-12-07T09:18:46.923Z",
+  "jobKey": "job_435"
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mapDeterministicFacts, reconcileChoice } from '../../src/resolution/deterministic-mapper.mjs';
+import { hasSsnRequirement, mapDeterministicFacts, reconcileChoice } from '../../src/resolution/deterministic-mapper.mjs';
 import { aggregateCandidate } from '../../src/resolution/client-aggregator.mjs';
 import { matchOracleLocation } from '../../src/resolution/location-matcher.mjs';
 import { mockSyntheticCandidateData } from './fixtures/mock-candidate.mjs';
@@ -531,5 +531,202 @@ describe('Deterministic Fact Mapper (Tier 1)', () => {
     expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r1:f2')).toBe(false);
     expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r2:f1')).toBe(true);
     expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r2:f2')).toBe(false);
+  });
+
+  it('gates non-exception repeatables on parentRequired and surfaces required empty groups for review', () => {
+    const candidateWithCerts = aggregateCandidate({
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        certifications: ['AWS Solutions Architect'],
+        skills: ['TypeScript'],
+      },
+      clientOnboarding: { ...mockSyntheticCandidateData.clientProfile, ...mockSyntheticCandidateData.clientAdditionalInfo },
+    });
+
+    const scanMap = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [],
+        conditionalBranches: [],
+        repeatableGroups: [
+          {
+            key: 's1:r1', entityName: 'License', triggerButtonText: 'Add License', parentRequired: false,
+            subFields: [{ key: 's1:r1:f1', label: 'License or Certificate', type: 'select', required: true, options: ['AWS Solutions Architect', 'Other'] }],
+          },
+          {
+            key: 's1:r2', entityName: 'License', triggerButtonText: 'Add License', parentRequired: true,
+            subFields: [
+              { key: 's1:r2:f1', label: 'License or Certificate', type: 'select', required: true, options: ['AWS Solutions Architect', 'PMP'] },
+              { key: 's1:r2:f2', label: 'License Number', type: 'text', required: false },
+            ],
+          },
+          {
+            key: 's1:r3', entityName: 'Language', triggerButtonText: 'Add Language', parentRequired: true,
+            subFields: [{ key: 's1:r3:f1', label: 'Language', type: 'select', required: true, options: ['English', 'Spanish'] }],
+          },
+        ],
+      }],
+    };
+
+    const out = mapDeterministicFacts(scanMap, candidateWithCerts, location);
+    // Optional parent (s1:r1) produces neither answers nor unresolved questions
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r1:f1')).toBe(false);
+    expect(out.unresolvedQuestions.some(q => q.key === 's1:r1:f1')).toBe(false);
+    // Required parent with matching certification resolves required subfield and skips optional subfield
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:r2:f1')).toMatchObject({ entryKey: 'lic-1', value: 'AWS Solutions Architect' });
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r2:f2')).toBe(false);
+    // Required Language parent with no explicit language facts surfaces for review
+    expect(out.unresolvedQuestions.some(q => q.key === 's1:r3:f1' && q.entryKey === 'language-1')).toBe(true);
+  });
+
+  it('omits County * from unresolvedQuestions only when Postal Code or City+State resolved', () => {
+    const candidateNoCounty = aggregateCandidate({
+      resumeParsed: mockSyntheticCandidateData.resumeParsed,
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        county: null,
+        full_address: '123 Main St, Falls Church, VA, 22042',
+      },
+    });
+    const scanWithZip = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [
+          { key: 's1:f1', label: 'Postal Code *', type: 'select', required: true },
+          { key: 's1:f2', label: 'County *', type: 'select', required: true },
+        ],
+        conditionalBranches: [],
+        repeatableGroups: [],
+      }],
+    };
+    const withZip = mapDeterministicFacts(scanWithZip, candidateNoCounty, { postalCode: '22042', city: null, state: null, country: 'United States' });
+    expect(withZip.unresolvedQuestions.some(q => q.key === 's1:f2')).toBe(false);
+
+    const scanCountyOnly = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [{ key: 's1:f2', label: 'County *', type: 'select', required: true }],
+        conditionalBranches: [],
+        repeatableGroups: [],
+      }],
+    };
+    const withoutZip = mapDeterministicFacts(scanCountyOnly, candidateNoCounty, { postalCode: null, city: null, state: null, country: 'United States' });
+    expect(withoutZip.unresolvedQuestions.some(q => q.key === 's1:f2')).toBe(true);
+  });
+
+  it('resolves Total Experience, initials, e-signature, generic consent, drug/background, and military spouse rules', () => {
+    const candidateRules = aggregateCandidate({
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        work_experience: [{ employer: 'A', job_title: 'Dev', start_date: '2020-01', end_date: '2023-01' }],
+      },
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        first_name: 'Alex',
+        last_name: 'Morgan',
+        experience: null,
+        willing_drug_screen: null,
+        willing_background_check: false,
+      },
+    });
+    const scanRules = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [
+          { key: 's1:f1', label: 'Total Experience In Years', type: 'input', required: true },
+          { key: 's1:f2', label: 'I attest that the initials used in the box above is the electronic representation of my signature.', type: 'textarea', required: true },
+          { key: 's1:f3', label: 'I hereby certify that the above information is true and complete to the best of my knowledge.', type: 'textarea', required: true },
+          { key: 's1:f4', label: 'I have reviewed my answers to the previous questions, and attest that they are accurate to the best of my knowledge.', type: 'radio_pills', required: true, options: ['I agree and understand...', 'I disagree...'] },
+          { key: 's1:f5', label: 'As a condition of employment, are you willing to submit to a drug test?', type: 'radio_pills', required: true, options: ['Yes', 'No'] },
+          { key: 's1:f6', label: 'Are you willing to undergo a background investigation?', type: 'radio_pills', required: true, options: ['Yes', 'No'] },
+          { key: 's1:f7', label: 'Military Spouse/Domestic Partner', type: 'select', required: true, options: ['I do not wish to answer', 'No, my spouse or domestic partner is not an Armed Forces service member'] },
+          { key: 's1:f8', label: 'Please provide the last 4 digits of your social security number.', type: 'textarea', required: true },
+        ],
+        conditionalBranches: [],
+        repeatableGroups: [],
+      }],
+    };
+    const out = mapDeterministicFacts(scanRules, candidateRules, location);
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f1')?.value).toBe('3');
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f2')?.value).toBe('AM');
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f3')?.value).toBe('Alex Morgan');
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f4')?.value).toBe('I agree and understand...');
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f5')?.value).toBe('Yes');
+    // Onboarding willing_background_check=false overrides generic default
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f6')?.value).toBe('No');
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f7')?.value).toBe('No, my spouse or domestic partner is not an Armed Forces service member');
+    // SSN digits must stay unresolved
+    expect(out.unresolvedQuestions.map(q => q.key)).toEqual(['s1:f8']);
+  });
+
+  it('resolves USF SSN-mentioning consent radio, referrals to No, How did you hear without referrals, current End Date skip, and detects SSN jobs', () => {
+    const candidateExtra = aggregateCandidate({
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        work_experience: [
+          { employer: 'NetCorp', job_title: 'Engineer', start_date: '2022-01', end_date: 'Present', is_current: true },
+        ],
+      },
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        referred_by_agency: false,
+      },
+    });
+
+    const scanExtra = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [
+          {
+            key: 's1:f1',
+            label: 'I understand that Florida has a very broad public records law... I consent to the use of my social security number for internal University business. I certify that the statements I made are true and complete.',
+            type: 'radio_pills',
+            required: true,
+            options: ['I agree to the above stated Terms and Conditions', 'I do NOT agree to the Terms and Conditions stated above'],
+          },
+          { key: 's1:f2', label: 'Were you referred by someone at Coherent?', type: 'radio_pills', required: true, options: ['Yes', 'No'] },
+          { key: 's1:f3', label: 'How did you hear about Coherent?', type: 'radio_pills', required: true, options: ['Referral', 'Website', 'LinkedIn/Indeed', 'Social Media'] },
+          { key: 's1:f4', label: 'How did you hear about DENSO?', type: 'select', required: true, options: ['No results were found.'] },
+        ],
+        conditionalBranches: [],
+        repeatableGroups: [
+          {
+            key: 's1:r1',
+            entityName: 'Experience',
+            triggerButtonText: 'Add Experience',
+            subFields: [
+              { key: 's1:r1:f1', label: 'Employer Name *', type: 'text', required: true },
+              { key: 's1:r1:f2', label: 'End Date', type: 'datepicker', required: true },
+            ],
+          },
+        ],
+      }],
+    };
+
+    expect(hasSsnRequirement(scanExtra)).toBe(false);
+    const out = mapDeterministicFacts(scanExtra, candidateExtra, location);
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f1')?.value).toBe('I agree to the above stated Terms and Conditions');
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f2')?.value).toBe('No');
+    expect(out.resolvedAnswers.find(a => a.questionKey === 's1:f3')?.value).toBe('LinkedIn/Indeed');
+    expect(out.unresolvedQuestions.map(q => q.key)).toEqual(['s1:f4']);
+
+    const scanWithSsn = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [{ key: 's1:f9', label: 'Please provide the last 4 digits of your social security number.', type: 'textarea', required: true }],
+        conditionalBranches: [],
+        repeatableGroups: [],
+      }],
+    };
+    expect(hasSsnRequirement(scanWithSsn)).toBe(true);
   });
 });

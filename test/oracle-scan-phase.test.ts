@@ -308,4 +308,138 @@ describe('Oracle Form Scanner (scan-phase)', () => {
       { part: 'year', type: 'select' },
     ]);
   });
+
+  it('extracts generic Add <Entity> repeatables like Add Reference and safely skips non-repeatable Add buttons', async () => {
+    await page.setContent(`
+      <main>
+        <button type="button" onclick="document.getElementById('ref-dialog').style.display='block'">Add Reference</button>
+        <button type="button">Add to Favorites</button>
+        <div id="ref-dialog" role="dialog" style="display:none">
+          <div class="input-row"><label class="input-row__label" for="refName">Reference Name</label><input id="refName" name="referenceName" type="text"></div>
+          <button type="button" class="cancel-btn" onclick="document.getElementById('ref-dialog').style.display='none'">Cancel</button>
+        </div>
+        <button type="button">Submit</button>
+      </main>
+    `);
+    const repeatables = await extractRepeatableSubForms(page);
+    expect(repeatables).toHaveLength(1);
+    expect(repeatables[0]?.entityName).toBe('Reference');
+    expect(repeatables[0]?.subFields.map(f => f.name)).toEqual(['referenceName']);
+  });
+
+  it('waits 5000ms by default between multi-page Next transitions', async () => {
+    const waits: number[] = [];
+    const origWaitForTimeout = page.waitForTimeout.bind(page);
+    page.waitForTimeout = (ms: number) => {
+      waits.push(ms);
+      return origWaitForTimeout(10);
+    };
+    try {
+      await page.setContent(`
+        <main>
+          <div class="apply-flow-section"><input name="firstName"></div>
+          <button type="button" onclick="document.querySelector('main').innerHTML='<div class=\\'apply-flow-section\\'><input name=\\'lastName\\'></div><button type=\\'button\\'>Submit</button>'">Next</button>
+        </main>
+      `);
+      const map = await scanFullApplication(page);
+      expect(map.totalSections).toBe(2);
+      expect(waits).toContain(5000);
+    } finally {
+      page.waitForTimeout = origWaitForTimeout;
+    }
+  });
+
+  it('probes non-Yes/No radio groups and small screening select dropdowns while skipping EEO and address fields', async () => {
+    await page.setContent(`
+      <main>
+        <div class="input-row" role="group">
+          <div class="input-row__label">Referral Source</div>
+          <div class="cx-select-pills-container">
+            <ul role="radiogroup" aria-label="Referral Source">
+              <li><button type="button" role="radio" class="cx-select-pill-section" onclick="document.getElementById('ref-other-row').style.display='none'">Job Board</button></li>
+              <li><button type="button" role="radio" class="cx-select-pill-section" onclick="document.getElementById('ref-other-row').style.display='none'">Employee Referral</button></li>
+              <li><button type="button" role="radio" class="cx-select-pill-section" onclick="setTimeout(() => { document.getElementById('ref-other-row').style.display='block'; }, 100)">Other</button></li>
+            </ul>
+          </div>
+        </div>
+        <div id="ref-other-row" class="input-row" style="display:none">
+          <label class="input-row__label" for="refOther">Please describe source</label>
+          <input id="refOther" name="referralOtherText" type="text">
+        </div>
+
+        <div class="input-row">
+          <label class="input-row__label">How did you hear about us?</label>
+          <div class="cx-select-container">
+            <input name="hearAbout" id="hear-1" role="combobox" aria-controls="hear-1-listbox" class="cx-select-input" onclick="document.getElementById('hear-1-listbox').hidden=false">
+          </div>
+          <div id="hear-1-listbox" role="listbox" class="cx-select__list" hidden>
+            <div role="option" class="cx-select__list-item" onclick="document.getElementById('hear-1').value='LinkedIn'; document.getElementById('hear-1-listbox').hidden=true;">LinkedIn</div>
+            <div role="option" class="cx-select__list-item" onclick="document.getElementById('hear-1').value='Other'; document.getElementById('hear-1-listbox').hidden=true; setTimeout(() => { document.getElementById('hear-other-row').style.display='block'; }, 100);">Other</div>
+          </div>
+        </div>
+        <div id="hear-other-row" class="input-row" style="display:none">
+          <label class="input-row__label" for="hearOther">Specify source</label>
+          <input id="hearOther" name="hearOtherDetail" type="text">
+        </div>
+
+        <div class="input-row">
+          <label class="input-row__label">Gender</label>
+          <div class="cx-select-container">
+            <input name="gender" id="gender-1" role="combobox" aria-controls="gender-1-listbox" class="cx-select-input" onclick="window.__genderOpened = (window.__genderOpened || 0) + 1; document.getElementById('gender-1-listbox').hidden=false">
+          </div>
+          <div id="gender-1-listbox" role="listbox" class="cx-select__list" hidden>
+            <div role="option" class="cx-select__list-item">Female</div>
+            <div role="option" class="cx-select__list-item">Male</div>
+          </div>
+        </div>
+        <button type="button">Submit</button>
+      </main>
+    `);
+
+    const section = await scanCurrentSection(page);
+    const radioBranch = section.conditionalBranches.find(b => b.parentPrompt === 'Referral Source' && b.triggerOption === 'Other');
+    expect(radioBranch).toBeDefined();
+    expect(radioBranch?.revealedFields.map(f => f.name)).toEqual(['referralOtherText']);
+
+    const selectBranch = section.conditionalBranches.find(b => b.parentQuestionKey === 'hearAbout' && b.triggerOption === 'Other');
+    expect(selectBranch).toBeDefined();
+    expect(selectBranch?.revealedFields.map(f => f.name)).toEqual(['hearOtherDetail']);
+
+    // Gender should only be opened once during populateComboboxOptions, not probed for conditionals
+    const genderOpened = await page.evaluate(() => (window as unknown as Record<string, number>).__genderOpened);
+    expect(genderOpened).toBe(1);
+  });
+
+  it('captures parentRequired true, false, and null on repeatable groups', async () => {
+    await page.setContent(`
+      <main>
+        <div class="apply-flow-block">
+          <h3 class="apply-flow-block__title apply-flow-block__title--required">Work Experience</h3>
+          <button type="button" onclick="document.getElementById('exp-dlg').style.display='block'">Add Experience</button>
+        </div>
+        <div class="apply-flow-block">
+          <h3 class="apply-flow-block__title">Licenses and Certificates</h3>
+          <button type="button" onclick="document.getElementById('lic-dlg').style.display='block'">Add License</button>
+        </div>
+        <button type="button" onclick="document.getElementById('ref-dlg').style.display='block'">Add Reference</button>
+
+        <div id="exp-dlg" role="dialog" style="display:none">
+          <div class="input-row"><label class="input-row__label">Employer</label><input name="employer"></div>
+          <button type="button" class="cancel-btn" onclick="document.getElementById('exp-dlg').style.display='none'">Cancel</button>
+        </div>
+        <div id="lic-dlg" role="dialog" style="display:none">
+          <div class="input-row"><label class="input-row__label">License</label><input name="licenseName"></div>
+          <button type="button" class="cancel-btn" onclick="document.getElementById('lic-dlg').style.display='none'">Cancel</button>
+        </div>
+        <div id="ref-dlg" role="dialog" style="display:none">
+          <div class="input-row"><label class="input-row__label">Name</label><input name="refName"></div>
+          <button type="button" class="cancel-btn" onclick="document.getElementById('ref-dlg').style.display='none'">Cancel</button>
+        </div>
+      </main>
+    `);
+    const repeatables = await extractRepeatableSubForms(page);
+    expect(repeatables.find(r => r.entityName === 'Experience')?.parentRequired).toBe(true);
+    expect(repeatables.find(r => r.entityName === 'License')?.parentRequired).toBe(false);
+    expect(repeatables.find(r => r.entityName === 'Reference')?.parentRequired).toBeNull();
+  }, 15000);
 });

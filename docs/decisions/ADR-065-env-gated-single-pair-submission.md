@@ -18,3 +18,8 @@ Persist a submission attempt before the click, record the click separately, and 
 - A unique client–job constraint blocks another attempt until a developer reviews and resolves the prior attempt.
 - A failure to persist the pre-click record prevents Submit from being clicked.
 - Railway setup, hosted authentication, and live Oracle visual review are separate future work.
+
+## Amendment — 2026-12-07
+
+- Owner confirmed that any `resolved_answers` pair with `unresolved_questions = []` and a current `scan_digest` is directly eligible for both Dry-Fill (`DRY_FILL=true`) and single-pair Submit (`DRY_FILL=false`) without requiring a prior dashboard Save click (unless unsaved UI edits exist).
+- Failed dry-runs and pre-click failures (`clicked_at IS NULL`) never lock subsequent runs: `resolved_answers.status` is not locked to `'blocked'` on failure, and prior unclicked `submission_attempts` are auto-authorized for retry before a new attempt. Only clicked submissions (`clicked_at IS NOT NULL` or `submission_outcome IN ('submitted', 'success', 'unknown')`) continue to block duplicate submissions.

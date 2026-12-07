@@ -1,0 +1,29 @@
+{
+  "runId": "d3ac0bdc-fb82-4d13-9309-44ca69a4d6b6",
+  "mode": "job_key",
+  "workers": 1,
+  "status": "completed_with_errors",
+  "counts": {
+    "total": 1,
+    "succeeded": 0,
+    "failed": 1,
+    "timedOut": 0,
+    "paused": 0,
+    "cancelled": 0
+  },
+  "pausedTenants": [],
+  "results": [
+    {
+      "jobKey": "job_435",
+      "jobUrl": "https://hcwp.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/2016232",
+      "tenantHost": "hcwp.fa.us2.oraclecloud.com",
+      "workerIndex": 0,
+      "status": "failed",
+      "errorCode": "locator.waitFor",
+      "errorMessage": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=\"email\"][name=\"primary-email\"], input[id^=\"primary-email\"]').first().or(getByRole('textbox', { name: /email/i }).first()) to be visible\u001b[22m\n",
+      "durationMs": 35529,
+      "startedAt": "2026-12-07T09:12:38.335Z",
+      "finishedAt": "2026-12-07T09:13:13.864Z"
+    }
+  ]
+}

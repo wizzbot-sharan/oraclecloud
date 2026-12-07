@@ -1,0 +1,44 @@
+{
+  "runId": "931e0c82-ec28-45ea-94d2-1f23ded99550",
+  "mode": "client_job",
+  "status": "completed_with_errors",
+  "counts": {
+    "total": 1,
+    "succeeded": 0,
+    "blocked": 1,
+    "timedOut": 0,
+    "paused": 0,
+    "cancelled": 0
+  },
+  "pausedTenants": [],
+  "capturesDir": "/var/folders/fk/bplm_11520x1rn0sc4fbyg9m0000gn/T/oraclecloud-test-store-501/captures",
+  "reportsDir": "/var/folders/fk/bplm_11520x1rn0sc4fbyg9m0000gn/T/oraclecloud-test-store-501/reports",
+  "results": [
+    {
+      "resolvedAnswerId": "4abd2bfd-f178-4b88-ab1b-13d92809e236",
+      "jobKey": "job_450",
+      "applywizzId": "AWL-42671",
+      "jobUrl": "https://edmn.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_xx/requisitions/preview/92542",
+      "tenantHost": "edmn.fa.us2.oraclecloud.com",
+      "workerIndex": 0,
+      "status": "blocked",
+      "submissionOutcome": null,
+      "submissionUrl": null,
+      "submissionReason": null,
+      "filledCount": 0,
+      "prefilledCount": 0,
+      "skippedCount": 0,
+      "unmappedCount": 0,
+      "failingQuestionKey": null,
+      "failingStage": null,
+      "errorCode": "otp_timeout",
+      "errorMessage": "otp_timeout",
+      "reportPath": "/var/folders/fk/bplm_11520x1rn0sc4fbyg9m0000gn/T/oraclecloud-test-store-501/reports/f6440c25-84ac-41ff-bfe3-c1dbcd9ce886.json",
+      "capturesDir": "/var/folders/fk/bplm_11520x1rn0sc4fbyg9m0000gn/T/oraclecloud-test-store-501/captures",
+      "sections": [],
+      "durationMs": 216606,
+      "startedAt": "2026-12-07T16:58:08.820Z",
+      "finishedAt": "2026-12-07T17:01:45.426Z"
+    }
+  ]
+}

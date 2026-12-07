@@ -45,13 +45,16 @@ export async function listLinkedPairWorkspace(dbClient) {
   `);
   return result.rows.map((/** @type {any} */ row) => {
     const stale = Boolean(row.scan_metadata && row.scan_digest && computeScanDigest(row.scan_metadata) !== row.scan_digest);
-    const reviewed = Boolean(row.reviewed_at && !stale && row.reviewed_scan_digest === row.scan_digest && row.reviewed_answers_digest === computeAnswersDigest(row.answers));
+    const unresolvedCount = row.unresolved_questions?.length || 0;
+    const reviewValid = !row.reviewed_at || (row.reviewed_scan_digest === row.scan_digest && row.reviewed_answers_digest === computeAnswersDigest(row.answers));
+    const eligibleForApply = Boolean(!stale && unresolvedCount === 0 && reviewValid && ['ready', 'filled', 'blocked'].includes(row.resolution_status));
+    const reviewed = Boolean(row.reviewed_at && !stale && reviewValid);
     return {
       applywizzId: row.applywizz_id, jobKey: row.job_key, jobUrl: row.job_url,
       resolvedAnswerId: row.resolved_answer_id,
       status: !row.scan_metadata ? 'unscanned' : !row.resolved_answer_id ? 'unresolved' : stale ? 'stale' : row.resolution_status,
       resolvedCount: row.answers?.length || 0,
-      unresolvedCount: row.unresolved_questions?.length || 0, reviewed,
+      unresolvedCount, reviewed, eligibleForApply,
       lastFillStatus: row.last_fill_status || null, lastFillError: row.last_fill_error || null,
     };
   });

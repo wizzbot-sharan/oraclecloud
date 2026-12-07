@@ -4,9 +4,11 @@ import { humanClick, humanType } from './browser-factory.mjs';
 
 const MAIL_BASE = 'https://zoho-mail-reader.onrender.com/api/zoho/ui';
 const STEP_MS = 10_000;
+const MAIL_TIMEOUT_MS = 20_000;
 const INITIAL_WAIT_MS = 20_000;
 const TRANSITION_MS = 25_000;
 const POLL_MS = 10_000;
+const RESEND_AFTER_MS = 75_000;
 const MAIL_LIMIT_MS = 180_000;
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{messageId:string, folderId:string, from:string, to:string, receivedTime:string, subject:string}} MailMessage */
@@ -84,7 +86,7 @@ async function mailboxJson(path, email, params, fetchImpl) {
   const url = new globalThis.URL(`${MAIL_BASE}/${path}`);
   url.searchParams.set('email', email);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
-  const response = await fetchImpl(url, { signal: globalThis.AbortSignal.timeout(STEP_MS) });
+  const response = await fetchImpl(url, { signal: globalThis.AbortSignal.timeout(MAIL_TIMEOUT_MS) });
   if (!response.ok) throw new Error('mail_api_error');
   return response.json();
 }
@@ -94,23 +96,41 @@ async function inbox(email, fetchImpl) {
   return /** @type {Promise<Inbox>} */ (mailboxJson('inbox', email, { limit: 10, start: 1 }, fetchImpl));
 }
 
-/** @param {string} email @param {string} senderDomain @param {Set<string>} baselineIds @param {number} requestedAt @param {typeof fetch} fetchImpl @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {string} [jobUrl] */
-async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, jobUrl) {
-  const deadline = now() + MAIL_LIMIT_MS;
+/** @param {string} email @param {string} senderDomain @param {Set<string>} baselineIds @param {number} requestedAt @param {typeof fetch} fetchImpl @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {string} [jobUrl] @param {()=>Promise<void>} [onResend] */
+async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, jobUrl, onResend) {
+  const pollStart = now();
+  const deadline = pollStart + MAIL_LIMIT_MS;
+  let resent = false;
+  let anyInboxSuccess = false;
+  /** @type {unknown} */
+  let lastPollError = null;
   while (now() <= deadline) {
-    const current = await inbox(email, fetchImpl);
-    const match = selectNewOtpMessage(current.messages || [], baselineIds, requestedAt, email, senderDomain, jobUrl);
-    if (match) {
-      const full = /** @type {{message?:{textContent?:string,htmlContent?:string}}} */ (await mailboxJson('message', email, {
-        accountId: current.accountId,
-        folderId: match.folderId,
-        messageId: match.messageId,
-      }, fetchImpl));
-      return extractSixDigitCode(full.message?.textContent, full.message?.htmlContent);
+    try {
+      const current = await inbox(email, fetchImpl);
+      anyInboxSuccess = true;
+      const match = selectNewOtpMessage(current.messages || [], baselineIds, requestedAt, email, senderDomain, jobUrl);
+      if (match) {
+        const full = /** @type {{message?:{textContent?:string,htmlContent?:string}}} */ (await mailboxJson('message', email, {
+          accountId: current.accountId,
+          folderId: match.folderId,
+          messageId: match.messageId,
+        }, fetchImpl));
+        return extractSixDigitCode(full.message?.textContent, full.message?.htmlContent);
+      }
+    } catch (err) {
+      if (err instanceof Error && ['ambiguous_mail', 'ambiguous_code', 'missing_code', 'unknown_sender'].includes(err.message)) {
+        throw err;
+      }
+      lastPollError = err;
+    }
+    if (!resent && onResend && now() - pollStart >= RESEND_AFTER_MS) {
+      resent = true;
+      await onResend();
     }
     if (now() + POLL_MS > deadline) break;
     await sleep(POLL_MS);
   }
+  if (!anyInboxSuccess && lastPollError) throw lastPollError;
   throw new Error('otp_timeout');
 }
 
@@ -120,11 +140,25 @@ async function visible(page, role, name) {
 }
 
 /** @param {Page} page */
-async function checkBlockedOrCaptcha(page) {
-  const hasHcaptcha = await page.locator('iframe[src*="hcaptcha.com"], .h-captcha, [data-hcaptcha-widget-id]').first().isVisible().catch(() => false);
+export async function checkBlockedOrCaptcha(page) {
+  const hasHcaptcha = await page.locator('iframe[src*="hcaptcha"], iframe[title*="hcaptcha" i], iframe[title*="challenge" i], .h-captcha, [data-hcaptcha-widget-id]').first().isVisible().catch(() => false);
   if (hasHcaptcha || await page.getByText(/captcha|security challenge/i).first().isVisible().catch(() => false)) throw new Error('captcha_detected');
   if (await page.getByText(/W4S-101|Blocked by WAF4SaaS/i).first().isVisible().catch(() => false)) {
     throw new Error('oracle_service_error');
+  }
+}
+
+/** @param {Page} page */
+export async function checkUnavailableOrRedirect(page) {
+  if (await page.getByText(/this job is no longer available|job has been filled|requisition is no longer available/i).first().isVisible().catch(() => false)) {
+    throw new Error('job_unavailable');
+  }
+  if (!isEmailPage(page.url()) && !isEasyApplyPage(page.url()) && !isApplicationSection(page.url())) {
+    const hasSearchHome = await page.locator('input[placeholder*="Job title" i], input[aria-label*="Find Jobs" i]').first().isVisible().catch(() => false);
+    const hasApply = await page.locator('button:has-text("Apply"), a:has-text("Apply"), [data-qa*="apply" i], [aria-label*="Apply" i]').first().isVisible().catch(() => false);
+    if (hasSearchHome && !hasApply) {
+      throw new Error('portal_redirect');
+    }
   }
 }
 
@@ -138,10 +172,13 @@ async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = 
     const hasFormSection = await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().isVisible().catch(() => false);
     if (hasFormSection && !isEmailPage(page.url()) && !isEasyApplyPage(page.url())) return 'section';
 
-    if (await visible(page, 'heading', /confirm your identity|verify your identity|verify it'?s you|enter (your )?verification code|verify your email/i)) return 'otp';
+    // Check Last Name before generic "Confirm Your Identity" heading, which Oracle reuses on both gates.
+    if (await visible(page, 'textbox', /Last Name/i) && !page.url().endsWith('/section/1')) return 'last_name';
     if (await page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i }).first().isVisible().catch(() => false)) return 'otp';
     if (await page.getByRole('button', { name: /send new code|resend code/i }).first().isVisible().catch(() => false)) return 'otp';
-    if (await visible(page, 'textbox', /Last Name/i) && !page.url().endsWith('/section/1')) return 'last_name';
+    if (await visible(page, 'heading', /confirm your identity|verify your identity|verify it'?s you|enter (your )?verification code|verify your email/i)) {
+      if (!await page.getByText(/verify your last name/i).first().isVisible().catch(() => false)) return 'otp';
+    }
     if (await page.locator('a.quick-apply-flow__manually--link').first().isVisible().catch(() => false)) return 'easy_apply';
     if (await page.getByText(/Enter Email Address in the format/i).isVisible().catch(() => false)) throw new Error('email_validation');
     if (await page.getByText(/Something went wrong|Try again later/i).first().isVisible().catch(() => false)) {
@@ -157,15 +194,31 @@ async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = 
 
 /** @param {Page} page */
 export async function dismissCookieBanner(page) {
-  for (const name of [/^Decline( Optional)? Cookies$/i, /^Decline All$/i, /^Decline$/i, /^Dismiss$/i, /^Close$/i, /^Accept All$/i, /^Accept Cookies$/i, /^Accept$/i, /^(x|×)$/i]) {
+  for (const name of [/^Decline( Optional)? Cookies$/i, /^Decline All( Cookies)?$/i, /^Reject All( Optional)?( Cookies)?$/i, /^Decline$/i, /^Accept All( Cookies)?$/i, /^Accept Cookies$/i, /^Accept$/i]) {
     const button = page.getByRole('button', { name }).first();
     if (await button.isVisible().catch(() => false)) {
       await button.click({ timeout: STEP_MS });
       return;
     }
   }
-  const icon = page.locator('[role="dialog"] button[aria-label*="close" i], [role="dialog"] button[title*="close" i]').first();
-  if (await icon.isVisible().catch(() => false)) await icon.click({ timeout: STEP_MS });
+  const consentContainers = await page.locator('[role="dialog"], [id*="cookie" i], [class*="cookie" i], [class*="consent" i], [aria-label*="cookie" i]').all();
+  for (const container of consentContainers) {
+    if (!await container.isVisible().catch(() => false)) continue;
+    const text = (await container.innerText().catch(() => '')).slice(0, 400);
+    if (!/cookie|consent|privacy/i.test(text)) continue;
+    for (const name of [/^Dismiss$/i, /^Close$/i, /^(x|×)$/i]) {
+      const button = container.getByRole('button', { name }).first();
+      if (await button.isVisible().catch(() => false)) {
+        await button.click({ timeout: STEP_MS });
+        return;
+      }
+    }
+    const icon = container.locator('button[aria-label*="close" i], button[title*="close" i]').first();
+    if (await icon.isVisible().catch(() => false)) {
+      await icon.click({ timeout: STEP_MS });
+      return;
+    }
+  }
 }
 
 /** @param {Page} page */
@@ -362,6 +415,7 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
     await sleep(INITIAL_WAIT_MS);
     await checkBlockedOrCaptcha(page);
     if (serviceError) throw new Error('oracle_service_error');
+    await checkUnavailableOrRedirect(page);
     currentStep = 'apply_click'; log(`[LOGIN] ${currentStep}`);
     await dismissCookieBanner(page);
     await dismissPreEmailModal(page);
@@ -412,14 +466,21 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
       if (state === 'otp' && !usedOtp) {
         usedOtp = true;
         currentStep = 'otp_polling'; log(`[LOGIN] ${currentStep}`);
-        const code = await pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, url);
+        const code = await pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, url, async () => {
+          const resendBtn = page.getByRole('button', { name: /send new code|resend code/i }).first();
+          if (await resendBtn.isVisible().catch(() => false) && await resendBtn.isEnabled().catch(() => true)) {
+            log('[LOGIN] otp_resend_clicked');
+            await resendBtn.click({ timeout: STEP_MS }).catch(() => {});
+          }
+        });
         await fillOtp(page, code);
         currentStep = 'otp_verified'; log(`[LOGIN] ${currentStep}`);
         await sleep(500);
         await page.getByRole('button', { name: /verify|confirm/i }).click({ timeout: STEP_MS });
         await sleep(500);
         await page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i }).first()
-          .or(page.getByRole('heading', { name: /confirm your identity|verify your identity|verify it'?s you|enter (your )?verification code|verify your email/i }))
+          .or(page.getByRole('button', { name: /send new code|resend code/i }).first())
+          .or(page.getByRole('heading', { name: /verify it'?s you|enter (your )?verification code|verify your email/i }))
           .first()
           .waitFor({ state: 'hidden', timeout: TRANSITION_MS })
           .catch(() => { throw new Error('otp_rejected'); });
@@ -427,9 +488,12 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
       }
       if (state === 'last_name' && !usedSurname && surname) {
         usedSurname = true;
+        currentStep = 'last_name_submitting'; log(`[LOGIN] ${currentStep}`);
         await page.getByRole('textbox', { name: /Last Name/i }).fill(surname, { timeout: STEP_MS });
         await sleep(500);
-        await page.getByRole('button', { name: /next|verify/i }).click({ timeout: STEP_MS });
+        const submitBtn = page.getByRole('button', { name: /next|verify/i }).first();
+        if (await submitBtn.isVisible().catch(() => false)) await submitBtn.click({ timeout: STEP_MS });
+        else await clickNext(page);
         await sleep(500);
         await page.getByRole('textbox', { name: /Last Name/i }).waitFor({ state: 'hidden', timeout: STEP_MS }).catch(() => { throw new Error('surname_rejected'); });
         continue;

@@ -250,4 +250,31 @@ describe('batch-resolver', () => {
     expect(sql).toContain('LEFT JOIN public.resolved_answers ra');
     expect(sql).toContain('ra.id IS NULL');
   });
+
+  it('drops job_key completely during batch resolution when form requires SSN or last 4 digits', async () => {
+    const ssnScanMap = makeScanMap('ssn|1', [
+      { key: 's1:f9', label: 'Please provide the last 4 digits of your social security number.', type: 'textarea', required: true },
+    ]);
+    const deletedSql: string[] = [];
+    const mockDb = {
+      query: vi.fn().mockImplementation(async (sql: string) => {
+        if (sql.includes('DELETE FROM')) deletedSql.push(sql);
+        if (sql.includes('FROM public.resume_parsed')) return { rows: [mockSyntheticCandidateData.resumeParsed] };
+        if (sql.includes('FROM public.client_onboarding_details')) return { rows: [mockSyntheticCandidateData.clientProfile] };
+        if (sql.includes('FROM public.question_bank')) return { rows: [] };
+        if (sql.includes('FROM public.reference_metadata')) return { rows: [{ payload: {} }] };
+        return { rows: [] };
+      }),
+    };
+    const events: unknown[] = [];
+    const res = await resolveClientBatch({
+      dbClient: mockDb,
+      applywizzId: 'AWL-TEST-001',
+      jobItems: [{ jobKey: 'job_444', jobUrl: 'https://ssn.example.invalid/1', scanMap: ssnScanMap }],
+      onEvent: async ev => { events.push(ev); },
+    });
+    expect(res.results).toHaveLength(0);
+    expect(deletedSql).toHaveLength(4);
+    expect(events).toContainEqual(expect.objectContaining({ jobKey: 'job_444', stage: 'ssn_drop', status: 'dropped_ssn' }));
+  });
 });

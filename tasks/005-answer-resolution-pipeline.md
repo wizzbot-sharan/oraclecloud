@@ -136,3 +136,13 @@ Run `corepack pnpm resolve --range ...` to populate `resolved_answers` with the 
 - **Evidence:** Live job 44869 marks Work/Education required and License/Language optional via the heading class. The saved scan lacks parent requiredness. All three linked client pairs still have 4, 3, and 2 unresolved base questions respectively; none is a License/Language repeatable child.
 - **Status:** Plan only; implementation approval pending. No scanner, resolver, database, or Oracle application content was changed for this plan.
 - **Next action:** Owner reviews the plan's exact change set and checks, then approves implementation if acceptable.
+
+### Combined resolver rulebook, conditional re-check, and repeatable parent gate — approved 2026-12-07
+
+- **Plan:** [2026-12-07-resolver-rulebook-and-parent-gate.md](../docs/superpowers/plans/2026-12-07-resolver-rulebook-and-parent-gate.md).
+- **Implementation:**
+  - `src/oracle/scan-phase.mjs` + `src/oracle/form-match.mjs`: Added `parentRequired` (`true | false | null`) capture on `RepeatableGroup` and structural mismatch comparison.
+  - `src/resolution/client-aggregator.mjs` + `src/resolution/field-rules.mjs`: Added `identity.initials`, `computedExperienceYears`, and declarative Tier 1 rules for `Total Experience In Years`, initials attestations, e-signature/certification textboxes, generic consent/drug/background choices, and `Military Spouse/Domestic Partner` defaults (onboarding always wins).
+  - `src/resolution/deterministic-mapper.mjs` + `src/resolution/ai-resolver.mjs`: Gated non-exception repeatables on `parentRequired === true`, added `certifications` to AI `candidateSummary`, omitted `County *` from `unresolvedQuestions` when `Postal Code` or `City`+`State` resolved, and exported `resolveTriggeredConditionalBranches`.
+  - `src/resolution/resolve-pipeline.mjs` + `src/resolution/batch-resolver.mjs`: Re-evaluated `conditionalBranches` after Tier 2 and Tier 3 answers.
+  - **SSN drop, Sonnet schema/thinking, resumeExcerpt & rulebook polish (2026-12-07):** Added `hasSsnRequirement` + `dropJobKeyForSsn` in `src/jobs/job-sync.mjs`, `scripts/oracle-scan-cli.mjs`, and `src/resolution/batch-resolver.mjs`; disabled `thinking` and inlined the JSON schema in `SONNET_FALLBACK_PROMPT`; added PII-redacted `resumeExcerpt` + absent technical-skill `"No"` rule; split SSN consent vs digit exclusion; added `"How did you hear..."` non-referral channel defaults, employee-referral `"No"`, and current-Experience `End Date` skip.

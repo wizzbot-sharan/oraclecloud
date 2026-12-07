@@ -888,16 +888,21 @@ document.getElementById('jobTabs').onclick = async event => {
   }
 };
 
+function isPairEligibleForApply(pair) {
+  return Boolean(pair && pair.unresolvedCount === 0 && (pair.eligibleForApply || pair.reviewed || ['ready', 'filled', 'blocked'].includes(pair.status)));
+}
+
 function updateApplyButton() {
   const pair = pairs.find(item => `${item.applywizzId}|${item.jobKey}` === selectedPairKey);
   const button = document.getElementById('applyPair');
-  button.disabled = !fillModeAvailable || !pair?.reviewed || pair.unresolvedCount > 0 || dirty;
+  const eligible = isPairEligibleForApply(pair);
+  button.disabled = !fillModeAvailable || !eligible || dirty;
   button.textContent = dryFill ? 'Apply · stop at Submit' : 'Apply · submit application';
-  button.title = !pair ? 'Select a job' : !pair.reviewed ? 'Save and review all required answers first' : dirty ? 'Save answer changes first' : '';
+  button.title = !pair ? 'Select a job' : pair.unresolvedCount > 0 ? 'Resolve or fill all required answers first' : !eligible ? 'Pair needs current scan and valid answers' : dirty ? 'Save answer changes first' : '';
 }
 document.getElementById('applyPair').onclick = async () => {
   const pair = pairs.find(item => `${item.applywizzId}|${item.jobKey}` === selectedPairKey);
-  if (!pair || dirty || !pair.reviewed || pair.unresolvedCount > 0) return;
+  if (!pair || dirty || !isPairEligibleForApply(pair)) return;
   const command = dryFill ? 'fill' : 'submit';
   if (!dryFill && !window.confirm(`Submit ${pair.applywizzId} / ${pair.jobKey} to Oracle? This action cannot be undone.`)) return;
   const button = document.getElementById('applyPair');

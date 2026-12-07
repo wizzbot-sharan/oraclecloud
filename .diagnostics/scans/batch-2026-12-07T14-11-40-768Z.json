@@ -1,0 +1,65 @@
+{
+  "runId": "715d3e3b-f489-42ef-9e7b-b8bceb1c6cf6",
+  "mode": "range",
+  "workers": 3,
+  "status": "completed_with_errors",
+  "counts": {
+    "total": 4,
+    "succeeded": 0,
+    "failed": 4,
+    "timedOut": 0,
+    "paused": 0,
+    "cancelled": 0
+  },
+  "pausedTenants": [],
+  "results": [
+    {
+      "jobKey": "job_453",
+      "jobUrl": "https://tulane-ibqejb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/2393",
+      "tenantHost": "tulane-ibqejb.fa.ocs.oraclecloud.com",
+      "workerIndex": 0,
+      "status": "failed",
+      "errorCode": "page.goto",
+      "errorMessage": "page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://tulane-ibqejb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/2393\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 22199,
+      "startedAt": "2026-12-07T14:03:05.755Z",
+      "finishedAt": "2026-12-07T14:03:27.954Z"
+    },
+    {
+      "jobKey": "job_454",
+      "jobUrl": "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/4586",
+      "tenantHost": "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com",
+      "workerIndex": 1,
+      "status": "failed",
+      "errorCode": "The",
+      "errorMessage": "The operation was aborted due to timeout",
+      "durationMs": 192438,
+      "startedAt": "2026-12-07T14:03:15.765Z",
+      "finishedAt": "2026-12-07T14:06:28.203Z"
+    },
+    {
+      "jobKey": "job_456",
+      "jobUrl": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/352908",
+      "tenantHost": "eeho.fa.us2.oraclecloud.com",
+      "workerIndex": 2,
+      "status": "failed",
+      "errorCode": "The",
+      "errorMessage": "The operation was aborted due to timeout",
+      "durationMs": 182928,
+      "startedAt": "2026-12-07T14:03:25.765Z",
+      "finishedAt": "2026-12-07T14:06:28.693Z"
+    },
+    {
+      "jobKey": "job_455",
+      "jobUrl": "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/4587",
+      "tenantHost": "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com",
+      "workerIndex": 1,
+      "status": "failed",
+      "errorCode": "otp_timeout",
+      "errorMessage": "otp_timeout",
+      "durationMs": 238855,
+      "startedAt": "2026-12-07T14:07:34.093Z",
+      "finishedAt": "2026-12-07T14:11:32.948Z"
+    }
+  ]
+}

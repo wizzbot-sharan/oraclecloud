@@ -94,8 +94,8 @@ function toErrorCode(err) {
  * Runs a pool of workers over `jobs` using `accounts`, enforcing:
  * - Round-robin tenant interleaving
  * - Staggered worker startup (`0s`, `10s`, `20s`)
- * - 1 active worker per `tenantHost` + post-finish `tenantBufferMs` (30s)
- * - Per-account `accountCooldownMs` (30s) between jobs
+ * - 1 active worker per `tenantHost` + post-finish `tenantBufferMs` (60s)
+ * - Per-account `accountCooldownMs` (60s) between jobs
  * - Per-job watchdog timeout (`jobTimeoutMs`, 5m)
  * - Consecutive block-error circuit breaker per `tenantHost`
  * - Graceful `abortSignal` cancellation
@@ -122,8 +122,8 @@ function toErrorCode(err) {
  */
 export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) {
   const staggerMs = options.staggerMs ?? 10_000;
-  const tenantBufferMs = options.tenantBufferMs ?? 30_000;
-  const accountCooldownMs = options.accountCooldownMs ?? 30_000;
+  const tenantBufferMs = options.tenantBufferMs ?? 60_000;
+  const accountCooldownMs = options.accountCooldownMs ?? 60_000;
   const jobTimeoutMs = options.jobTimeoutMs ?? 300_000;
   const blockThreshold = options.blockThreshold ?? 2;
   const serviceErrorPauseMs = options.serviceErrorPauseMs ?? 120_000;

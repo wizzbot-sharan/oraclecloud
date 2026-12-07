@@ -1,0 +1,29 @@
+{
+  "runId": "19b57b74-08f4-4c68-994b-3066f969beb7",
+  "mode": "job_key",
+  "workers": 1,
+  "status": "completed_with_errors",
+  "counts": {
+    "total": 1,
+    "succeeded": 0,
+    "failed": 1,
+    "timedOut": 0,
+    "paused": 0,
+    "cancelled": 0
+  },
+  "pausedTenants": [],
+  "results": [
+    {
+      "jobKey": "job_454",
+      "jobUrl": "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/4586",
+      "tenantHost": "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com",
+      "workerIndex": 0,
+      "status": "failed",
+      "errorCode": "otp_timeout",
+      "errorMessage": "otp_timeout",
+      "durationMs": 218184,
+      "startedAt": "2026-12-07T12:59:23.214Z",
+      "finishedAt": "2026-12-07T13:03:01.398Z"
+    }
+  ]
+}

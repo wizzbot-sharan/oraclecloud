@@ -1,11 +1,11 @@
 // Status: DRAFT
 import { aggregateCandidate } from './client-aggregator.mjs';
 import { matchOracleLocation } from './location-matcher.mjs';
-import { canonicalizeQuestion, mapDeterministicFacts } from './deterministic-mapper.mjs';
+import { canonicalizeQuestion, hasSsnRequirement, mapDeterministicFacts, resolveTriggeredConditionalBranches } from './deterministic-mapper.mjs';
 import { matchQuestionBank, applyManualCorrections } from './bank-matcher.mjs';
 import { resolveWithClaudeFallback, saveBankUpserts } from './ai-resolver.mjs';
 import { computeScanDigest, upsertResolvedAnswers } from './resolved-answers-store.mjs';
-import { parseJobKeyRange } from '../jobs/job-sync.mjs';
+import { dropJobKeyForSsn, parseJobKeyRange } from '../jobs/job-sync.mjs';
 
 /**
  * Queries linked `(applywizz_id, job_key)` pairs from `public.oracle_jobs` + `public.form_templates`.
@@ -178,13 +178,22 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
   );
   const candidateBankRows = bankRes.rows || [];
 
-  /** @type {Map<string, { item: any, tier1: any, tier2Answers: any[], remaining: any[] }>} */
+  /** @type {Map<string, { item: any, tier1: any, tier2Answers: any[], remaining: any[], triggeredBranches: Set<string> }>} */
   const perJobState = new Map();
   /** @type {Array<{ jobKey: string, question: any }>} */
   const allTier3Candidates = [];
 
   for (const item of jobItems) {
-    const tier1 = applyManualCorrections(mapDeterministicFacts(item.scanMap, candidate, location), item.scanMap, candidateBankRows);
+    if (hasSsnRequirement(item.scanMap)) {
+      await dropJobKeyForSsn(dbClient, item.jobKey);
+      await onEvent({ applywizzId, jobKey: item.jobKey, stage: 'ssn_drop', status: 'dropped_ssn' });
+      continue;
+    }
+    const tier1Raw = mapDeterministicFacts(item.scanMap, candidate, location);
+    const triggeredBranches = new Set(
+      resolveTriggeredConditionalBranches(item.scanMap, tier1Raw.resolvedAnswers, new Set(), candidate, location, tier1Raw.unresolvedQuestions).newlyTriggeredBranchKeys
+    );
+    const tier1 = applyManualCorrections(tier1Raw, item.scanMap, candidateBankRows);
     /** @type {any[]} */
     let tier2Answers = [];
     let remaining = tier1.unresolvedQuestions;
@@ -195,7 +204,20 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
       remaining = tier2.remainingUnresolved;
     }
 
-    perJobState.set(item.jobKey, { item, tier1, tier2Answers, remaining });
+    const postTier2Cond = resolveTriggeredConditionalBranches(item.scanMap, [...tier1.resolvedAnswers, ...tier2Answers], triggeredBranches, candidate, location, remaining);
+    postTier2Cond.newlyTriggeredBranchKeys.forEach(k => triggeredBranches.add(k));
+    if (postTier2Cond.resolvedAnswers.length > 0) tier1.resolvedAnswers.push(...postTier2Cond.resolvedAnswers);
+    if (postTier2Cond.unresolvedQuestions.length > 0) {
+      let extraUnresolved = postTier2Cond.unresolvedQuestions;
+      if (candidateBankRows.length > 0) {
+        const extraBank = matchQuestionBank(extraUnresolved, candidateBankRows);
+        tier2Answers.push(...extraBank.resolvedAnswers);
+        extraUnresolved = extraBank.remainingUnresolved;
+      }
+      remaining = [...remaining, ...extraUnresolved];
+    }
+
+    perJobState.set(item.jobKey, { item, tier1, tier2Answers, remaining, triggeredBranches });
     await onEvent({ applywizzId, jobKey: item.jobKey, stage: 'fact_and_bank_match', status: 'completed', details: { resolved: tier1.resolvedAnswers.length + tier2Answers.length, unresolved: remaining.length } });
     for (const q of remaining) {
       allTier3Candidates.push({ jobKey: item.jobKey, question: q });
@@ -261,6 +283,60 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
           });
         }
       }
+      }
+    }
+  }
+
+  if (aiEnabled) {
+    /** @type {Array<{ jobKey: string, question: any }>} */
+    const followUpCandidates = [];
+    for (const [jobKey, state] of perJobState.entries()) {
+      const tier3Map = tier3AnswersByJob.get(jobKey) || new Map();
+      const sonnetMap = sonnetAnswersByJob.get(jobKey) || new Map();
+      const postTier3Cond = resolveTriggeredConditionalBranches(
+        state.item.scanMap,
+        [...state.tier1.resolvedAnswers, ...state.tier2Answers, ...tier3Map.values(), ...sonnetMap.values()],
+        state.triggeredBranches,
+        candidate,
+        location
+      );
+      postTier3Cond.newlyTriggeredBranchKeys.forEach(k => state.triggeredBranches.add(k));
+      if (postTier3Cond.resolvedAnswers.length > 0) state.tier1.resolvedAnswers.push(...postTier3Cond.resolvedAnswers);
+      if (postTier3Cond.unresolvedQuestions.length > 0) {
+        let extraUnresolved = postTier3Cond.unresolvedQuestions;
+        if (candidateBankRows.length > 0) {
+          const extraBank = matchQuestionBank(extraUnresolved, candidateBankRows);
+          state.tier2Answers.push(...extraBank.resolvedAnswers);
+          extraUnresolved = extraBank.remainingUnresolved;
+        }
+        if (extraUnresolved.length > 0) {
+          state.remaining = [...state.remaining, ...extraUnresolved];
+          for (const q of extraUnresolved) followUpCandidates.push({ jobKey, question: q });
+        }
+      }
+    }
+    if (followUpCandidates.length > 0) {
+      const { uniqueQuestions, keyMap } = deduplicateTier3Questions(followUpCandidates);
+      for (let i = 0; i < uniqueQuestions.length; i += chunkSize) {
+        const chunk = uniqueQuestions.slice(i, i + chunkSize);
+        claudeCalls += 1;
+        const { haiku: tier3, sonnet } = await resolveWithClaudeFallback(chunk, candidate, aiOptions);
+        await reportModelBatch('ai_batch', chunk.length, tier3);
+        if (sonnet.diagnostics.requestStatus !== 'not_called') {
+          sonnetCalls += 1;
+          await reportModelBatch('sonnet_batch', tier3.remainingUnresolved.length, sonnet);
+        }
+        allBankUpserts.push(...(tier3.bankUpserts || []), ...(sonnet.bankUpserts || []));
+        for (const [answers, destination] of [[tier3.resolvedAnswers, tier3AnswersByJob], [sonnet.resolvedAnswers, sonnetAnswersByJob]]) {
+          for (const ans of answers || []) {
+            for (const t of keyMap.get(ans.questionKey) || []) {
+              let jobMap = destination.get(t.jobKey);
+              if (!jobMap) { jobMap = new Map(); destination.set(t.jobKey, jobMap); }
+              const identity = `${t.entryKey || ''}:${t.questionKey}`;
+              jobMap.set(identity, { questionKey: t.questionKey, value: ans.value, ...(t.entryKey ? { entryKey: t.entryKey, ...(t.entryContext ? { entryContext: t.entryContext } : {}) } : {}) });
+            }
+          }
+        }
       }
     }
   }

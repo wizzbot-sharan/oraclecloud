@@ -9,14 +9,35 @@ import { chromium } from 'playwright';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {import('playwright').Locator} Locator */
 
-const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+/**
+ * Builds a headless-safe User-Agent matching the launched browser's actual version
+ * so `User-Agent`, Client Hints, and TLS/JS versions stay consistent.
+ * @param {string | undefined} browserVersion
+ * @returns {string}
+ */
+function buildHeadlessUserAgent(browserVersion) {
+  const major = (browserVersion || '').split('.')[0] || '131';
+  const platformToken = process.platform === 'darwin'
+    ? 'Macintosh; Intel Mac OS X 10_15_7'
+    : process.platform === 'win32'
+      ? 'Windows NT 10.0; Win64; x64'
+      : 'X11; Linux x86_64';
+  return `Mozilla/5.0 (${platformToken}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`;
+}
 
-const DEFAULT_HEADERS = {
-  'Accept-Language': 'en-US,en;q=0.9',
-  'sec-ch-ua': '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
-  'sec-ch-ua-mobile': '?0',
-  'sec-ch-ua-platform': '"macOS"',
-};
+/**
+ * Builds browser context options without forcing stale Chrome version headers or mismatched timezones.
+ * @param {{ headless: boolean, browserVersion?: string }} opts
+ * @returns {import('playwright').BrowserContextOptions}
+ */
+function buildContextOptions({ headless, browserVersion }) {
+  return {
+    viewport: { width: 1440, height: 900 },
+    ...(headless && browserVersion ? { userAgent: buildHeadlessUserAgent(browserVersion) } : {}),
+    locale: 'en-US',
+    permissions: [],
+  };
+}
 
 /**
  * Script injected into page contexts to eliminate common bot-detection tells.
@@ -65,8 +86,8 @@ function stealthInitScript() {
     });
   }
 
-  // 4. Ensure navigator.languages is multi-locale
-  if (!navigator.languages || navigator.languages.length <= 1) {
+  // 4. Populate navigator.languages only if empty
+  if (!navigator.languages || navigator.languages.length === 0) {
     Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en'] });
   }
 }
@@ -102,17 +123,9 @@ export async function createStealthContext(options = {}) {
     ...extraArgs,
   ];
 
-  const contextOptions = {
-    viewport: { width: 1440, height: 900 },
-    userAgent: DEFAULT_USER_AGENT,
-    locale: 'en-US',
-    timezoneId: 'America/New_York',
-    permissions: [],
-    extraHTTPHeaders: DEFAULT_HEADERS,
-  };
-
   if (persistent) {
     await mkdir(profileDir, { recursive: true });
+    const contextOptions = buildContextOptions({ headless });
     let context;
     try {
       context = await chromium.launchPersistentContext(profileDir, {
@@ -153,6 +166,7 @@ export async function createStealthContext(options = {}) {
     });
   }
 
+  const contextOptions = buildContextOptions({ headless, browserVersion: browser.version() });
   const context = await browser.newContext(contextOptions);
   await context.addInitScript(stealthInitScript);
   const page = await context.newPage();

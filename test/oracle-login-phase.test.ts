@@ -292,4 +292,252 @@ describe('email field locator', () => {
     await expect(loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, sleep: async () => {} })).rejects.toThrow('captcha_detected');
     await page.close();
   }, 15000);
+
+  it('ignores MapLibre Close button and still closes cookie consent dialog', async () => {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <div class="maplibregl-popup">
+        <button type="button" aria-label="Close" class="maplibregl-popup-close-button" onclick="window.__mapClosed = true">Close</button>
+      </div>
+      <div role="dialog" aria-label="Cookie Preferences">
+        <p>We use cookies to improve your experience.</p>
+        <button type="button" onclick="window.__cookieClosed = true; this.closest('[role=dialog]').remove()">Close</button>
+      </div>
+    `);
+    await dismissCookieBanner(page);
+    const state = await page.evaluate(() => ({
+      mapClosed: Boolean((window as unknown as Record<string, unknown>).__mapClosed),
+      cookieClosed: Boolean((window as unknown as Record<string, unknown>).__cookieClosed),
+    }));
+    expect(state).toEqual({ mapClosed: false, cookieClosed: true });
+    await page.close();
+  });
+
+  it('fails fast with job_unavailable when posting says no longer available', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://closed.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/1';
+    await page.route('https://closed.example.test/**', async route => {
+      await route.fulfill({
+        contentType: 'text/html',
+        body: '<main><h2>This job is no longer available.</h2><button type="button">VIEW ALL JOBS</button></main>',
+      });
+    });
+    await expect(loginPhase({ page, url: baseUrl, email: 'test@example.test', sleep: async () => {} })).rejects.toThrow('job_unavailable');
+    await page.close();
+  }, 15000);
+
+  it('fails fast with portal_redirect on generic career search home page', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://portal.example.test/en/job/1';
+    await page.route('https://portal.example.test/**', async route => {
+      await route.fulfill({
+        contentType: 'text/html',
+        body: '<main><h1>Choose Careers</h1><input placeholder="Job title, skill, keyword" type="text"></main>',
+      });
+    });
+    await expect(loginPhase({ page, url: baseUrl, email: 'test@example.test', sleep: async () => {} })).rejects.toThrow('portal_redirect');
+    await page.close();
+  }, 15000);
+
+  it('detects hCaptcha challenge iframe by title without .h-captcha wrapper', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://challenge.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/99';
+    await page.route('https://challenge.example.test/**', async route => {
+      const reqUrl = route.request().url();
+      if (reqUrl.endsWith('/apply/email')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `<main><label for="primary-email-0">Email Address</label><input id="primary-email-0" name="primary-email" type="email"><button type="button" onclick="document.body.insertAdjacentHTML('beforeend', '<iframe title=\\'Main content of the hCaptcha challenge\\' src=\\'about:blank\\'></iframe>')">Next</button></main>`,
+        });
+      } else {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `<main><button type="button" onclick="location.href='${baseUrl}/apply/email'">Apply</button></main>`,
+        });
+      }
+    });
+    const mockFetch = async () => new Response(JSON.stringify({ accountId: 'a', messages: [] }), { status: 200 });
+    await expect(loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, sleep: async () => {} })).rejects.toThrow('captcha_detected');
+    await page.close();
+  }, 15000);
+
+  it('detects "Confirm Your Identity" Last Name gate before OTP heading, submits surname, and rejects immediately when surname is missing', async () => {
+    const baseUrl = 'https://ln.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/10';
+    const setupPage = async () => {
+      const p = await browser.newPage();
+      await p.route('https://ln.example.test/**', async route => {
+        const reqUrl = route.request().url();
+        if (reqUrl.endsWith('/apply/section/1')) {
+          await route.fulfill({ contentType: 'text/html', body: '<main><div class="apply-flow-section"><h2>Personal Info</h2></div></main>' });
+        } else if (reqUrl.endsWith('/apply/email')) {
+          await route.fulfill({
+            contentType: 'text/html',
+            body: `
+              <main>
+                <label for="primary-email-0">Email Address</label>
+                <input id="primary-email-0" name="primary-email" type="email">
+                <button type="button" id="email-next">Next</button>
+              </main>
+              <script>
+                document.getElementById('email-next').addEventListener('click', () => {
+                  const main = document.querySelector('main');
+                  main.innerHTML = '<h1>Confirm Your Identity</h1><p>We first need to verify your last name.</p><label for="ln">Last Name *</label><input id="ln" type="text"><button type="button" id="ln-next">Next</button>';
+                  document.getElementById('ln-next').addEventListener('click', () => {
+                    sessionStorage.setItem('submittedSurname', document.getElementById('ln').value);
+                    main.innerHTML = '<h1>Verify your identity</h1><input aria-label="Enter verification code digit 1 of six."><input aria-label="Enter verification code digit 2 of six."><input aria-label="Enter verification code digit 3 of six."><input aria-label="Enter verification code digit 4 of six."><input aria-label="Enter verification code digit 5 of six."><input aria-label="Enter verification code digit 6 of six."><button type="button" id="otp-verify">Verify</button><button type="button">Send New Code</button>';
+                    document.getElementById('otp-verify').addEventListener('click', () => {
+                      location.href = '${baseUrl}/apply/section/1';
+                    });
+                  });
+                });
+              </script>
+            `,
+          });
+        } else {
+          await route.fulfill({ contentType: 'text/html', body: `<main><button type="button" onclick="location.href='${baseUrl}/apply/email'">Apply</button></main>` });
+        }
+      });
+      return p;
+    };
+
+    const pageWithSurname = await setupPage();
+    let lnPollCount = 0;
+    const mockFetch = async (input: string | URL) => {
+      if (String(input).includes('/inbox')) {
+        lnPollCount += 1;
+        const messages = lnPollCount === 1 ? [] : [{ accountId: 'a', folderId: 'f', messageId: 'm-ln', from: 'noreply@ln.example.test', to: '<test@example.test>', subject: 'Code', receivedTime: String(Date.now() + 1000) }];
+        return new Response(JSON.stringify({ accountId: 'a', messages }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ message: { textContent: 'Your verification code is 123456' } }), { status: 200 });
+    };
+    await loginPhase({ page: pageWithSurname, url: baseUrl, email: 'test@example.test', surname: 'Patel', fetchImpl: mockFetch as typeof fetch, sleep: async () => {} });
+    expect(pageWithSurname.url()).toContain('/apply/section/1');
+    expect(await pageWithSurname.evaluate(() => window.sessionStorage.getItem('submittedSurname'))).toBe('Patel');
+    await pageWithSurname.close();
+
+    const pageWithoutSurname = await setupPage();
+    await expect(loginPhase({ page: pageWithoutSurname, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, sleep: async () => {} })).rejects.toThrow('surname_required');
+    await pageWithoutSurname.close();
+  }, 15000);
+
+  it('clicks Send New Code once after 75s without mail and completes login with the resent OTP', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://resend.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/11';
+    await page.route('https://resend.example.test/**', async route => {
+      const reqUrl = route.request().url();
+      if (reqUrl.endsWith('/apply/section/1')) {
+        await route.fulfill({ contentType: 'text/html', body: '<main><div class="apply-flow-section"><h2>Personal Info</h2></div></main>' });
+      } else if (reqUrl.endsWith('/apply/email')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `
+            <main>
+              <label for="primary-email-0">Email Address</label>
+              <input id="primary-email-0" name="primary-email" type="email">
+              <button type="button" onclick="
+                window.__resendCount = 0;
+                document.querySelector('main').innerHTML = \`
+                  <h1>Confirm Your Identity</h1>
+                  <input aria-label='Enter verification code digit 1 of six.'>
+                  <input aria-label='Enter verification code digit 2 of six.'>
+                  <input aria-label='Enter verification code digit 3 of six.'>
+                  <input aria-label='Enter verification code digit 4 of six.'>
+                  <input aria-label='Enter verification code digit 5 of six.'>
+                  <input aria-label='Enter verification code digit 6 of six.'>
+                  <button type='button' onclick='location.href=&quot;${baseUrl}/apply/section/1&quot;'>Verify</button>
+                  <button type='button' onclick='window.__resendCount += 1'>Send New Code</button>
+                \`;
+              ">Next</button>
+            </main>
+          `,
+        });
+      } else {
+        await route.fulfill({ contentType: 'text/html', body: `<main><button type="button" onclick="location.href='${baseUrl}/apply/email'">Apply</button></main>` });
+      }
+    });
+
+    let clockMs = 1_800_000_000_000;
+    const now = () => clockMs;
+    const sleep = async (ms: number) => { clockMs += ms; };
+    const logs: string[] = [];
+    let resentSeenOnPage = false;
+
+    const mockFetch = async (input: string | URL) => {
+      if (String(input).includes('/inbox')) {
+        const clicks = await page.evaluate(() => (window as unknown as { __resendCount?: number }).__resendCount || 0).catch(() => 0);
+        if (clicks > 0) resentSeenOnPage = true;
+        const messages = resentSeenOnPage
+          ? [{ accountId: 'a', folderId: 'f', messageId: 'm-resent', from: 'noreply@resend.example.test', to: '<test@example.test>', subject: 'Code', receivedTime: String(clockMs) }]
+          : [];
+        return new Response(JSON.stringify({ accountId: 'a', messages }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ message: { textContent: 'Your verification code is 789012' } }), { status: 200 });
+    };
+
+    await loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, now, sleep, log: msg => logs.push(msg) });
+    expect(page.url()).toContain('/apply/section/1');
+    expect(resentSeenOnPage).toBe(true);
+    expect(logs.filter(l => l === '[LOGIN] otp_resend_clicked')).toHaveLength(1);
+    await page.close();
+  }, 15000);
+
+  it('recovers from transient Zoho timeout or 502 error mid-poll without aborting login', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://transient.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/12';
+    await page.route('https://transient.example.test/**', async route => {
+      const reqUrl = route.request().url();
+      if (reqUrl.endsWith('/apply/section/1')) {
+        await route.fulfill({ contentType: 'text/html', body: '<main><div class="apply-flow-section"><h2>Personal Info</h2></div></main>' });
+      } else if (reqUrl.endsWith('/apply/email')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `
+            <main>
+              <label for="primary-email-0">Email Address</label>
+              <input id="primary-email-0" name="primary-email" type="email">
+              <button type="button" onclick="
+                document.querySelector('main').innerHTML = \`
+                  <h1>Verify it's you</h1>
+                  <input aria-label='Enter verification code digit 1 of six.'>
+                  <input aria-label='Enter verification code digit 2 of six.'>
+                  <input aria-label='Enter verification code digit 3 of six.'>
+                  <input aria-label='Enter verification code digit 4 of six.'>
+                  <input aria-label='Enter verification code digit 5 of six.'>
+                  <input aria-label='Enter verification code digit 6 of six.'>
+                  <button type='button' onclick='location.href=&quot;${baseUrl}/apply/section/1&quot;'>Verify</button>
+                  <button type='button'>Send New Code</button>
+                \`;
+              ">Next</button>
+            </main>
+          `,
+        });
+      } else {
+        await route.fulfill({ contentType: 'text/html', body: `<main><button type="button" onclick="location.href='${baseUrl}/apply/email'">Apply</button></main>` });
+      }
+    });
+
+    let clockMs = 1_800_000_000_000;
+    const now = () => clockMs;
+    const sleep = async (ms: number) => { clockMs += ms; };
+    let pollIdx = 0;
+
+    const mockFetch = async (input: string | URL) => {
+      if (String(input).includes('/inbox')) {
+        pollIdx += 1;
+        if (pollIdx === 1) return new Response(JSON.stringify({ accountId: 'a', messages: [] }), { status: 200 });
+        if (pollIdx === 2) throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+        if (pollIdx === 3) return new Response('Bad Gateway', { status: 502 });
+        return new Response(JSON.stringify({
+          accountId: 'a',
+          messages: [{ accountId: 'a', folderId: 'f', messageId: 'm-recover', from: 'noreply@transient.example.test', to: '<test@example.test>', subject: 'Code', receivedTime: String(clockMs) }],
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ message: { textContent: 'Your verification code is 246810' } }), { status: 200 });
+    };
+
+    await loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, now, sleep });
+    expect(page.url()).toContain('/apply/section/1');
+    expect(pollIdx).toBe(4);
+    await page.close();
+  }, 15000);
 });

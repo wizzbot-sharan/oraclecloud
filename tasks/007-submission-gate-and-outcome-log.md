@@ -28,3 +28,8 @@ Before clicking, the runner must persist a database attempt. The record moves th
 
 - **Status:** Local implementation complete. `corepack pnpm verify` passed on 2026-12-03: 28 test files, 264 tests, lint, typecheck, secret scan, and document/path checks. No live Oracle run or SQL application was performed.
 - **Next action:** Owner reviews and manually applies `sql/006_submission_outcomes.sql`, then inspects the restarted dashboard and one selected dry fill with `DRY_FILL=true` before deciding whether to enable a reviewed single-pair submission.
+
+## Dry-fill gate, retry unlock & repeater scoping — approved 2026-12-07
+
+- **Plan:** [2026-12-07-dry-fill-gate-and-repeatables.md](../docs/superpowers/plans/2026-12-07-dry-fill-gate-and-repeatables.md).
+- **Implementation:** Updated `src/oracle/fill-db.mjs`, `scripts/oracle-fill-cli.mjs`, `src/resolution/resolved-answers-store.mjs`, `src/dashboard/commands.mjs`, `tools/form-viewer/index.html`, and `src/oracle/fill-phase.mjs` so `unresolved = 0` pairs are directly eligible for Dry-Fill and Submit without prior Save, failed dry-runs / unclicked attempts do not block retries, and `fill-phase.mjs` matches generic repeatables dynamically with block-scoped container lookup.

@@ -48,6 +48,27 @@ describe('owner dashboard commands', () => {
     }
   });
 
+  it('allows previewing an unresolved=0 pair for submit without prior reviewed_at', async () => {
+    const previous = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'false';
+    const scanMap = { sections: [] };
+    const db = { query: vi.fn()
+      .mockResolvedValueOnce({ rows: [{
+        id: 'answer-1', job_key: 'job_410', applywizz_id: 'CLIENT-1',
+        scan_digest: computeScanDigest(scanMap), answers: [], status: 'ready', unresolved_questions: [],
+        reviewed_at: null, scan_metadata: scanMap,
+        job_url: 'https://tenant.example/job/410', company_email: 'client@example.test',
+      }] })
+      .mockResolvedValueOnce({ rows: [] }) };
+    try {
+      const preview = await previewCommand(db, 'submit', { mode: 'pair', clientId: 'CLIENT-1', value: 'job_410' });
+      expect(preview.targets).toEqual([{ jobKey: 'job_410', applywizzId: 'CLIENT-1' }]);
+    } finally {
+      if (previous === undefined) delete process.env.DRY_FILL;
+      else process.env.DRY_FILL = previous;
+    }
+  });
+
   it('previews the exact unmapped job rows before sync', async () => {
     const db = { query: vi.fn().mockResolvedValue({ rows: [{ job_url: 'https://jobs.example.test/job/1' }, { job_url: 'https://jobs.example.test/job/2' }] }) };
     const preview = await previewCommand(db, 'sync_jobs', { mode: 'limit', limit: 1 });

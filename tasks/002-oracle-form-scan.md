@@ -118,3 +118,18 @@ The owner supplied posting `ibtcjb-44354` for a new test. Login and scan complet
   - `scripts/oracle-scan-cli.mjs` + `test/oracle-scan-cli.test.ts`: Wired `--url`, `--job-key`, `--range`, `--unscanned`, `--limit`, `--skip-failed`, `--force`, `--workers`, `--headed`, `--dry-run`, shared `pg.Pool`, incremental `form_templates` upserts, `scan_runs` logging, and batch JSON reports.
 - **Next action:** Owner applies `sql/002_create_scan_runs.sql`, populates `TEST_EMAIL_1..3` in `.env`, and tests `corepack pnpm scan --unscanned --limit 5 --dry-run` before a live batch scan.
 - **Live 7-job batch scan (2026-12-02):** `corepack pnpm scan --range job_410..job_416` (`runId: d046f9ec-962a-4e82-a7ca-02c43949ec7a`, 3 workers) completed **6/7** (`job_410`–`job_415` succeeded and upserted to `public.form_templates`; `job_416` failed with `easy_apply_redirect_timeout` on `"Let's make this quick"`). Added `--resolve` flag on `scan` to chain succeeded `job_key`s into `resolveLinkedBatch`, plus `corepack pnpm import:jobs` (`scripts/import-jobs-csv.mjs`) for `oracle_jobs.csv` -> `public.oracle_jobs`.
+
+## Scanner resilience and generic repeatables — approved 2026-12-07
+
+- **Approved change set:** `src/oracle/login-phase.mjs`, `src/oracle/scan-phase.mjs`, `test/oracle-login-phase.test.ts`, `test/oracle-scan-phase.test.ts`, and this task record, plus a bounded live re-scan check on failed jobs (`DRY_FILL=true`).
+- **Changes:** Scoped generic `Close`/`Dismiss` in `dismissCookieBanner` to cookie/consent containers (ignoring MapLibre/Mapbox close buttons), added `job_unavailable` and `portal_redirect` fast-fail checks, broadened hCaptcha challenge iframe detection in `checkBlockedOrCaptcha`, reduced `scanFullApplication` multi-page `Next` wait from `20s` to `5s` (keeping `20s` for Section 1), and generalized `extractRepeatableSubForms` for `Add <Entity>` repeatables with safe skip on non-repeatable buttons.
+
+## Targeted conditional probing — approved 2026-12-07
+
+- **Plan:** [2026-12-07-conditional-probing.md](../docs/superpowers/plans/2026-12-07-conditional-probing.md).
+- **Changes:** Increased conditional option settle wait to `1000ms` in `extractConditionalTrees`, added non-Yes/No radio probing (`2..5` options, excluding title/EEO prompts), and added `extractSelectConditionals` for small screening `select` dropdowns (`2..10` options, excluding address/phone/multi-select/EEO).
+
+## Login state order, 75s OTP resend, 60s queue cooldowns, and stealth UA alignment — 2026-12-07
+
+- **Changes:** Fixed `waitForState` in `src/oracle/login-phase.mjs` so Oracle's `"Confirm Your Identity"` + `Last Name *` gate routes to `last_name` instead of timing out in `otp_polling`; added single 75s `"Send New Code"` retry and resilient `20_000ms` Zoho poll handling (`502`/timeout recovery); raised `scan-queue.mjs` / `oracle-scan-cli.mjs` `tenantBufferMs` and `accountCooldownMs` to `60_000ms`; updated `src/oracle/browser-factory.mjs` to align headless UA dynamically with `browser.version()`, drop forced `Chrome/131` `sec-ch-ua` headers, drop hardcoded `America/New_York` timezone, and preserve native `navigator.languages`.
+- **Verification & blocker:** `36/36` stealth/login tests, `67/67` login/queue/CLI tests, `lint`, `typecheck`, `secrets`, `docs:check`, and `paths:check` pass. Live scans/tests with `@applywizard.ai` remain blocked on Oracle outbound OTP suppression (`POST 201 recruitingCEVerificationTokens` succeeds, but no mail arrives in Zoho Inbox, Spam, Quarantine, or Normal Chrome Incognito); `ORACLE_TEST_SURNAME_1..3` in `.env` also need values when testing existing-candidate accounts.

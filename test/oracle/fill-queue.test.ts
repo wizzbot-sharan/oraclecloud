@@ -239,4 +239,34 @@ describe('fill-queue', () => {
     expect(summary.cancelledCount).toBe(1);
     expect(summary.succeededCount).toBe(0);
   });
+
+  it('defaults to 60s tenantBufferMs between same-tenant items even across different clients', async () => {
+    const clock = createVirtualClock();
+    const starts: Array<{ key: string; at: number }> = [];
+    const items = [
+      makeItem('job_1', 'AWL-A', 'shared.example'),
+      makeItem('job_2', 'AWL-B', 'shared.example'),
+    ];
+
+    const summary = await runFillQueue({
+      items,
+      workersCount: 2,
+      fillItemFn: async (item) => {
+        starts.push({ key: item.jobKey, at: clock.now() });
+        return { status: 'submit_visible', filledCount: 1, prefilledCount: 0, skippedCount: 0, unmappedCount: 0 };
+      },
+      options: {
+        staggerMs: 0,
+        workerCooldownMs: 0,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+
+    expect(summary.succeededCount).toBe(2);
+    expect(starts).toEqual([
+      { key: 'job_1', at: 0 },
+      { key: 'job_2', at: 60_000 },
+    ]);
+  });
 });

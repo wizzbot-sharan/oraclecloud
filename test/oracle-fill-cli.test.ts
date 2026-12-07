@@ -75,7 +75,7 @@ describe('terminal dry-run traversal', () => {
   it('resolves company_email via --client when TEST_EMAIL is unset, and lets TEST_EMAIL override', async () => {
     const clientMode = await resolveFillIdentity(
       ['--client', 'AWL-TEST-1'],
-      {},
+      { ORACLE_TEST_SURNAME: 'ScannerSurname' },
       async id => (id === 'AWL-TEST-1' ? { company_email: 'client@company.test', last_name: 'Morgan' } : null)
     );
     expect(clientMode).toEqual({ email: 'client@company.test', surname: 'Morgan' });

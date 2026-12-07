@@ -302,4 +302,35 @@ describe('scan-queue', () => {
     expect(summary.cancelledCount).toBe(1);
     expect(summary.results.find(r => r.jobKey === 'job_2')?.status).toBe('cancelled');
   });
+
+  it('defaults to 60s tenantBufferMs and 60s accountCooldownMs when options are omitted', async () => {
+    const clock = createVirtualClock();
+    const starts: Array<{ jobKey: string | null | undefined; workerIndex: number; at: number }> = [];
+    const accounts = [
+      { index: 0, email: 'w1@example.test' },
+      { index: 1, email: 'w2@example.test' },
+    ];
+    const jobs = [
+      { jobKey: 'a1', jobUrl: 'https://a.example/1', tenantHost: 'a.example' },
+      { jobKey: 'a2', jobUrl: 'https://a.example/2', tenantHost: 'a.example' },
+      { jobKey: 'b1', jobUrl: 'https://b.example/1', tenantHost: 'b.example' },
+    ];
+
+    const summary = await runScanQueue({
+      jobs,
+      accounts,
+      scanJobFn: async (job, _account, workerIndex) => {
+        starts.push({ jobKey: job.jobKey, workerIndex, at: clock.now() });
+        return { ok: true };
+      },
+      options: {
+        staggerMs: 0,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+
+    expect(summary.succeededCount).toBe(3);
+    expect(starts.find(s => s.jobKey === 'a2')?.at).toBe(60_000);
+  });
 });

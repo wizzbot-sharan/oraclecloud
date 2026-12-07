@@ -180,4 +180,51 @@ describe('Resolution Pipeline Orchestrator', () => {
     expect(pipeline.answers).not.toContainEqual(expect.objectContaining({ questionKey: 's1:r3:f4', value: 'University of Texas' }));
     expect(pipeline.unresolvedQuestions).toEqual(expect.arrayContaining([expect.objectContaining({ key: 's1:r3:f4', entryKey: 'edu-1' })]));
   });
+
+  it('re-checks conditional branches triggered by Tier 2 and Tier 3 answers', async () => {
+    const scanMap = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [
+          { key: 's1:f1', label: 'How did you hear about us?', type: 'select', required: true, options: ['LinkedIn', 'Other'] },
+          { key: 's1:f2', label: 'Have you ever worked for Acme?', type: 'radio_pills', required: true, options: ['Yes', 'No'] },
+        ],
+        conditionalBranches: [
+          {
+            key: 's1:c1',
+            parentQuestionKey: 's1:f1',
+            triggerOption: 'Other',
+            revealedFields: [{ key: 's1:c1:f1', label: 'Please specify source', type: 'input', required: true }],
+          },
+          {
+            key: 's1:c2',
+            parentQuestionKey: 's1:f2',
+            triggerOption: 'Yes',
+            revealedFields: [{ key: 's1:c2:f1', label: 'Former employee ID', type: 'input', required: true }],
+          },
+        ],
+        repeatableGroups: [],
+      }],
+    };
+    const bankRows = [
+      { id: 'b1', question_label: 'How did you hear about us?', field_type: 'select', value: 'Other', source: 'manual', confidence: 1.0 },
+    ];
+    const pipeline = await resolveApplicationPipeline({
+      scanMap,
+      rawCandidateData: mockSyntheticCandidateData,
+      candidateBankRows: bankRows,
+      locationMetadata: {},
+      aiOptions: {
+        mockResponse: {
+          resolutions: [
+            { questionId: 's1:f2', answer: 'Yes', confidence: 0.95, evidence: 'Mocked prior employment' },
+            { questionId: 's1:c1:f1', answer: 'Career Fair', confidence: 0.9, evidence: 'Mocked source' },
+          ],
+        },
+      },
+    });
+    expect(pipeline.answers).toContainEqual(expect.objectContaining({ questionKey: 's1:c1:f1', value: 'Career Fair' }));
+    expect(pipeline.unresolvedQuestions).toEqual(expect.arrayContaining([expect.objectContaining({ key: 's1:c2:f1' })]));
+  });
 });

@@ -5,7 +5,6 @@ import { matchFormMaps } from './form-match.mjs';
 import { fillControl, isControlPrefilledEquivalent } from './fill-controls.mjs';
 import { centerInViewport, humanClick } from './browser-factory.mjs';
 
-const REPEATER_BUTTONS = 'button:has-text("Add Experience"):visible, button:has-text("Add Education"):visible, button:has-text("Add Skill"):visible, button:has-text("Add Language"):visible, button:has-text("Add License"):visible';
 /** @type {Record<string,string>} */
 const FORM_SCOPE = { 'profile-item-form': '.profile-item-content', 'timeline-form': '.standard-apply-flow-timeline-form', 'oda-dialog': '[role="dialog"]' };
 const REPEATER_CANCEL_SELECTOR = 'button.cancel-btn:visible, button:has-text("Cancel"):visible, button:has-text("Discard"):visible';
@@ -42,16 +41,17 @@ async function removeInvalidRepeaterPlaceholders(page) {
 
 /** @param {import('playwright').Page} page @param {any} group */
 async function locateRepeaterTrigger(page, group) {
-  const buttons = page.locator(group.containerType === 'inline-links' ? 'button.candidate-links__add-link:visible' : REPEATER_BUTTONS);
+  const buttons = page.locator(group.containerType === 'inline-links' ? 'button.candidate-links__add-link:visible' : 'button:visible');
   const matching = [];
+  const expectedHeading = group.context?.heading || '';
   for (let index = 0; index < await buttons.count(); index++) {
     const button = buttons.nth(index);
     const observed = await button.evaluate(el => {
-    const headings = Array.from(document.querySelectorAll('main h1, main h2, main h3, main h4, main h5, main h6, main legend'))
-      .filter(node => node.getBoundingClientRect().width > 0 && Boolean(node.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
-    return { text: (el.textContent || '').trim().replace(/\s+/g, ' '), heading: (headings.at(-1)?.textContent || '').trim().replace(/\s+/g, ' ') };
+      const headings = Array.from(document.querySelectorAll('main h1, main h2, main h3, main h4, main h5, main h6, main legend'))
+        .filter(node => node.getBoundingClientRect().width > 0 && Boolean(node.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+      return { text: (el.textContent || '').trim().replace(/\s+/g, ' '), heading: (headings.at(-1)?.textContent || '').trim().replace(/\s+/g, ' ') };
     });
-    if (observed.text === group.triggerButtonText && observed.heading === group.context?.heading) matching.push(button);
+    if (observed.text === group.triggerButtonText && observed.heading === expectedHeading) matching.push(button);
   }
   if (matching.length !== 1) throw new Error(matching.length ? 'fill_match_ambiguous' : 'fill_repeater_trigger_changed');
   return /** @type {import('playwright').Locator} */ (matching[0]);
@@ -191,15 +191,29 @@ function isRepeaterEntryPrefilled(cards, entry) {
   return normCards.some(cardText => tokens.every(token => cardText.includes(token)));
 }
 
-/** @param {import('playwright').Page} page @param {any} entry @param {any} liveSection */
-async function inspectOpenedRepeater(page, entry, liveSection) {
+/** @param {import('playwright').Page} page @param {any} entry @param {any} liveSection @param {import('playwright').Locator} [trigger] */
+async function inspectOpenedRepeater(page, entry, liveSection, trigger) {
   const scope = FORM_SCOPE[entry.group.containerType];
   if (!scope) throw new Error('fill_unsupported_control');
-  const containers = page.locator(scope).filter({ visible: true });
+  let containers = page.locator(scope).filter({ visible: true });
+  if (trigger && entry.group.containerType !== 'oda-dialog') {
+    const triggerBlock = trigger.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " apply-flow-block ") or @role="region" or self::section][1]');
+    if (await triggerBlock.count() === 1) {
+      const blockContainers = triggerBlock.locator(scope).filter({ visible: true });
+      await blockContainers.first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+      if (await blockContainers.count() > 0) containers = blockContainers;
+    }
+  }
   try { await containers.first().waitFor({ state: 'visible', timeout: 5000 }); } catch { throw new Error('fill_repeater_container_missing'); }
   if (await containers.count() !== 1) throw new Error('fill_repeater_container_ambiguous');
   const scoped = containers.first();
-  const openedFields = await extractVisibleFields(page, scope);
+  let openedFields;
+  await scoped.evaluate(el => el.setAttribute('data-fill-repeater-scope', 'active'));
+  try {
+    openedFields = await extractVisibleFields(page, '[data-fill-repeater-scope="active"]');
+  } finally {
+    await scoped.evaluate(el => el.removeAttribute('data-fill-repeater-scope')).catch(() => {});
+  }
   openedFields.forEach((field, index) => {
     field.key = `${entry.group.key}:f${index + 1}`;
     field.context = { sectionTitle: liveSection.sectionTitle, heading: field.context?.heading || '', parentKey: entry.group.key };
@@ -454,12 +468,12 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
     if (humanPace) await humanClick(page, trigger);
     else await trigger.click();
     try {
-      return await inspectOpenedRepeater(page, entry, reviewedSection);
+      return await inspectOpenedRepeater(page, entry, reviewedSection, trigger);
     } catch (firstErr) {
       if (firstErr instanceof Error && firstErr.message === 'fill_repeater_container_missing') {
         await page.waitForTimeout(400);
         await trigger.click();
-        return await inspectOpenedRepeater(page, entry, reviewedSection);
+        return await inspectOpenedRepeater(page, entry, reviewedSection, trigger);
       }
       throw firstErr;
     }

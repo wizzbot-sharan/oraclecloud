@@ -261,7 +261,7 @@ export async function resolveFillIdentity(args, env = process.env, lookupClientF
     const row = lookupClientFn ? await lookupClientFn(applywizzId) : await defaultLookupClient(applywizzId, env);
     const companyEmail = (row?.company_email || '').trim();
     if (companyEmail) {
-      return { email: companyEmail, surname: env.ORACLE_TEST_SURNAME || row?.last_name || undefined };
+      return { email: companyEmail, surname: row?.last_name || env.ORACLE_TEST_SURNAME || undefined };
     }
   }
   throw new Error('missing_test_email');
@@ -366,7 +366,9 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
     const failedSection = report.sections.find(s => s.status === 'blocked');
 
     const reachedSubmit = ['submit_visible', 'submitted_confirmed', 'submission_failed', 'submission_unknown'].includes(report.status);
-    await updateResolvedAnswerStatus(ctx.pool, item.resolvedAnswerId, reachedSubmit ? 'filled' : 'blocked');
+    if (reachedSubmit) {
+      await updateResolvedAnswerStatus(ctx.pool, item.resolvedAnswerId, 'filled');
+    }
 
     console.log(`${tag} ${report.status}${report.error ? ` (${report.error})` : ''} | filled=${filledCount}, prefilled=${prefilledCount}, skipped=${skippedCount}, unmapped=${unmappedCount}`);
     return {
@@ -398,7 +400,6 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
       capture,
     }).catch(() => null);
 
-    await updateResolvedAnswerStatus(ctx.pool, item.resolvedAnswerId, 'blocked').catch(() => {});
     console.error(`${tag} [FAILED] ${code}${capture ? ` (capture: ${capture})` : ''}`);
     if (err instanceof Error && (code === 'oracle_service_error' || code === 'captcha_detected')) {
       throw err;
@@ -465,9 +466,9 @@ async function main(args) {
   let activeRunId;
   try {
     const items = opts.mode === 'client_job' && opts.clientId
-      ? [await getFillJobByClientAndKey(pool, { applywizzId: opts.clientId, jobKey: opts.jobKey, jobUrl: opts.url, allowFilled: opts.submit })]
+      ? [await getFillJobByClientAndKey(pool, { applywizzId: opts.clientId, jobKey: opts.jobKey, jobUrl: opts.url })]
       : opts.range
-        ? await getFillJobsByRange(pool, opts.range, { force: opts.force })
+        ? await getFillJobsByRange(pool, opts.range)
         : [];
 
     if (items.length === 0) {
@@ -520,7 +521,7 @@ async function main(args) {
     console.log(`[FILLER] Run ${runId}`);
     console.log(`Mode: ${opts.mode} | Items: ${interleaved.length} | Workers: ${Math.min(opts.workers, interleaved.length)}`);
     console.log(`Execution: ${opts.submit ? 'LIVE SUBMISSION (single reviewed pair)' : 'DRY FILL (Submit will not be clicked)'}`);
-    console.log(`Stagger: 0s/10s/20s | Worker gap: 30s | Client cool-off: 60s | Tenant buffer: 30s | Timeout: 10m`);
+    console.log(`Stagger: 0s/10s/20s | Worker gap: 30s | Client cool-off: 60s | Tenant buffer: 60s | Timeout: 10m`);
     console.log(`======================================================\n`);
 
     const summary = await runFillQueue({
@@ -531,7 +532,7 @@ async function main(args) {
         staggerMs: 10_000,
         workerCooldownMs: 30_000,
         clientCooldownMs: 60_000,
-        tenantBufferMs: 30_000,
+        tenantBufferMs: 60_000,
         jobTimeoutMs: 600_000,
         blockThreshold: 2,
         abortSignal: ac.signal,
