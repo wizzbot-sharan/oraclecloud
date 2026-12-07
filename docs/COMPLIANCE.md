@@ -17,7 +17,7 @@ This is an operational record, not a legal opinion or a claim of compliance. The
 
 - Do not infer permission to bypass a CAPTCHA, MFA challenge, login wall, or employer restriction from client consent alone.
 - Do not claim that public upstream APIs are secured by this project. Their owners must address their own exposure; our copy must be access controlled.
-- Use a dry-run submission gate until the owner explicitly lifts it. Each eventual client submission has a separate approval record.
+- Keep `DRY_FILL=true` by default. The owner may explicitly open the local global gate with `DRY_FILL=false`; every submission still requires confirmed dashboard Apply or CLI `--submit` for one reviewed pair. An attempt and its result are recorded, but the status evidence is not proof of legal permission or an employer's acceptance of automation.
 - Record a site-specific restriction as a blocker for that application and continue other work. No automatic production self-patching.
 
 ## Pre-production review

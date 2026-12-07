@@ -73,6 +73,12 @@ export function isTenantBlockError(err) {
   return /oracle_service_error|\b403\b|\b429\b|access denied|too many requests|blocked/i.test(msg);
 }
 
+/** Service or rate-limit signals that warrant pausing new claims across tenants. @param {unknown} err */
+export function isOracleServiceError(err) {
+  const msg = err instanceof Error ? err.message : String(err || '');
+  return /oracle_service_error|W4S-101|\b(?:HTTP )?(?:403|429)\b/i.test(msg) && !/captcha_detected/i.test(msg);
+}
+
 /**
  * Extracts a short, safe error code from an error instance.
  * @param {unknown} err
@@ -104,11 +110,13 @@ function toErrorCode(err) {
  *     accountCooldownMs?: number,
  *     jobTimeoutMs?: number,
  *     blockThreshold?: number,
+ *     serviceErrorPauseMs?: number,
  *     now?: () => number,
  *     sleep?: (ms: number, signal?: AbortSignal) => Promise<void>,
  *     abortSignal?: AbortSignal,
  *     onItemComplete?: (item: ScanItemResult) => Promise<void> | void,
  *     onTenantPaused?: (info: { tenantHost: string, reason: string, pausedJobsCount: number }) => void,
+ *     onServiceErrorPause?: (info: { tenantHost: string, errorCode: string, pauseMs: number, resumeAt: Date }) => void,
  *   }
  * }} params
  */
@@ -118,6 +126,7 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
   const accountCooldownMs = options.accountCooldownMs ?? 30_000;
   const jobTimeoutMs = options.jobTimeoutMs ?? 300_000;
   const blockThreshold = options.blockThreshold ?? 2;
+  const serviceErrorPauseMs = options.serviceErrorPauseMs ?? 120_000;
   const now = options.now ?? (() => Date.now());
   const sleep = options.sleep ?? ((/** @type {number} */ ms, /** @type {AbortSignal | undefined} */ signal) => /** @type {Promise<void>} */ (new Promise((resolve) => {
     if (signal?.aborted) {
@@ -147,6 +156,7 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
   const pausedTenants = new Set();
   /** @type {ScanItemResult[]} */
   const results = [];
+  let globalPauseUntil = 0;
 
   /** @type {Array<() => void>} */
   let stateWaiters = [];
@@ -214,6 +224,7 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
    * @returns {{ job?: ScanQueueJob, nextWaitMs: number }}
    */
   const claimEligibleJob = (nowMs) => {
+    if (nowMs < globalPauseUntil) return { nextWaitMs: globalPauseUntil - nowMs };
     let earliestWaitMs = Infinity;
     for (let i = 0; i < pending.length; i += 1) {
       const job = pending[i];
@@ -302,6 +313,11 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
         const errMsg = err instanceof Error ? err.message : String(err);
         const status = timedOut ? 'timed_out' : 'failed';
         const errorCode = timedOut ? 'scan_timeout' : toErrorCode(err);
+
+        if (isOracleServiceError(err)) {
+          globalPauseUntil = Math.max(globalPauseUntil, finishedMs + serviceErrorPauseMs);
+          options.onServiceErrorPause?.({ tenantHost: host, errorCode, pauseMs: serviceErrorPauseMs, resumeAt: new Date(globalPauseUntil) });
+        }
 
         await recordResult({
           jobKey: job.jobKey ?? null,

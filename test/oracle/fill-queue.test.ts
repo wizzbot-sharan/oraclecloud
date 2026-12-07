@@ -45,6 +45,8 @@ function createVirtualClock() {
 
 const makeItem = (jobKey: string, applywizzId: string, tenantHost: string) => ({
   resolvedAnswerId: `ra-${jobKey}-${applywizzId}`,
+  scanDigest: 'synthetic-scan-digest',
+  answersDigest: 'synthetic-answer-digest',
   jobKey,
   applywizzId,
   jobUrl: `https://${tenantHost}/job/${jobKey}`,
@@ -56,6 +58,14 @@ const makeItem = (jobKey: string, applywizzId: string, tenantHost: string) => ({
 });
 
 describe('fill-queue', () => {
+  it('counts a confirmed submission as success and an ambiguous outcome as attention required', async () => {
+    const item = makeItem('job_410', 'CLIENT-1', 'tenant.example');
+    const confirmed = await runFillQueue({ items: [item], workersCount: 1, fillItemFn: async () => ({ status: 'submitted_confirmed' }), options: { staggerMs: 0, workerCooldownMs: 0, clientCooldownMs: 0, tenantBufferMs: 0, jobTimeoutMs: 1000, sleep: async () => {} } });
+    const unknown = await runFillQueue({ items: [item], workersCount: 1, fillItemFn: async () => ({ status: 'submission_unknown', submissionReason: 'confirmation_not_detected' }), options: { staggerMs: 0, workerCooldownMs: 0, clientCooldownMs: 0, tenantBufferMs: 0, jobTimeoutMs: 1000, sleep: async () => {} } });
+    expect(confirmed).toMatchObject({ succeededCount: 1, blockedCount: 0, results: [{ status: 'submitted_confirmed' }] });
+    expect(unknown).toMatchObject({ succeededCount: 0, blockedCount: 1, results: [{ status: 'submission_unknown', errorCode: 'confirmation_not_detected' }] });
+  });
+
   it('interleaves items round-robin by client and tenant so consecutive items spread across clients', () => {
     const items = [
       makeItem('job_1', 'AWL-A', 't1.example'),
@@ -211,5 +221,22 @@ describe('fill-queue', () => {
     expect(summary.timedOutCount).toBe(1);
     expect(summary.succeededCount).toBe(1);
     expect(summary.cancelledCount).toBe(1);
+  });
+
+  it('aborts the active fill signal when the queue receives Ctrl-C', async () => {
+    const ac = new AbortController();
+    const summary = await runFillQueue({
+      items: [makeItem('job_1', 'AWL-A', 't1.example')],
+      workersCount: 1,
+      fillItemFn: async (_item, _workerIdx, signal) => {
+        ac.abort();
+        await Promise.resolve();
+        return { status: signal?.aborted ? 'cancelled' : 'submitted_confirmed' };
+      },
+      options: { staggerMs: 0, workerCooldownMs: 0, clientCooldownMs: 0, tenantBufferMs: 0, jobTimeoutMs: 1000, abortSignal: ac.signal, sleep: async () => {} },
+    });
+    expect(summary.results).toMatchObject([{ status: 'cancelled', errorCode: 'aborted' }]);
+    expect(summary.cancelledCount).toBe(1);
+    expect(summary.succeededCount).toBe(0);
   });
 });

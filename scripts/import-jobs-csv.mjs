@@ -23,7 +23,7 @@ export async function main(args) {
 
   let Client;
   try {
-    Client = createRequire(process.cwd())('pg').Client;
+    Client = createRequire(process.cwd() + '/package.json')('pg').Client;
   } catch {
     Client = createRequire('/tmp/db-inspect/')('pg').Client;
   }

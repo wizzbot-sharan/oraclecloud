@@ -1,0 +1,52 @@
+- generic [ref=e1]:
+  - generic [aria-hidden] [ref=e2]:
+    - generic [ref=e3]: .
+    - generic [ref=e4]: ..
+    - generic [ref=e5]: .
+  - generic [ref=e7]:
+    - link "Skip to main content." [ref=e383] [cursor=pointer]:
+      - /url: "#main"
+    - generic:
+      - alert
+    - generic [ref=e291]:
+      - banner [ref=e293]:
+        - generic [ref=e295]:
+          - link "Back to Job Details" [ref=e384] [cursor=pointer]:
+            - generic [ref=e297]: 
+          - tooltip "Fiscal & Business Analyst I ..." [ref=e385]:
+            - generic [ref=e299]:
+              - generic [ref=e300]: Fiscal & Business Analyst I
+              - generic [ref=e301]: ...
+      - main "Job application form" [ref=e386]:
+        - heading "Job application form" [level=1] [ref=e387]
+        - generic [ref=e306]:
+          - heading "Authentication screen. You don't need to have an account" [level=1] [ref=e388]:
+            - generic: Authentication screen.
+            - text: You don't need to have an account
+          - generic [ref=e309]:
+            - paragraph [ref=e310]: To submit a job application, you simply need to create a candidate profile with valid email address or mobile/cell phone number. The option you select (email or phone number) is used to validate your access and is your default communication preference. Once created, click on the person icon on the careers page to access and manage your profile and communication preferences.
+            - generic [ref=e312]:
+              - generic [ref=e313]:
+                - generic "Email Address" [ref=e389]:
+                  - generic [aria-hidden] [ref=e317]: "*"
+                - textbox "Email Address" [ref=e390]: lokesh.matla@applywizard.ai
+              - generic [ref=e320]:
+                - generic [ref=e321]: 
+                - generic [ref=e322]: This is how we'll communicate with you.
+              - generic:
+                - generic: honeypot
+                - textbox [aria-hidden] [ref=e326]
+              - button "Do you want to communicate by phone instead?" [ref=e391] [cursor=pointer]
+              - generic [ref=e331]:
+                - checkbox "I agree with the terms and conditions" [checked]
+                - generic [ref=e332]:
+                  - generic [ref=e333] [cursor=pointer]
+                  - generic [ref=e334] [cursor=pointer]:
+                    - generic [ref=e336]:
+                      - text: I agree with the
+                      - link "terms and conditions" [active] [ref=e392]:
+                        - /url: "#"
+                    - generic [aria-hidden] [ref=e338]: "*"
+          - generic [ref=e339]:
+            - button "Cancel" [ref=e393] [cursor=pointer]
+            - button "Next" [ref=e394] [cursor=pointer]

@@ -85,10 +85,10 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## Project boundaries
 
 - Oracle Recruiting Cloud only. Existing `jobs` links determine eligible client–posting pairs. See `docs/PRD.md` when changing scope or acceptance; see `docs/ARCHITECTURE.md` and `docs/DATA_MODEL.md` when changing components, forms, queues, or records.
-- For answer logic, read `docs/ANSWER_RESOLUTION.md`: current client/resume facts, then verified client question bank, then Claude; unresolved questions need review. The >0.80 AI score is a workflow cutoff, not proof of truth.
+- For answer logic, read `docs/ANSWER_RESOLUTION.md`: matching manual corrections override that question; otherwise use current client/resume facts, then verified client question bank, then Haiku followed by Sonnet only for Haiku leftovers. Unresolved questions need review. The >0.70 AI score is a workflow cutoff, not proof of truth. Neither model may guess from absent facts.
 - For client data, dashboard access, OTP, captures, or deployment, read `docs/SECURITY.md`, `docs/COMPLIANCE.md`, and `docs/SECURITY_ISSUES.md`. Never place real secrets, client records, OTPs, or raw artifacts in the repo, chat, test fixtures, or logs.
-- One owner-maintained Supabase database serves local and Railway. Automated tests use a restricted test schema; selected real-data dry runs remain under the global submission blocker. The developer applies reviewed SQL manually. See `docs/ENVIRONMENTS.md` and `docs/DEPLOYMENT.md`.
-- A CA or developer Apply click approves and queues one mapped application after answer review. Submission additionally requires the owner-controlled global gate. Scan and dry-run fill cannot submit. Pause an affected attempt on mismatch, CAPTCHA, OTP failure, stall, or error; log safe metadata and require developer review before retry.
+- One owner-maintained AWS PostgreSQL database serves local and future Railway. Automated tests use a restricted test schema; the developer applies reviewed SQL manually. See `docs/ENVIRONMENTS.md` and `docs/DEPLOYMENT.md`.
+- `DRY_FILL=true` is the default global submission blocker; scan and dry-run fill cannot submit. `DRY_FILL=false` opens the owner-controlled gate, while dashboard Apply with confirmation approves exactly one currently reviewed pair. CLI submission still requires `--submit`. Do not retry any recorded submission attempt until developer review. Pause an affected attempt on mismatch, CAPTCHA, OTP failure, stall, or error; log safe metadata. See Tasks 007–008 and ADR-065.
 
 ## Verification and handoff
 

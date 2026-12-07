@@ -2,8 +2,8 @@
 import { aggregateCandidate } from './client-aggregator.mjs';
 import { matchOracleLocation } from './location-matcher.mjs';
 import { canonicalizeQuestion, mapDeterministicFacts } from './deterministic-mapper.mjs';
-import { matchQuestionBank } from './bank-matcher.mjs';
-import { resolveWithClaude, saveBankUpserts } from './ai-resolver.mjs';
+import { matchQuestionBank, applyManualCorrections } from './bank-matcher.mjs';
+import { resolveWithClaudeFallback, saveBankUpserts } from './ai-resolver.mjs';
 import { computeScanDigest, upsertResolvedAnswers } from './resolved-answers-store.mjs';
 import { parseJobKeyRange } from '../jobs/job-sync.mjs';
 
@@ -88,11 +88,11 @@ export async function getLinkedPairsForResolution(dbClient, opts) {
  * @param {Array<{ jobKey: string, question: any }>} perJobUnresolved
  * @returns {{
  *   uniqueQuestions: any[],
- *   keyMap: Map<string, Array<{ jobKey: string, questionKey: string, entryKey?: string }>>,
+ *   keyMap: Map<string, Array<{ jobKey: string, questionKey: string, entryKey?: string, entryContext?: string }>>,
  * }}
  */
 export function deduplicateTier3Questions(perJobUnresolved) {
-  /** @type {Map<string, { uniqueQuestion: any, targets: Array<{ jobKey: string, questionKey: string, entryKey?: string }> }>} */
+  /** @type {Map<string, { uniqueQuestion: any, targets: Array<{ jobKey: string, questionKey: string, entryKey?: string, entryContext?: string }> }>} */
   const bySignature = new Map();
 
   for (const item of perJobUnresolved) {
@@ -104,10 +104,11 @@ export function deduplicateTier3Questions(perJobUnresolved) {
       String(Boolean(q.multiple)),
       JSON.stringify(q.options || []),
       JSON.stringify(q.parts || []),
+      q.entryContext || '',
     ].join('|');
 
     const target = q.entryKey
-      ? { jobKey: item.jobKey, questionKey: q.key, entryKey: q.entryKey }
+      ? { jobKey: item.jobKey, questionKey: q.key, entryKey: q.entryKey, entryContext: q.entryContext }
       : { jobKey: item.jobKey, questionKey: q.key };
 
     const existing = bySignature.get(sig);
@@ -124,7 +125,7 @@ export function deduplicateTier3Questions(perJobUnresolved) {
 
   /** @type {any[]} */
   const uniqueQuestions = [];
-  /** @type {Map<string, Array<{ jobKey: string, questionKey: string, entryKey?: string }>>} */
+  /** @type {Map<string, Array<{ jobKey: string, questionKey: string, entryKey?: string, entryContext?: string }>>} */
   const keyMap = new Map();
 
   for (const entry of bySignature.values()) {
@@ -147,15 +148,17 @@ export function deduplicateTier3Questions(perJobUnresolved) {
  *   jobItems: Array<{ jobKey: string, jobUrl: string, templateId?: string | null, scanMap: any }>,
  *   aiOptions?: any,
  *   chunkSize?: number,
+ *   onEvent?: (event: {applywizzId?:string,jobKey?:string,stage:string,status:string,errorCode?:string,details?:Record<string,number>}) => Promise<void>,
  * }} params
  */
-export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOptions = {}, chunkSize = 35 }) {
+export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOptions = {}, chunkSize = 35, onEvent = async () => {} }) {
   if (!dbClient) throw new Error('dbClient is required');
   if (!applywizzId) throw new Error('applywizzId is required');
 
   const resumeRes = await dbClient.query('SELECT * FROM public.resume_parsed WHERE LOWER(applywizz_id) = LOWER($1) LIMIT 1', [applywizzId]);
   const onboardingRes = await dbClient.query('SELECT * FROM public.client_onboarding_details WHERE LOWER(applywizz_id) = LOWER($1) LIMIT 1', [applywizzId]);
   const bankRes = await dbClient.query('SELECT * FROM public.question_bank WHERE LOWER(applywizz_id) = LOWER($1)', [applywizzId]);
+  await onEvent({ applywizzId, stage: 'candidate_data', status: 'completed' });
   const metaRes = await dbClient.query("SELECT payload FROM public.reference_metadata WHERE key = 'oracle_us_locations' LIMIT 1");
 
   const resumeParsed = resumeRes.rows[0] || null;
@@ -181,7 +184,7 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
   const allTier3Candidates = [];
 
   for (const item of jobItems) {
-    const tier1 = mapDeterministicFacts(item.scanMap, candidate, location);
+    const tier1 = applyManualCorrections(mapDeterministicFacts(item.scanMap, candidate, location), item.scanMap, candidateBankRows);
     /** @type {any[]} */
     let tier2Answers = [];
     let remaining = tier1.unresolvedQuestions;
@@ -193,6 +196,7 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
     }
 
     perJobState.set(item.jobKey, { item, tier1, tier2Answers, remaining });
+    await onEvent({ applywizzId, jobKey: item.jobKey, stage: 'fact_and_bank_match', status: 'completed', details: { resolved: tier1.resolvedAnswers.length + tier2Answers.length, unresolved: remaining.length } });
     for (const q of remaining) {
       allTier3Candidates.push({ jobKey: item.jobKey, question: q });
     }
@@ -200,34 +204,63 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
 
   /** @type {Map<string, Map<string, any>>} */
   const tier3AnswersByJob = new Map();
+  const sonnetAnswersByJob = new Map();
   /** @type {any[]} */
   const allBankUpserts = [];
   let claudeCalls = 0;
+  let sonnetCalls = 0;
 
   const aiEnabled = Boolean(aiOptions.mockResponse || aiOptions.client || aiOptions.apiKey || process.env.ANTHROPIC_API_KEY);
+  const reportModelBatch = async (/** @type {string} */ stage, /** @type {number} */ questions, /** @type {any} */ result) => {
+    const d = result.diagnostics;
+    const code = d.requestStatus === 'http_error' ? `http_${d.httpStatus}${d.apiErrorType ? `_${d.apiErrorType}` : ''}` : d.requestStatus;
+    await onEvent({ applywizzId, stage, status: d.requestStatus === 'ok' ? 'completed' : 'failed',
+      ...(d.requestStatus === 'ok' ? {} : { errorCode: code }),
+      details: {
+        questions, returned: d.returned, accepted: d.accepted,
+        unresolved: result.remainingUnresolved.length, duration_ms: d.durationMs,
+        unknown_question_ids: d.unknownQuestionIds,
+        missing_result: d.rejected.missingResult || 0,
+        no_answer: d.rejected.noAnswer || 0,
+        low_confidence: d.rejected.lowConfidence || 0,
+        missing_evidence: d.rejected.missingEvidence || 0,
+        missing_options: d.rejected.missingOptions || 0,
+        invalid_choice: d.rejected.invalidChoice || 0,
+        invalid_value: d.rejected.invalidValue || 0,
+      } });
+  };
   if (allTier3Candidates.length > 0 && aiEnabled) {
     const { uniqueQuestions, keyMap } = deduplicateTier3Questions(allTier3Candidates);
     for (let i = 0; i < uniqueQuestions.length; i += chunkSize) {
       const chunk = uniqueQuestions.slice(i, i + chunkSize);
       claudeCalls += 1;
-      const tier3 = await resolveWithClaude(chunk, candidate, aiOptions);
-      allBankUpserts.push(...(tier3.bankUpserts || []));
+      const { haiku: tier3, sonnet } = await resolveWithClaudeFallback(chunk, candidate, aiOptions);
+      await reportModelBatch('ai_batch', chunk.length, tier3);
+      if (sonnet.diagnostics.requestStatus !== 'not_called') {
+        sonnetCalls += 1;
+        await reportModelBatch('sonnet_batch', tier3.remainingUnresolved.length, sonnet);
+      }
+      allBankUpserts.push(...(tier3.bankUpserts || []), ...(sonnet.bankUpserts || []));
 
-      for (const ans of tier3.resolvedAnswers || []) {
+      /** @type {Array<[any[], Map<string, Map<string, any>>]>} */
+      const answerGroups = [[tier3.resolvedAnswers, tier3AnswersByJob], [sonnet.resolvedAnswers, sonnetAnswersByJob]];
+      for (const [answers, destination] of answerGroups) {
+      for (const ans of answers || []) {
         const targets = keyMap.get(ans.questionKey) || [];
         for (const t of targets) {
-          let jobMap = tier3AnswersByJob.get(t.jobKey);
+          let jobMap = destination.get(t.jobKey);
           if (!jobMap) {
             jobMap = new Map();
-            tier3AnswersByJob.set(t.jobKey, jobMap);
+            destination.set(t.jobKey, jobMap);
           }
           const identity = `${t.entryKey || ''}:${t.questionKey}`;
           jobMap.set(identity, {
             questionKey: t.questionKey,
             value: ans.value,
-            ...(t.entryKey ? { entryKey: t.entryKey } : {}),
+            ...(t.entryKey ? { entryKey: t.entryKey, ...(t.entryContext ? { entryContext: t.entryContext } : {}) } : {}),
           });
         }
+      }
       }
     }
   }
@@ -240,6 +273,7 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
   for (const [jobKey, state] of perJobState.entries()) {
     const { item, tier1, tier2Answers, remaining } = state;
     const tier3Map = tier3AnswersByJob.get(jobKey) || new Map();
+    const sonnetMap = sonnetAnswersByJob.get(jobKey) || new Map();
 
     const unresolvedEntryKeys = new Map();
     for (const q of tier1.unresolvedQuestions) {
@@ -255,21 +289,23 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
     const tier3Answers = [...tier3Map.values()];
     const finalUnresolved = remaining.filter((/** @type {any} */ q) => {
       const identity = `${q.entryKey || ''}:${q.key}`;
-      return !tier3Map.has(identity);
+      return !tier3Map.has(identity) && !sonnetMap.has(identity);
     });
 
     const formattedAnswers = [
       ...tier1.resolvedAnswers,
       ...tier2Answers.map(attachEntryKey),
       ...tier3Answers,
+      ...sonnetMap.values(),
     ].map((/** @type {any} */ a) => (a.entryKey
-      ? { questionKey: a.questionKey, entryKey: a.entryKey, value: a.value }
+      ? { questionKey: a.questionKey, entryKey: a.entryKey, ...(a.entryContext ? { entryContext: a.entryContext } : {}), value: a.value }
       : { questionKey: a.questionKey, value: a.value }));
 
     const tierSummary = {
       tier1: tier1.resolvedAnswers.length,
       tier2: tier2Answers.length,
       tier3: tier3Answers.length,
+      sonnet: sonnetMap.size,
       unresolved: finalUnresolved.length,
     };
 
@@ -297,6 +333,7 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
     applywizzId,
     resolvedCount,
     claudeCalls,
+    sonnetCalls,
     bankUpsertsCount,
     results,
   };
@@ -311,9 +348,10 @@ export async function resolveClientBatch({ dbClient, applywizzId, jobItems, aiOp
  *   pairs: Array<{ applywizzId: string, jobKey: string, jobUrl: string, templateId?: string | null, scanMap: any }>,
  *   aiOptions?: any,
  *   chunkSize?: number,
+ *   onEvent?: (event: {applywizzId?:string,jobKey?:string,stage:string,status:string,errorCode?:string,details?:Record<string,number>}) => Promise<void>,
  * }} params
  */
-export async function resolveLinkedBatch({ dbClient, pairs, aiOptions = {}, chunkSize = 35 }) {
+export async function resolveLinkedBatch({ dbClient, pairs, aiOptions = {}, chunkSize = 35, onEvent = async () => {} }) {
   /** @type {Map<string, typeof pairs>} */
   const byClient = new Map();
   for (const pair of pairs) {
@@ -330,14 +368,16 @@ export async function resolveLinkedBatch({ dbClient, pairs, aiOptions = {}, chun
 
   for (const [applywizzId, jobItems] of byClient.entries()) {
     try {
-      const clientRes = await resolveClientBatch({ dbClient, applywizzId, jobItems, aiOptions, chunkSize });
+      const clientRes = await resolveClientBatch({ dbClient, applywizzId, jobItems, aiOptions, chunkSize, onEvent });
       succeededClients += 1;
       results.push(...clientRes.results);
+      for (const result of clientRes.results) await onEvent({ applywizzId, jobKey: result.jobKey, stage: 'answer_save', status: result.status, details: { resolved: result.tierSummary?.tier1 + result.tierSummary?.tier2 + result.tierSummary?.tier3 + (result.tierSummary?.sonnet || 0), unresolved: result.tierSummary?.unresolved } });
     } catch (err) {
       failedClients.push({
         applywizzId,
         error: err instanceof Error ? err.message : String(err),
       });
+      await onEvent({ applywizzId, stage: 'client', status: 'failed', errorCode: 'resolution_failed' });
     }
   }
 

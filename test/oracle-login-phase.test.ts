@@ -7,6 +7,21 @@ const requestedAt = 1_800_000_000_000;
 const mailbox = 'scanner@example.test';
 const base = { accountId: 'account', folderId: 'folder', subject: 'Welcome', to: '<scanner@example.test>' };
 
+describe('login service errors', () => {
+  it.each([403, 429])('stops immediately on navigation HTTP %i', async status => {
+    const logs: string[] = [];
+    const sleeps: number[] = [];
+    const page = {
+      on: () => {}, off: () => {}, url: () => 'https://tenant.example/job/1',
+      goto: async (_url: string, options: { timeout: number }) => { expect(options.timeout).toBe(20_000); return { status: () => status }; },
+    };
+    await expect(loginPhase({ page: page as never, url: 'https://tenant.example/job/1', email: mailbox,
+      sleep: async ms => { sleeps.push(ms); }, log: message => { logs.push(message); } })).rejects.toThrow('oracle_service_error');
+    expect(sleeps).toEqual([]);
+    expect(logs.join(' ')).not.toContain(mailbox);
+  });
+});
+
 describe('OTP message selection', () => {
   it('ignores unrelated mail that arrives between polls', () => {
     const messages = [

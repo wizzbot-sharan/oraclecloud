@@ -4,14 +4,14 @@ Status: DRAFT
 
 ## Why and scope
 
-- **Intended user-visible or operational result:** Given a target Oracle posting URL and an eligible client ID (`applywizz_id`), assemble the candidate's data, resolve scanned form questions into typed answers across a 4-tier pipeline, and output a validated answer set directly consumable by the dry-run filler without manual entry. High-confidence Claude answers automatically persist to the candidate's question bank.
+- **Intended user-visible or operational result:** Given a target Oracle posting URL and an eligible client ID (`applywizz_id`), assemble the candidate's data, resolve scanned form questions into typed answers across a 4-tier pipeline, and output a validated answer set directly consumable by the dry-run filler without manual entry. Accepted Haiku and Sonnet answers automatically persist to the candidate's question bank.
 - **In scope:**
   - Client data loader reading `resume_parsed`, `client_profiles`, and `clients_additional_info` under the owner's exact source rules (resume identity/skills/experience without location; profile address, legal disclosures, and demographics).
   - Oracle location matcher connecting candidate residential address to `reference_metadata.oracle_us_locations` (cities, states, counties, postalCodes) for exact combobox string formatting.
   - Form map resolver linking target posting URL to Version 2 scan map (`.diagnostics/scans/` and `form_templates`).
   - Deterministic fact mapper (Tier 1: Identity, Contact, Address, Education, Experience repeatables, Work Auth, Demographics).
   - Question bank semantic matcher (Tier 2: candidate-scoped lookup with choice reconciliation against form options).
-  - Claude AI contextual resolver (Tier 3: prompt caching, untrusted question isolation, >0.80 confidence cutoff, and automated upsert to `question_bank` with `source='ai'`).
+  - Claude AI contextual resolver (Tier 3: Haiku, then Sonnet only for Haiku leftovers; prompt caching, untrusted question isolation, >0.70 confidence cutoff, and automated upsert to `question_bank` with `source='ai'`).
   - Pipeline bridge CLI (`scripts/resolve-cli.mjs`) that accepts `--client <id> --url <url>`, executes resolution, reports tier breakdown, and saves the answer set into the test answer store for `oracle-fill-cli.mjs`.
   - Focused synthetic unit tests with sanitized mock fixtures and zero live PII.
 - **Out of scope:**
@@ -33,7 +33,7 @@ Status: DRAFT
   - *Experience & Education:* Repeatable items constructed from `resume_parsed` `work_experience[]` and `education[]` using `entryKey` sequencing (e.g. `exp-1`, `exp-2`, `edu-1`).
   - *Legal & Demographics:* Work authorization, visa, background check, drug screening, felony disclosures, race/ethnicity, gender, veteran status, and disability from `client_profiles`.
 - **Question bank auto-save:**
-  - High-confidence Claude answers (>0.80) with valid options are upserted to `question_bank` with `source='ai'`.
+  - Claude answers (>0.70) with valid options and support are upserted to `question_bank` with `source='ai'`.
   - Human CA corrections update with `source='manual'` and `confidence=1.0`.
 - **Exact files proposed:**
   - `src/resolution/client-aggregator.mjs` (unified candidate model builder)
@@ -53,7 +53,7 @@ Status: DRAFT
 - [x] `location-matcher` accurately maps raw profile addresses into Oracle combobox formats using `reference_metadata.oracle_us_locations` (cities, states, counties, postalCodes).
 - [x] `deterministic-mapper` populates standard contact, work auth, EEO demographics, and repeatable work experience items with `entryKey` sequencing.
 - [x] `bank-matcher` searches client-scoped `question_bank`, matches semantically ($\ge 0.88$), and rejects values that do not fit the field's `options`.
-- [x] `ai-resolver` batches untrusted questions, enforces confidence $> 0.80$ with citation, and auto-saves accepted answers to `question_bank` with `source='ai'`.
+- [x] `ai-resolver` batches untrusted questions, enforces confidence $> 0.70$ with citation, and auto-saves accepted answers to `question_bank` with `source='ai'`.
 - [x] `resolve-cli` runs end-to-end for a given client and URL, outputs an answer set that passes `test-answer-store.mjs` validation, and allows `oracle-fill-cli.mjs` to execute without manual data entry.
 - [x] Zero real client PII in test fixtures, repository commits, or logs. All unit tests pass in `corepack pnpm verify`.
 
@@ -63,7 +63,7 @@ Status: DRAFT
   - Unit tests for candidate aggregation with mock DB rows (verifying location exclusion from resume).
   - Location matching tests for city/state/county string normalization.
   - Option reconciliation tests for radio, radio_pills, select, and checkbox_group.
-  - Claude mock tests verifying the 0.80 cutoff, untrusted question boundary, and bank upsert query.
+  - Claude mock tests verifying the 0.70 cutoff, untrusted question boundary, and bank upsert query.
   - End-to-end pipeline test producing a valid answer set verified against a Version 2 scan map fixture.
   - `corepack pnpm verify` passes lint, typecheck, tests, secret scan, and document checks.
 - **Selected manual/live dry-run check:**
@@ -114,4 +114,25 @@ Status: DRAFT
 - **Required-only Experience/Education sub-fields & client-sync throttling (2026-12-02):** Updated `src/resolution/deterministic-mapper.mjs` to skip optional (`required !== true`) sub-fields inside Experience and Education cards (`53/53` resolution tests passing), and updated `src/clients/client-sync.mjs` + `scripts/sync-clients.mjs` to process `5` clients per batch with a `1000ms` pause (`4/4` tests passing).
 
 ### Next action
-Run `corepack pnpm resolve --range ...` to populate `resolved_answers` with the streamlined required-only Experience/Education mapping, or optionally add Tier 3B JudgeLM (`claude-sonnet-5-5`) for `needs_review` leftovers.
+Run `corepack pnpm resolve --range ...` to populate `resolved_answers` with the streamlined required-only Experience/Education mapping. The Sonnet fallback was added on 2026-12-06 as described below.
+
+### Haiku-to-Sonnet fallback — 2026-12-06
+
+- **Owner approval:** Approved the named fallback change set in chat: Sonnet only for Haiku leftovers, no guessing from missing facts, strict `> 0.70` score, accepted answers saved to the same client bank, and no separate Sonnet review step. The owner supplies `ANTHROPIC_SONNET_MODEL` locally. The existing Apply gate remains.
+- **Implementation:** Both batch and single-form resolution paths now run the fallback when configured. The candidate question payload includes available options and repeatable context. AI writes do not replace matching manual bank rows. Invalid or missing choices and malformed checkbox answers remain unresolved.
+- **Checks:** Focused resolver tests passed; ESLint, TypeScript, secret scan, document checks, and tracked-file checks passed. Full `pnpm verify` reached 274/275 passing tests outside the sandbox; one unrelated viewer navigation test timed out at 2 seconds. No live Oracle or Anthropic call was made.
+- **Next action:** Owner sets `ANTHROPIC_SONNET_MODEL=claude-sonnet-5-5` in the local environment and reviews the diff; then run a controlled dry resolution against an eligible pair and inspect the dashboard answer set before Apply.
+
+### Safe model diagnostics — 2026-12-06
+
+- **Owner approval:** After comparing the two recent Resolve runs, the owner approved safe per-model outcome counts and API/parse error codes to explain why Sonnet accepted zero answers. See the [diagnostics plan](../docs/superpowers/plans/2026-12-06-llm-resolution-diagnostics.md).
+- **Implementation:** Each attempted Haiku/Sonnet batch records request status, measured duration, returned/accepted/unresolved counts, and validation rejection counts in `pipeline_events`. HTTP failure events include status and an allowlisted Anthropic error type. No raw model text, evidence, answers, or candidate content enters the activity event.
+- **Checks:** Synthetic resolver and batch-event tests cover abstention, invalid output, HTTP failure, and content exclusion. Typecheck and focused lint pass. No live client resolution or database migration was run.
+- **Next action:** After owner review, rerun one `--job-key` batch scope with `--force` and compare the new model events; it includes every linked client for that job and invalidates prior answer reviews for those pairs.
+
+### Required repeatable parent gate — plan updated 2026-12-06
+
+- **Plan:** [required repeatable parent gate](../docs/superpowers/plans/2026-12-06-required-repeatable-parent-gate.md). The owner requested that required License/Certificate, Skill, Language, and other nonexception repeatables enter resolution when their parent group is required; only their required inner fields qualify. Experience, Education, and Links retain their existing exception.
+- **Evidence:** Live job 44869 marks Work/Education required and License/Language optional via the heading class. The saved scan lacks parent requiredness. All three linked client pairs still have 4, 3, and 2 unresolved base questions respectively; none is a License/Language repeatable child.
+- **Status:** Plan only; implementation approval pending. No scanner, resolver, database, or Oracle application content was changed for this plan.
+- **Next action:** Owner reviews the plan's exact change set and checks, then approves implementation if acceptable.

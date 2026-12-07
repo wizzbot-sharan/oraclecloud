@@ -4,6 +4,7 @@ import { humanClick, humanType } from './browser-factory.mjs';
 
 const MAIL_BASE = 'https://zoho-mail-reader.onrender.com/api/zoho/ui';
 const STEP_MS = 10_000;
+const INITIAL_WAIT_MS = 20_000;
 const TRANSITION_MS = 25_000;
 const POLL_MS = 10_000;
 const MAIL_LIMIT_MS = 180_000;
@@ -120,20 +121,19 @@ async function visible(page, role, name) {
 
 /** @param {Page} page */
 async function checkBlockedOrCaptcha(page) {
+  const hasHcaptcha = await page.locator('iframe[src*="hcaptcha.com"], .h-captcha, [data-hcaptcha-widget-id]').first().isVisible().catch(() => false);
+  if (hasHcaptcha || await page.getByText(/captcha|security challenge/i).first().isVisible().catch(() => false)) throw new Error('captcha_detected');
   if (await page.getByText(/W4S-101|Blocked by WAF4SaaS/i).first().isVisible().catch(() => false)) {
     throw new Error('oracle_service_error');
   }
-  const hasHcaptcha = await page.locator('iframe[src*="hcaptcha.com"], .h-captcha, [data-hcaptcha-widget-id]').first().isVisible().catch(() => false);
-  if (hasHcaptcha || await page.getByText(/captcha|security challenge/i).first().isVisible().catch(() => false)) {
-    throw new Error('captcha_detected');
-  }
 }
 
-/** @param {Page} page @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {Array<{status:number,url:string}>} [failedResponses] @param {number} [timeoutMs] */
-async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = TRANSITION_MS) {
+/** @param {Page} page @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {Array<{status:number,url:string}>} [failedResponses] @param {number} [timeoutMs] @param {()=>boolean} [hasServiceError] */
+async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = TRANSITION_MS, hasServiceError = () => false) {
   const deadline = now() + timeoutMs;
   while (now() <= deadline) {
     await checkBlockedOrCaptcha(page);
+    if (hasServiceError()) throw new Error('oracle_service_error');
     if (isApplicationSection(page.url())) return 'section';
     const hasFormSection = await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().isVisible().catch(() => false);
     if (hasFormSection && !isEmailPage(page.url()) && !isEasyApplyPage(page.url())) return 'section';
@@ -336,23 +336,33 @@ async function fillOtp(page, code) {
   }
 }
 
-/** @param {{page:Page,url:string,email:string,senderDomain?:string,surname?:string,fetchImpl?:typeof fetch,now?:()=>number,sleep?:(ms:number)=>Promise<void>}} options */
-export async function loginPhase({ page, url, email, senderDomain = '', surname, fetchImpl = globalThis.fetch, now = Date.now, sleep = ms => new Promise(resolve => globalThis.setTimeout(resolve, ms)) }) {
+/** @param {{page:Page,url:string,email:string,senderDomain?:string,surname?:string,fetchImpl?:typeof fetch,now?:()=>number,sleep?:(ms:number)=>Promise<void>,log?:(message:string)=>void}} options */
+export async function loginPhase({ page, url, email, senderDomain = '', surname, fetchImpl = globalThis.fetch, now = Date.now, sleep = ms => new Promise(resolve => globalThis.setTimeout(resolve, ms)), log = message => console.log(message) }) {
   /** @type {Array<{status:number, url:string}>} */
   const failedResponses = [];
+  let serviceError = false;
+  let currentStep = 'goto_start';
+  /** @param {string} raw */
+  const safeUrlTag = raw => { try { const parsed = new globalThis.URL(raw); return `${parsed.hostname}${parsed.pathname}`; } catch { return 'unknown_url'; } };
   /** @param {import('playwright').Response} res */
   const onResponse = (res) => {
     if (res.status() >= 400 && /recruiting|CandidateExperience|hcmRestApi/i.test(res.url())) {
       failedResponses.push({ status: res.status(), url: res.url() });
+      if (res.status() === 403 || res.status() === 429) serviceError = true;
     }
   };
   page.on('response', onResponse);
 
   try {
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: STEP_MS });
-    // Allow Oracle JET to complete initial page rendering and component hydration (10s)
-    await sleep(10_000);
+    log(`[LOGIN] goto_start ${safeUrlTag(url)}`);
+    const navRes = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: INITIAL_WAIT_MS });
+    const navStatus = navRes?.status?.();
+    if (navStatus === 403 || navStatus === 429) throw new Error(`oracle_service_error: HTTP ${navStatus}`);
+    log(`[LOGIN] goto_done status=${navStatus ?? 'unknown'} waiting 20s`);
+    await sleep(INITIAL_WAIT_MS);
     await checkBlockedOrCaptcha(page);
+    if (serviceError) throw new Error('oracle_service_error');
+    currentStep = 'apply_click'; log(`[LOGIN] ${currentStep}`);
     await dismissCookieBanner(page);
     await dismissPreEmailModal(page);
     await sleep(600);
@@ -362,6 +372,7 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
     }
     const emailField = findEmailField(page);
     await emailField.waitFor({ state: 'visible', timeout: STEP_MS });
+    currentStep = 'email_ready'; log(`[LOGIN] ${currentStep}`);
     await sleep(800); // Allow Oracle JET to settle component hydration
     await dismissCookieBanner(page);
     await dismissPreEmailModal(page);
@@ -388,18 +399,22 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
     const requestedAt = now();
     await sleep(600);
     await clickNext(page);
+    currentStep = 'next_clicked'; log(`[LOGIN] ${currentStep}`);
     await sleep(500);
 
     let usedOtp = false;
     let usedSurname = false;
     let usedEasyApply = false;
     for (let step = 0; step < 4; step++) {
-      const state = await waitForState(page, now, sleep, failedResponses);
+      const state = await waitForState(page, now, sleep, failedResponses, TRANSITION_MS, () => serviceError);
+      currentStep = `state_detected=${state}`; log(`[LOGIN] ${currentStep}`);
       if (state === 'section') return page;
       if (state === 'otp' && !usedOtp) {
         usedOtp = true;
+        currentStep = 'otp_polling'; log(`[LOGIN] ${currentStep}`);
         const code = await pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, url);
         await fillOtp(page, code);
+        currentStep = 'otp_verified'; log(`[LOGIN] ${currentStep}`);
         await sleep(500);
         await page.getByRole('button', { name: /verify|confirm/i }).click({ timeout: STEP_MS });
         await sleep(500);
@@ -421,6 +436,7 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
       }
       if (state === 'easy_apply' && !usedEasyApply) {
         usedEasyApply = true;
+        currentStep = 'easy_apply_manual'; log(`[LOGIN] ${currentStep}`);
         await clickManualApply(page);
         await sleep(500);
         await page.locator('a.quick-apply-flow__manually--link').first().waitFor({ state: 'hidden', timeout: TRANSITION_MS }).catch(() => { throw new Error('easy_apply_redirect_timeout'); });
@@ -429,6 +445,10 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
       throw new Error(state === 'last_name' ? 'surname_required' : 'unexpected_state');
     }
     throw new Error('unexpected_state');
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.split(/[:\s]/)[0] : 'login_failed';
+    log(`[LOGIN] failed step=${currentStep} reason=${reason} url=${safeUrlTag(page.url())}`);
+    throw error;
   } finally {
     page.off('response', onResponse);
   }

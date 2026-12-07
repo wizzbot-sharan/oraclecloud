@@ -2,6 +2,8 @@ Status: DRAFT
 
 # ADR-044: Use one Supabase database with an isolated test schema
 
+**Status note:** The database-provider choice below is superseded by [ADR-064](ADR-064-aws-postgres-runtime.md). Its one-database and restricted-test-schema intent remains; AWS test-schema isolation still needs proof.
+
 ## Context
 The owner will create and maintain one database and allows selected real client records in local dry runs.
 

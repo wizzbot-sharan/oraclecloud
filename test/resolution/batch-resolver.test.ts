@@ -132,6 +132,76 @@ describe('batch-resolver', () => {
     }
   });
 
+  it('sends only Haiku leftovers and their options to Sonnet before saving the pair', async () => {
+    const calls: Array<{ model: string, questions: Array<{ id: string, options: string[] }> }> = [];
+    const events: Array<{ stage: string, status: string, details?: Record<string, number> }> = [];
+    const mockFetch = vi.fn().mockImplementation(async (_url, init) => {
+      const body = JSON.parse(String(init.body));
+      const match = String(body.messages[0].content).match(/<untrusted_questions>\n([\s\S]*?)\n<\/untrusted_questions>/);
+      const questions = JSON.parse(match?.[1] || '[]') as Array<{ id: string, options: string[] }>;
+      calls.push({ model: body.model, questions });
+      const selected = body.model === 'claude-sonnet-5-5' ? questions : questions.slice(0, 1);
+      return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify({ resolutions: selected.map(q => ({ questionId: q.id, answer: 'Yes', confidence: 0.9, evidence: 'Explicit candidate fact' })) }) }] }) };
+    });
+    const db = { query: vi.fn().mockImplementation(async (sql: string) => {
+      if (sql.includes('FROM public.resume_parsed')) return { rows: [mockSyntheticCandidateData.resumeParsed] };
+      if (sql.includes('FROM public.client_onboarding_details')) return { rows: [mockSyntheticCandidateData.clientProfile] };
+      if (sql.includes('FROM public.reference_metadata')) return { rows: [{ payload: {} }] };
+      if (sql.includes('INSERT INTO public.resolved_answers')) return { rows: [{ id: 'ra-1', status: 'ready' }] };
+      return { rows: [] };
+    }) };
+    vi.stubGlobal('fetch', mockFetch);
+    try {
+      const result = await resolveClientBatch({
+        dbClient: db, applywizzId: 'AWL-TEST-001',
+        jobItems: [{ jobKey: 'job_1', jobUrl: 'https://example.invalid/1', scanMap: makeScanMap('example|1', [
+          { key: 's1:f2', label: 'Question A?', type: 'radio', required: true, options: ['Yes', 'No'] },
+          { key: 's1:f3', label: 'Question B?', type: 'radio', required: true, options: ['Yes', 'No'] },
+        ]) }],
+        aiOptions: { apiKey: 'synthetic-key', model: 'claude-haiku-5-5', fallbackModel: 'claude-sonnet-5-5' },
+        onEvent: async event => { events.push(event); },
+      });
+      expect(calls).toHaveLength(2);
+      expect(calls[0]?.questions).toHaveLength(2);
+      expect(calls[1]?.model).toBe('claude-sonnet-5-5');
+      expect(calls[1]?.questions).toHaveLength(1);
+      expect(calls[1]?.questions[0]?.options).toEqual(['Yes', 'No']);
+      expect(result.results[0]?.tierSummary).toMatchObject({ tier3: 1, sonnet: 1, unresolved: 0 });
+      expect(result.sonnetCalls).toBe(1);
+      expect(events.find(e => e.stage === 'ai_batch')).toMatchObject({ status: 'completed', details: { questions: 2, returned: 1, accepted: 1, unresolved: 1, missing_result: 1 } });
+      expect(events.find(e => e.stage === 'sonnet_batch')).toMatchObject({ status: 'completed', details: { questions: 1, returned: 1, accepted: 1, unresolved: 0 } });
+      expect(JSON.stringify(events.filter(e => e.stage.endsWith('_batch')))).not.toContain('Question A?');
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('records a safe Sonnet HTTP error without marking the batch completed', async () => {
+    const events: Array<{ stage: string, status: string, errorCode?: string, details?: Record<string, number> }> = [];
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ content: [{ type: 'text', text: '{"resolutions":[]}' }] }) })
+      .mockResolvedValueOnce({ ok: false, status: 400 });
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const db = { query: vi.fn().mockImplementation(async (sql: string) => {
+      if (sql.includes('FROM public.resume_parsed')) return { rows: [mockSyntheticCandidateData.resumeParsed] };
+      if (sql.includes('FROM public.client_onboarding_details')) return { rows: [mockSyntheticCandidateData.clientProfile] };
+      if (sql.includes('FROM public.reference_metadata')) return { rows: [{ payload: {} }] };
+      if (sql.includes('INSERT INTO public.resolved_answers')) return { rows: [{ id: 'ra-1', status: 'needs_review' }] };
+      return { rows: [] };
+    }) };
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const result = await resolveClientBatch({
+        dbClient: db, applywizzId: 'AWL-TEST-001',
+        jobItems: [{ jobKey: 'job_1', jobUrl: 'https://example.invalid/1', scanMap: makeScanMap('example|1', [
+          { key: 's1:f2', label: 'Synthetic question?', type: 'radio', required: true, options: ['Yes', 'No'] },
+        ]) }],
+        aiOptions: { apiKey: 'synthetic-key', fallbackModel: 'claude-sonnet-5-5' },
+        onEvent: async event => { events.push(event); },
+      });
+      expect(result.results[0]?.tierSummary.unresolved).toBe(1);
+      expect(events.find(e => e.stage === 'sonnet_batch')).toMatchObject({ status: 'failed', errorCode: 'http_400', details: { questions: 1, accepted: 0, unresolved: 1 } });
+      expect(JSON.stringify(events)).not.toContain('Synthetic question?');
+    } finally { vi.unstubAllGlobals(); errorLog.mockRestore(); }
+  });
+
   it('isolates candidate missing resume_parsed without aborting other clients', async () => {
     const scan1 = makeScanMap('acme|1');
     const mockDb = {

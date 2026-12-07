@@ -2,6 +2,8 @@ Status: DRAFT
 
 # ADR-037: Capture every page and retain until manual deletion
 
+**Status note:** Supabase remains the planned production capture-storage provider. The structured application database is now AWS PostgreSQL per [ADR-064](ADR-064-aws-postgres-runtime.md); this ADR's references to Supabase for structured data are historical.
+
 ## Context
 The owner wants screenshots for every application and currently prefers no automatic expiry.
 

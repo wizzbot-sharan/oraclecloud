@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { resolveWithClaude, buildResolutionPrompt, saveBankUpserts } from '../../src/resolution/ai-resolver.mjs';
+import { resolveWithClaude, resolveWithClaudeFallback, buildResolutionPrompt, saveBankUpserts, STATIC_SYSTEM_PROMPT } from '../../src/resolution/ai-resolver.mjs';
 import { aggregateCandidate } from '../../src/resolution/client-aggregator.mjs';
 import { mockSyntheticCandidateData } from './fixtures/mock-candidate.mjs';
 
@@ -75,7 +75,7 @@ describe('Claude AI Resolver (Tier 3)', () => {
     expect(result.bankUpserts[0]?.fieldType).toBe('multi_select');
   });
 
-  it('accepts answers with confidence > 0.80 and valid options', async () => {
+  it('accepts answers with confidence > 0.70 and valid options', async () => {
     const mockResponse = {
       resolutions: [
         {
@@ -93,7 +93,7 @@ describe('Claude AI Resolver (Tier 3)', () => {
         {
           questionId: 's3:f3',
           answer: 'Top Secret',
-          confidence: 0.60, // <= 0.80 -> must be rejected
+          confidence: 0.60, // <= 0.70 -> must be rejected
           evidence: 'Guessing based on title.'
         }
       ]
@@ -160,7 +160,102 @@ describe('Claude AI Resolver (Tier 3)', () => {
     expect(mockDb.query).toHaveBeenCalledTimes(2);
     const selectSql = (mockDb.query.mock.calls[0] as unknown as string[])[0];
     const insertSql = (mockDb.query.mock.calls[1] as unknown as string[])[0];
-    expect(selectSql).toContain('SELECT id FROM public.question_bank');
+    expect(selectSql).toContain('SELECT id, source FROM public.question_bank');
     expect(insertSql).toContain('INSERT INTO public.question_bank');
+  });
+
+  it('does not infer answers from absent candidate facts and requires evidence above 0.70', async () => {
+    expect(STATIC_SYSTEM_PROMPT).toContain('Missing information is not evidence');
+    expect(STATIC_SYSTEM_PROMPT).not.toContain('default to "No"');
+    const result = await resolveWithClaude(mockQuestions.slice(0, 2), candidate, { mockResponse: { resolutions: [
+      { questionId: 's3:f1', answer: 'No', confidence: 0.70, evidence: 'Fact' },
+      { questionId: 's3:f2', answer: 'Yes', confidence: 0.95, evidence: '' },
+    ] } });
+    expect(result.resolvedAnswers).toHaveLength(0);
+    expect(result.remainingUnresolved).toHaveLength(2);
+  });
+
+  it('rejects choice answers when options are missing and invalid checkbox answers', async () => {
+    const questions = [
+      { key: 'choice', label: 'Choose one', type: 'select', required: true },
+      { key: 'check', label: 'Confirm', type: 'checkbox', required: true },
+    ];
+    const result = await resolveWithClaude(questions, candidate, { mockResponse: { resolutions: [
+      { questionId: 'choice', answer: 'Unlisted', confidence: 0.95, evidence: 'Fact' },
+      { questionId: 'check', answer: 'Maybe', confidence: 0.95, evidence: 'Fact' },
+    ] } });
+    expect(result.resolvedAnswers).toHaveLength(0);
+    expect(result.remainingUnresolved).toHaveLength(2);
+    expect(result.diagnostics.rejected).toMatchObject({ missingOptions: 1, invalidValue: 1 });
+  });
+
+  it('counts model abstentions and validation rejections without storing answer text', async () => {
+    const result = await resolveWithClaude(mockQuestions, candidate, { mockResponse: { resolutions: [
+      { questionId: 's3:f1', answer: null, confidence: 0, evidence: 'No fact' },
+      { questionId: 's3:f2', answer: 'Yes', confidence: 0.69, evidence: 'Fact' },
+      { questionId: 'unknown', answer: 'Secret', confidence: 0.99, evidence: 'Fact' },
+      null,
+    ] } });
+    expect(result.diagnostics).toMatchObject({ requestStatus: 'ok', returned: 4, accepted: 0, unknownQuestionIds: 2,
+      rejected: { noAnswer: 1, lowConfidence: 1, missingResult: 1 } });
+    expect(JSON.stringify(result.diagnostics)).not.toContain('Secret');
+  });
+
+  it('distinguishes HTTP and malformed-response failures', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: false, status: 400, json: async () => ({ error: { type: 'invalid_request_error', message: 'Do not log this message' } }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ content: [{ type: 'text', text: 'not json' }] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => { throw new SyntaxError('synthetic JSON error'); } });
+    const warn = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const http = await resolveWithClaude([mockQuestions[0]], candidate, { apiKey: 'synthetic-key' });
+      const parse = await resolveWithClaude([mockQuestions[0]], candidate, { apiKey: 'synthetic-key' });
+      const apiJson = await resolveWithClaude([mockQuestions[0]], candidate, { apiKey: 'synthetic-key' });
+      expect(http.diagnostics).toMatchObject({ requestStatus: 'http_error', httpStatus: 400, apiErrorType: 'invalid_request_error', accepted: 0 });
+      expect(JSON.stringify(http.diagnostics)).not.toContain('Do not log this message');
+      expect(parse.diagnostics).toMatchObject({ requestStatus: 'invalid_json', accepted: 0 });
+      expect(apiJson.diagnostics).toMatchObject({ requestStatus: 'invalid_api_json', accepted: 0 });
+      expect(http.remainingUnresolved).toHaveLength(1);
+      expect(parse.remainingUnresolved).toHaveLength(1);
+      expect(apiJson.remainingUnresolved).toHaveLength(1);
+    } finally { vi.unstubAllGlobals(); warn.mockRestore(); }
+  });
+
+  it('sends only Haiku leftovers to Sonnet with choices and repeatable context', async () => {
+    const questions = [mockQuestions[0], { ...mockQuestions[1], entryContext: 'Example Employer' }];
+    const result = await resolveWithClaudeFallback(questions, candidate, {
+      mockResponse: { resolutions: [{ questionId: 's3:f1', answer: 'No', confidence: 0.9, evidence: 'Explicit fact' }] },
+      fallbackModel: 'claude-sonnet-5-5',
+      fallbackMockResponse: { resolutions: [{ questionId: 's3:f2', answer: 'Yes', confidence: 0.9, evidence: 'Explicit fact' }] },
+    });
+    expect(result.haiku.resolvedAnswers).toHaveLength(1);
+    expect(result.sonnet.resolvedAnswers).toHaveLength(1);
+    expect(result.sonnet.bankUpserts[0]?.questionLabel).toBe('Example Employer :: Are you willing to travel domestically up to 25%?');
+    const prompt = buildResolutionPrompt(result.haiku.remainingUnresolved, candidate);
+    expect(prompt).toContain('Example Employer');
+    expect(prompt).toContain('"options": [');
+    expect(prompt).toContain('"Yes"');
+    expect(prompt).toContain('"No"');
+    expect(prompt).not.toContain('Do you currently have an active Security Clearance?');
+  });
+
+  it('preserves a manual question-bank correction against AI upserts', async () => {
+    const db = { query: vi.fn().mockResolvedValue({ rows: [{ id: 'manual-1', source: 'manual' }] }) };
+    expect(await saveBankUpserts(db, [{ applywizzId: 'AWL-TEST-001', questionLabel: 'Question', value: 'Yes', source: 'ai', confidence: 0.9 }])).toBe(0);
+    expect(db.query).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips Sonnet when Haiku resolves everything and keeps leftovers on Sonnet failure', async () => {
+    const create = vi.fn()
+      .mockResolvedValueOnce({ content: [{ type: 'text', text: JSON.stringify({ resolutions: [{ questionId: 's3:f1', answer: 'No', confidence: 0.9, evidence: 'Explicit fact' }] }) }] })
+      .mockResolvedValueOnce({ content: [{ type: 'text', text: '{"resolutions":[]}' }] })
+      .mockRejectedValueOnce(new Error('synthetic failure'));
+    const options = { client: { messages: { create } }, fallbackModel: 'claude-sonnet-5-5' };
+    const complete = await resolveWithClaudeFallback([mockQuestions[0]], candidate, options);
+    expect(complete.sonnet.remainingUnresolved).toHaveLength(0);
+    expect(create).toHaveBeenCalledTimes(1);
+    const failed = await resolveWithClaudeFallback([mockQuestions[0]], candidate, options);
+    expect(failed.sonnet.remainingUnresolved).toHaveLength(1);
+    expect(create).toHaveBeenCalledTimes(3);
   });
 });

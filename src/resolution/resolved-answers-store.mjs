@@ -11,6 +11,52 @@ export function computeScanDigest(scanMap) {
   return createHash('sha256').update(JSON.stringify(scanMap || {})).digest('hex');
 }
 
+/** @param {any[]} answers */
+export function computeAnswersDigest(answers) {
+  const stableJson = JSON.stringify(answers || [], (_key, value) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
+      : value);
+  return createHash('sha256').update(stableJson).digest('hex');
+}
+
+/** Lists all linked client–job pairs, including those without a scan or answer set.
+ * @param {any} dbClient
+ */
+export async function listLinkedPairWorkspace(dbClient) {
+  const result = await dbClient.query(`
+    SELECT DISTINCT ON (LOWER(oj.applywizz_id), oj.job_key)
+      oj.applywizz_id, oj.job_key, COALESCE(j.job_url, oj.job_url) AS job_url,
+      ft.scan_metadata, ra.id AS resolved_answer_id, ra.status AS resolution_status,
+      ra.answers, ra.unresolved_questions, ra.scan_digest, ra.reviewed_at,
+      ra.reviewed_scan_digest, ra.reviewed_answers_digest,
+      fri.status AS last_fill_status, fri.error_code AS last_fill_error
+    FROM public.oracle_jobs oj
+    LEFT JOIN public.jobs j ON j.job_key = oj.job_key
+    LEFT JOIN public.form_templates ft ON ft.job_key = oj.job_key
+    LEFT JOIN public.resolved_answers ra ON ra.job_key = oj.job_key AND LOWER(ra.applywizz_id) = LOWER(oj.applywizz_id)
+    LEFT JOIN LATERAL (
+      SELECT status, error_code FROM public.fill_run_items
+      WHERE job_key = oj.job_key AND LOWER(applywizz_id) = LOWER(oj.applywizz_id)
+      ORDER BY finished_at DESC LIMIT 1
+    ) fri ON TRUE
+    WHERE oj.applywizz_id IS NOT NULL AND oj.job_key IS NOT NULL
+    ORDER BY LOWER(oj.applywizz_id), oj.job_key
+  `);
+  return result.rows.map((/** @type {any} */ row) => {
+    const stale = Boolean(row.scan_metadata && row.scan_digest && computeScanDigest(row.scan_metadata) !== row.scan_digest);
+    const reviewed = Boolean(row.reviewed_at && !stale && row.reviewed_scan_digest === row.scan_digest && row.reviewed_answers_digest === computeAnswersDigest(row.answers));
+    return {
+      applywizzId: row.applywizz_id, jobKey: row.job_key, jobUrl: row.job_url,
+      resolvedAnswerId: row.resolved_answer_id,
+      status: !row.scan_metadata ? 'unscanned' : !row.resolved_answer_id ? 'unresolved' : stale ? 'stale' : row.resolution_status,
+      resolvedCount: row.answers?.length || 0,
+      unresolvedCount: row.unresolved_questions?.length || 0, reviewed,
+      lastFillStatus: row.last_fill_status || null, lastFillError: row.last_fill_error || null,
+    };
+  });
+}
+
 /**
  * Indexes all fields in a FormMap by `questionKey`.
  * @param {any} scanMap
@@ -36,6 +82,23 @@ function indexScanFields(scanMap) {
   return map;
 }
 
+/** Uses the employer or school answer to identify one repeatable entry across forms.
+ * @param {any} scanMap
+ * @param {any[]} answers
+ * @param {string | undefined} entryKey
+ */
+function findEntryAnchor(scanMap, answers, entryKey) {
+  if (!entryKey) return null;
+  for (const section of scanMap?.sections || []) {
+    for (const group of section.repeatableGroups || []) {
+      const anchor = (group.subFields || []).find((/** @type {any} */ field) => /^(employer|company|school|university|institution)( name)?$/i.test(String(field.label || '').replace(/\*$/, '').trim()));
+      const value = answers.find((/** @type {any} */ answer) => answer.entryKey === entryKey && answer.questionKey === anchor?.key)?.value;
+      if (typeof value === 'string' && value.trim()) return value.trim();
+    }
+  }
+  return entryKey;
+}
+
 /**
  * Checks whether an answer value is non-empty.
  * @param {any} val
@@ -47,6 +110,20 @@ function hasAnswerValue(val) {
   if (Array.isArray(val)) return val.length > 0;
   if (typeof val === 'object') return Object.values(val).some(v => v !== null && v !== undefined && String(v).trim().length > 0);
   return true;
+}
+
+/** @param {any} answer @param {{field:any,repeater:boolean}} def */
+function validateEditedAnswer(answer, def) {
+  if (Boolean(answer.entryKey) !== def.repeater) throw new Error('invalid_entry_key');
+  if (answer.entryKey && !/^[A-Za-z0-9_-]{1,64}$/.test(answer.entryKey)) throw new Error('invalid_entry_key');
+  const field = def.field;
+  const value = answer.value;
+  const options = Array.isArray(field.options) ? field.options : [];
+  const dynamic = field.type === 'select' && options.length >= 500;
+  const multi = field.type === 'checkbox_group' || (field.type === 'select' && field.multiple);
+  if (multi && (!Array.isArray(value) || !value.length || new Set(value).size !== value.length || value.some(item => typeof item !== 'string' || (!dynamic && options.length && !options.includes(item))))) throw new Error('invalid_choice');
+  if (['radio', 'radio_pills', 'select'].includes(field.type) && !multi && (typeof value !== 'string' || !value.trim() || (!dynamic && options.length && !options.includes(value)))) throw new Error('invalid_choice');
+  if (field.type === 'checkbox' && typeof value !== 'boolean') throw new Error('invalid_answer_value');
 }
 
 /**
@@ -81,6 +158,9 @@ export async function upsertResolvedAnswers(dbClient, record) {
       unresolved_questions = EXCLUDED.unresolved_questions,
       tier_summary = EXCLUDED.tier_summary,
       status = EXCLUDED.status,
+      reviewed_at = NULL,
+      reviewed_scan_digest = NULL,
+      reviewed_answers_digest = NULL,
       updated_at = now()
     RETURNING id, status
   `, [
@@ -179,6 +259,8 @@ export async function getResolvedAnswerSet(dbClient, id) {
     unresolved_questions: Array.isArray(row.unresolved_questions) ? row.unresolved_questions : [],
     tier_summary: row.tier_summary || {},
     status: row.status,
+    reviewed_at: row.reviewed_at,
+    reviewed: Boolean(row.reviewed_at && !stale && row.reviewed_scan_digest === row.scan_digest && row.reviewed_answers_digest === computeAnswersDigest(row.answers)),
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
@@ -204,8 +286,12 @@ export async function updateResolvedAnswerSetInPlace(dbClient, { id, answers }) 
   if (!id) throw new Error('resolved_answer_id_required');
   if (!Array.isArray(answers)) throw new Error('invalid_answers');
 
-  const existing = await getResolvedAnswerSet(dbClient, id);
+  const tx = typeof dbClient.connect === 'function' ? await dbClient.connect() : dbClient;
+  try {
+  await tx.query('BEGIN');
+  const existing = await getResolvedAnswerSet(tx, id);
   if (!existing) throw new Error('resolved_answer_not_found');
+  if (existing.stale) throw new Error('stale_scan_digest');
 
   const { record, scanMap } = existing;
   const fieldIndex = indexScanFields(scanMap);
@@ -220,6 +306,7 @@ export async function updateResolvedAnswerSetInPlace(dbClient, { id, answers }) 
   const cleanedAnswers = [];
   /** @type {Set<string>} */
   const answeredKeys = new Set();
+  const seenAnswers = new Set();
   /** @type {any[]} */
   const bankUpserts = [];
 
@@ -229,27 +316,36 @@ export async function updateResolvedAnswerSetInPlace(dbClient, { id, answers }) 
     if (fieldIndex.size > 0 && !def) {
       throw new Error(`unknown_question: ${ans.questionKey}`);
     }
+    if (def) validateEditedAnswer(ans, def);
+    const identity = `${ans.entryKey || ''}:${ans.questionKey}`;
+    if (seenAnswers.has(identity)) throw new Error('duplicate_answer');
+    seenAnswers.add(identity);
 
     const normalized = ans.entryKey
-      ? { questionKey: ans.questionKey, entryKey: ans.entryKey, value: ans.value }
+      ? { questionKey: ans.questionKey, entryKey: ans.entryKey, ...(ans.entryContext ? { entryContext: ans.entryContext } : {}), value: ans.value }
       : { questionKey: ans.questionKey, value: ans.value };
     cleanedAnswers.push(normalized);
 
-    const identity = `${ans.entryKey || ''}:${ans.questionKey}`;
     answeredKeys.add(ans.questionKey);
     answeredKeys.add(identity);
 
     const prevVal = previousByIdentity.get(identity);
     const changed = JSON.stringify(prevVal) !== JSON.stringify(ans.value);
 
-    if (changed && def && !def.repeater && def.field?.label) {
+    if (changed && def && def.field?.label && def.field.type !== 'file') {
       const f = def.field;
       const val = ans.value;
+      const entryAnchor = def.repeater
+        ? ans.entryContext || (record.unresolved_questions || []).find((/** @type {any} */ q) => q.entryKey === ans.entryKey && q.entryContext)?.entryContext
+          || findEntryAnchor(scanMap, answers, ans.entryKey)
+        : null;
       bankUpserts.push({
         applywizzId: record.applywizz_id,
-        questionLabel: f.label,
+        questionLabel: entryAnchor ? `${entryAnchor} :: ${f.label}` : f.label,
         fieldType: f.multiple ? 'multi_select' : f.type,
-        value: Array.isArray(val)
+        value: val && typeof val === 'object' && !Array.isArray(val)
+          ? JSON.stringify(val)
+          : Array.isArray(val)
           ? JSON.stringify(val)
           : (typeof val === 'boolean' ? (val ? 'Yes' : 'No') : String(val)),
         source: 'manual',
@@ -258,7 +354,20 @@ export async function updateResolvedAnswerSetInPlace(dbClient, { id, answers }) 
     }
   }
 
-  const remainingUnresolved = (record.unresolved_questions || []).filter((/** @type {any} */ q) => {
+  const requiredCandidates = [...(record.unresolved_questions || [])];
+  for (const previous of record.answers || []) {
+    const def = fieldIndex.get(previous.questionKey);
+    if (def?.field?.required === true && !requiredCandidates.some(q => (q.key || q.questionKey) === previous.questionKey && (q.entryKey || '') === (previous.entryKey || ''))) {
+      requiredCandidates.push({ ...def.field, entryKey: previous.entryKey });
+    }
+  }
+  for (const section of scanMap?.sections || []) for (const group of section.repeatableGroups || []) {
+    const entryKeys = new Set(cleanedAnswers.filter(ans => ans.entryKey && group.subFields?.some((/** @type {any} */ f) => f.key === ans.questionKey)).map(ans => ans.entryKey));
+    for (const entryKey of entryKeys) for (const field of group.subFields || []) {
+      if (field.required === true && !requiredCandidates.some(q => (q.key || q.questionKey) === field.key && q.entryKey === entryKey)) requiredCandidates.push({ ...field, entryKey });
+    }
+  }
+  const remainingUnresolved = requiredCandidates.filter((/** @type {any} */ q) => {
     const key = q?.key || q?.questionKey;
     if (!key) return false;
     const identity = `${q.entryKey || ''}:${key}`;
@@ -266,13 +375,16 @@ export async function updateResolvedAnswerSetInPlace(dbClient, { id, answers }) 
   });
 
   const nextStatus = remainingUnresolved.length > 0 ? 'needs_review' : 'ready';
-  const bankUpsertsCount = await saveBankUpserts(dbClient, bankUpserts);
+  const bankUpsertsCount = await saveBankUpserts(tx, bankUpserts);
 
-  const updated = await dbClient.query(`
+  const updated = await tx.query(`
     UPDATE public.resolved_answers
     SET answers = $2,
         unresolved_questions = $3,
         status = $4,
+        reviewed_at = CASE WHEN $5 THEN now() ELSE NULL END,
+        reviewed_scan_digest = CASE WHEN $5 THEN scan_digest ELSE NULL END,
+        reviewed_answers_digest = CASE WHEN $5 THEN $6 ELSE NULL END,
         updated_at = now()
     WHERE id = $1
     RETURNING *
@@ -281,10 +393,20 @@ export async function updateResolvedAnswerSetInPlace(dbClient, { id, answers }) 
     JSON.stringify(cleanedAnswers),
     JSON.stringify(remainingUnresolved),
     nextStatus,
+    remainingUnresolved.length === 0,
+    computeAnswersDigest(cleanedAnswers),
   ]);
+
+  await tx.query('COMMIT');
 
   return {
     record: updated.rows[0],
     bankUpsertsCount,
   };
+  } catch (error) {
+    await tx.query('ROLLBACK');
+    throw error;
+  } finally {
+    if (tx !== dbClient) tx.release();
+  }
 }

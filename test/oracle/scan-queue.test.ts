@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { interleaveByTenant, isTenantBlockError, runScanQueue } from '../../src/oracle/scan-queue.mjs';
+import { interleaveByTenant, isTenantBlockError, isOracleServiceError, runScanQueue } from '../../src/oracle/scan-queue.mjs';
 
 /**
  * Creates a deterministic virtual clock + sleep pair for fast queue unit tests.
@@ -68,6 +68,25 @@ describe('scan-queue', () => {
     expect(isTenantBlockError(new Error('HTTP 429 Too Many Requests'))).toBe(true);
     expect(isTenantBlockError(new Error('HTTP 403 Forbidden'))).toBe(true);
     expect(isTenantBlockError(new Error('unknown_otp_layout'))).toBe(false);
+  });
+
+  it('limits the global pause classifier to service errors', () => {
+    for (const message of ['oracle_service_error', 'HTTP 403', 'HTTP 429', 'W4S-101']) expect(isOracleServiceError(new Error(message))).toBe(true);
+    for (const message of ['captcha_detected', 'blocked', 'unknown_state', 'HTTP 500']) expect(isOracleServiceError(new Error(message))).toBe(false);
+  });
+
+  it('pauses new claims across tenants for 120 seconds after a service error', async () => {
+    const clock = createVirtualClock();
+    const starts: number[] = [];
+    const pauses: number[] = [];
+    await runScanQueue({
+      jobs: [{ jobKey: 'job_1', jobUrl: 'https://a.example/1', tenantHost: 'a.example' }, { jobKey: 'job_2', jobUrl: 'https://b.example/2', tenantHost: 'b.example' }],
+      accounts: [{ index: 0, email: 'synthetic@example.test' }],
+      scanJobFn: async () => { starts.push(clock.now()); if (starts.length === 1) throw new Error('oracle_service_error'); },
+      options: { now: clock.now, sleep: clock.sleep, staggerMs: 0, tenantBufferMs: 0, accountCooldownMs: 0, jobTimeoutMs: 300_000, onServiceErrorPause: info => pauses.push(info.pauseMs) },
+    });
+    expect(starts).toEqual([0, 120_000]);
+    expect(pauses).toEqual([120_000]);
   });
 
   it('staggers 3 workers at 0s, 10s, 20s and assigns dedicated accounts', async () => {

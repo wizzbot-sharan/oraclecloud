@@ -25,7 +25,7 @@ async function removeInvalidRepeaterPlaceholders(page) {
       const isPlaceholder = await tile.evaluate(el => {
         const text = (el.textContent || '').trim().replace(/\s+/g, ' ');
         const invalidAttr = el.getAttribute('data-profile-item-invalid') === 'true';
-        return /\bunnamed\s+(major|job title)\b/i.test(text) || (invalidAttr && /fields\s+to\s+fix/i.test(text));
+        return invalidAttr && (/\bunnamed\s+(major|job title)\b/i.test(text) || /fields\s+to\s+fix/i.test(text));
       }).catch(() => false);
       if (!isPlaceholder) continue;
       const removeBtn = tile.locator('button[aria-label*="remove" i], button[aria-label*="delete" i], button.remove-btn, button.delete-btn, [role="button"][aria-label*="remove" i], [role="button"][aria-label*="delete" i], button').filter({ visible: true }).last();
@@ -58,6 +58,43 @@ async function locateRepeaterTrigger(page, group) {
 }
 
 const REPEATER_CARD_SELECTOR = '[data-profile-item-tile="true"], .beautiful-timeline-item, .profile-item-summary, .apply-flow-profile-item, .profile-item-view, [data-qa*="profile-item"], .profile-items > *, .profile-item-list > *';
+
+/** @param {any} group @returns {'experience' | 'education' | null} */
+function historyKind(group) {
+  const name = String(group.entityName || group.triggerButtonText || '');
+  return /experience/i.test(name) ? 'experience' : /education/i.test(name) ? 'education' : null;
+}
+
+/** Detect an existing tile without relying on its displayed answer text.
+ * @param {import('playwright').Locator} trigger
+ * @param {'experience' | 'education'} kind
+ */
+async function hasExistingHistoryTile(trigger, kind) {
+  return trigger.evaluate((btn, args) => {
+    const scope = btn.closest('.apply-flow-block, [role="region"], section') || document.querySelector('main') || document.body;
+    const buttons = Array.from(scope.querySelectorAll('button')).map(node => (node.textContent || '').trim());
+    const shared = buttons.some(text => /add experience/i.test(text)) && buttons.some(text => /add education/i.test(text));
+    let untypedTile = false;
+    for (const tile of scope.querySelectorAll(args.cardSelector)) {
+      const rect = tile.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0 || tile.contains(btn) || tile.querySelector('.profile-item-content, .standard-apply-flow-timeline-form')) continue;
+      if (!shared) return true;
+      let classes = '';
+      /** @type {Element | null} */
+      let node = tile;
+      while (node && node !== scope) {
+        classes += ` ${node.className || ''}`;
+        node = node.parentElement;
+      }
+      const experience = /experienc/i.test(classes);
+      const education = /educat/i.test(classes);
+      if (experience === education) { untypedTile = true; continue; }
+      if (args.kind === 'experience' ? experience : education) return true;
+    }
+    if (untypedTile) throw new Error('fill_repeater_tile_ambiguous');
+    return false;
+  }, { kind, cardSelector: REPEATER_CARD_SELECTOR });
+}
 
 /**
  * Extracts normalized visible summary-card texts for a repeatable group scoped to its block/heading.
@@ -343,10 +380,16 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
     entriesByGroup.get(groupKey).push({ entryId, entry });
   }
   const pendingEntries = new Map();
+  const skippedHistoryKeys = [];
   for (const groupEntries of entriesByGroup.values()) {
     const group = groupEntries[0]?.entry?.group;
     if (!group) continue;
     const trigger = await locateRepeaterTrigger(page, group);
+    const kind = historyKind(group);
+    if (kind && await hasExistingHistoryTile(trigger, kind)) {
+      for (const { entry } of groupEntries) for (const answer of entry.answers) skippedHistoryKeys.push(answer.questionKey);
+      continue;
+    }
     const existingCards = await extractExistingRepeaterCards(trigger, group.context?.heading);
     for (const { entryId, entry } of groupEntries) {
       if (isRepeaterEntryPrefilled(existingCards, entry)) {
@@ -552,5 +595,5 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
   const knownFields = [...reviewedSection.fields, ...(reviewedSection.conditionalBranches || []).flatMap((/** @type {any} */ branch) => branch.revealedFields || [])];
   const finalMatch = matchFormMaps({ schemaVersion: 2, sections: [{ key: reviewedSection.key, sectionTitle, fields: knownFields }] }, { schemaVersion: 2, sections: [{ key: 'live', sectionTitle, fields: finalFields }] });
   const linkKeys = new Set(linkEntries.length ? finalFields.filter(field => /^siteLink-\d+$/.test(field.name || '')).map(field => field.key) : []);
-  return { filledKeys, prefilledKeys, unmappedLive: finalMatch.issues.filter(issue => issue.code === 'unexpected' && !linkKeys.has(issue.liveKey)).map(issue => issue.liveKey), skippedKeys: knownFields.filter((/** @type {any} */ field) => !approvedAnswers.some(answer => answer.questionKey === field.key)).map((/** @type {any} */ field) => field.key) };
+  return { filledKeys, prefilledKeys, unmappedLive: finalMatch.issues.filter(issue => issue.code === 'unexpected' && !linkKeys.has(issue.liveKey)).map(issue => issue.liveKey), skippedKeys: [...skippedHistoryKeys, ...knownFields.filter((/** @type {any} */ field) => !approvedAnswers.some(answer => answer.questionKey === field.key)).map((/** @type {any} */ field) => field.key)] };
 }

@@ -2,6 +2,7 @@
 /* global document, AbortController */
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { startPipelineRun, appendPipelineEvent, finishPipelineRun, failPipelineRunIfRunning } from '../src/dashboard/pipeline-activity.mjs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline/promises';
@@ -18,6 +19,11 @@ import {
   createFillRun,
   recordFillRunItem,
   finishFillRun,
+  createSubmissionAttempt,
+  markSubmissionClicked,
+  finishSubmissionAttempt,
+  safeSubmissionUrl,
+  assertNoSubmissionAttempt,
 } from '../src/oracle/fill-db.mjs';
 import { interleaveByClientAndTenant, runFillQueue } from '../src/oracle/fill-queue.mjs';
 
@@ -42,6 +48,8 @@ export function parseFillCliArgs(args) {
   const clientId = flagValue('--client');
   const jobKey = flagValue('--job-key');
   const range = flagValue('--range');
+  const submit = args.includes('--submit');
+  const dashboardRunId = flagValue('--dashboard-run-id');
   const workersRaw = flagValue('--workers');
 
   /** @type {'answer_set' | 'client_job' | 'range' | null} */
@@ -53,6 +61,11 @@ export function parseFillCliArgs(args) {
   if (!mode) {
     throw new Error('usage_fill_target_required');
   }
+  const dryFill = process.env.DRY_FILL !== 'false';
+  if (submit && dryFill) throw new Error('submission_disabled_by_dry_fill');
+  if (!dryFill && (!submit || mode !== 'client_job')) throw new Error('live_submission_requires_single_pair');
+  if (dashboardRunId && !/^[0-9a-f-]{36}$/i.test(dashboardRunId)) throw new Error('invalid_dashboard_run_id');
+  if (dashboardRunId && !submit) throw new Error('dashboard_run_id_requires_submit');
 
   const defaultWorkers = mode === 'range' ? 3 : 1;
   const parsedWorkers = workersRaw ? Number.parseInt(workersRaw, 10) : defaultWorkers;
@@ -69,20 +82,22 @@ export function parseFillCliArgs(args) {
     headed: args.includes('--headed'),
     force: args.includes('--force'),
     dryRun: args.includes('--dry-run'),
+    submit,
+    dashboardRunId,
   };
 }
 
-/** Fill known pages and stop at the visible Submit control. Never clicks Submit.
+/** Fill known pages and stop at Submit unless explicitly enabled for one approved pair.
  * @param {import('playwright').Page} page
  * @param {any} scanMap
  * @param {any} answerSet
  * @param {{resolveFile:(ref:string)=>Promise<any>,saveCapture:(page:import('playwright').Page)=>Promise<string>}} store
- * @param {{sectionWaitMs?:number,humanPace?:boolean}} [options]
+ * @param {{sectionWaitMs?:number,humanPace?:boolean,submit?:boolean,wait?:(ms:number)=>Promise<void>,shouldAbort?:()=>boolean,onSubmissionStarted?:(event:{captureRef:string|null})=>Promise<string>,onSubmissionClicked?:(event:{resultUrl:string},attemptId:string)=>Promise<void>,onSubmissionFinished?:(event:{outcome:'success'|'failed'|'unknown',resultUrl:string,reasonCode:string|null,captureRef:string|null},attemptId:string)=>Promise<void>}} [options]
  */
 export async function runDryRunOnPage(page, scanMap, answerSet, store, options = {}) {
   const sectionWaitMs = options.sectionWaitMs ?? 800;
   const humanPace = Boolean(options.humanPace);
-  /** @type {{answerSetId:string, postingKey:string, status:string, sections:any[], error:string|null}} */
+  /** @type {{answerSetId:string, postingKey:string, status:string, sections:any[], error:string|null, submission?:{outcome:string,clickedAt:string|null,resultUrl:string,reasonCode:string|null,capture:string|null}}} */
   const report = { answerSetId: answerSet.answerSetId, postingKey: answerSet.postingKey, status: 'started', sections: [], error: null };
   for (const [index, section] of scanMap.sections.entries()) {
     /** @type {{key:string, filledKeys:string[], prefilledKeys:string[], skippedKeys:string[], unmappedLive:string[], capture:string|null, status:string, failure?:{questionKey:string,controlType:string,stage:string,completedKeys:string[]}}} */
@@ -102,8 +117,75 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
       sectionReport.capture = await store.saveCapture(page);
       const submit = page.getByRole('button', { name: /^submit( application)?$/i }).filter({ visible: true });
       if (await submit.count()) {
+        const onSubmissionStarted = options.onSubmissionStarted;
+        const onSubmissionClicked = options.onSubmissionClicked;
+        const onSubmissionFinished = options.onSubmissionFinished;
+        if (options.submit && process.env.DRY_FILL === 'false') {
+          if (index !== scanMap.sections.length - 1 || await submit.count() !== 1 || !await submit.first().isEnabled()) {
+            sectionReport.status = 'blocked';
+            report.status = 'blocked';
+            report.error = 'submission_form_mismatch';
+            sectionReport.capture = sectionReport.capture || await store.saveCapture(page).catch(() => null);
+            break;
+          }
+          if (!onSubmissionStarted || !onSubmissionClicked || !onSubmissionFinished) {
+            sectionReport.status = 'blocked';
+            report.status = 'blocked';
+            report.error = 'submission_log_unavailable';
+            sectionReport.capture = sectionReport.capture || await store.saveCapture(page).catch(() => null);
+            break;
+          }
+        }
         sectionReport.status = 'submit_visible';
         report.status = 'submit_visible';
+        if (options.submit && process.env.DRY_FILL === 'false') {
+          report.submission = { outcome: 'unknown', clickedAt: null, resultUrl: safeSubmissionUrl(page.url()), reasonCode: null, capture: null };
+          let clickAttempted = false;
+          let attemptId = '';
+          try {
+            attemptId = await onSubmissionStarted?.({ captureRef: sectionReport.capture }) || '';
+            if (!attemptId) throw new Error('submission_log_unavailable');
+            if (options.shouldAbort?.()) throw new Error('submission_aborted_before_click');
+            await (options.wait ? options.wait(5000) : page.waitForTimeout(5000));
+            if (options.shouldAbort?.()) throw new Error('submission_aborted_before_click');
+            if (await submit.count() !== 1 || !await submit.first().isEnabled()) throw new Error('submit_control_changed_before_click');
+            clickAttempted = true;
+            await submit.first().click({ timeout: 10000 });
+            report.submission.clickedAt = new Date().toISOString();
+            await onSubmissionClicked?.({ resultUrl: safeSubmissionUrl(page.url()) }, attemptId);
+            await (options.wait ? options.wait(10000) : page.waitForTimeout(10000));
+            report.submission.resultUrl = safeSubmissionUrl(page.url());
+            report.submission.capture = await store.saveCapture(page);
+            if (await page.getByText(/unable to submit|could not submit|application cannot be submitted|please correct the following/i).first().isVisible().catch(() => false)) {
+              report.submission.outcome = 'failed'; report.submission.reasonCode = 'oracle_submission_rejected'; report.status = 'submission_failed';
+            } else if (await page.getByText(/application (has been )?submitted(?: successfully)?|thank you for applying/i).first().isVisible().catch(() => false)) {
+              report.submission.outcome = 'confirmed'; report.status = 'submitted_confirmed';
+            } else { report.submission.reasonCode = 'confirmation_not_detected'; report.status = 'submission_unknown'; }
+          } catch (error) {
+            const safeCode = error instanceof Error && /^[a-z_]+$/.test(error.message) ? error.message : 'submit_control_changed_before_click';
+            report.submission.reasonCode = clickAttempted ? 'submission_result_unknown' : attemptId ? safeCode : 'submission_not_started';
+            report.status = clickAttempted || attemptId ? 'submission_unknown' : 'blocked';
+            if (!clickAttempted && !attemptId) report.error = 'submission_not_started';
+            report.submission.resultUrl = safeSubmissionUrl(page.url());
+            report.submission.capture = await store.saveCapture(page).catch(() => null);
+          } finally {
+            if (attemptId) {
+              const outcome = report.submission.outcome === 'confirmed' ? 'success' : report.submission.outcome;
+              try {
+                await onSubmissionFinished?.({
+                  outcome: outcome === 'failed' ? 'failed' : outcome === 'success' ? 'success' : 'unknown',
+                  resultUrl: report.submission.resultUrl,
+                  reasonCode: report.submission.reasonCode,
+                  captureRef: report.submission.capture,
+                }, attemptId);
+              } catch {
+                report.submission.outcome = 'unknown';
+                report.submission.reasonCode = 'submission_outcome_log_failed';
+                report.status = 'submission_unknown';
+              }
+            }
+          }
+        }
         break;
       }
       if (index === scanMap.sections.length - 1) throw new Error('scan_ended_before_submit');
@@ -149,7 +231,7 @@ async function defaultLookupClient(applywizzId, env) {
   const dbUrl = env.DATABASE_URL;
   if (!dbUrl) throw new Error('missing_database_url');
   let Client;
-  try { Client = createRequire(process.cwd())('pg').Client; }
+  try { Client = createRequire(process.cwd() + '/package.json')('pg').Client; }
   catch { Client = createRequire('/tmp/db-inspect/')('pg').Client; }
   const client = new Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
   await client.connect();
@@ -215,7 +297,7 @@ export async function prepareFileAnswers(answers, storeDirectory, fetchImpl) {
  * @param {import('../src/oracle/fill-db.mjs').FillQueueItem} item
  * @param {number} workerIndex
  * @param {AbortSignal | undefined} signal
- * @param {{ headed: boolean, store: ReturnType<typeof createTestAnswerStore>, pool: any }} ctx
+ * @param {{ headed: boolean, store: ReturnType<typeof createTestAnswerStore>, pool: any, runId:string, submit?: boolean, submissionAttemptId?:string }} ctx
  */
 async function fillDbItem(item, workerIndex, signal, ctx) {
   const tag = `[W${workerIndex + 1}][${item.jobKey}/${item.applywizzId}]`;
@@ -227,7 +309,9 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
   signal?.addEventListener('abort', onAbort, { once: true });
 
   try {
+    await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: 'login', status: 'started' });
     await loginPhase({ page, url: item.jobUrl, email: item.email, surname: item.surname });
+    await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: 'login', status: 'completed' });
     await page.waitForURL(/\/apply\/(section\/\d+|email)/, { timeout: 30000 }).catch(() => {});
     await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(20000);
@@ -242,8 +326,34 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
         answers: preparedAnswers,
       },
       ctx.store,
-      { sectionWaitMs: 5000, humanPace: true }
+      {
+        sectionWaitMs: 5000,
+        humanPace: true,
+        submit: Boolean(ctx.submit),
+        shouldAbort: () => Boolean(signal?.aborted),
+        onSubmissionStarted: async ({ captureRef }) => {
+          ctx.submissionAttemptId = await createSubmissionAttempt(ctx.pool, {
+            runId: ctx.runId,
+            resolvedAnswerId: item.resolvedAnswerId,
+            expectedScanDigest: item.scanDigest,
+            expectedAnswersDigest: item.answersDigest,
+            jobKey: item.jobKey,
+            applywizzId: item.applywizzId,
+            postingUrl: item.jobUrl,
+            captureRef,
+          });
+          return ctx.submissionAttemptId;
+        },
+        onSubmissionClicked: async ({ resultUrl }) => {
+          if (ctx.submissionAttemptId) await markSubmissionClicked(ctx.pool, ctx.submissionAttemptId, { resultUrl });
+        },
+        onSubmissionFinished: async result => {
+          if (ctx.submissionAttemptId) await finishSubmissionAttempt(ctx.pool, ctx.submissionAttemptId, result);
+        },
+      }
     );
+    for (const section of report.sections) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: `section:${section.key}`, status: section.status, errorCode: section.failure?.stage, details: { filled: section.filledKeys.length, skipped: section.skippedKeys.length, capture: section.capture } });
+    if (report.submission) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: 'submission', status: report.status, errorCode: report.submission.reasonCode || undefined, details: { capture: report.submission.capture } });
 
     const reportFile = await ctx.store.saveReport({ ...report, jobKey: item.jobKey, applywizzId: item.applywizzId });
     const reportPath = join(ctx.store.directory, 'reports', reportFile);
@@ -255,11 +365,12 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
     const unmappedCount = report.sections.reduce((acc, s) => acc + (s.unmappedLive?.length || 0), 0);
     const failedSection = report.sections.find(s => s.status === 'blocked');
 
-    await updateResolvedAnswerStatus(ctx.pool, item.resolvedAnswerId, report.status === 'submit_visible' ? 'filled' : 'blocked');
+    const reachedSubmit = ['submit_visible', 'submitted_confirmed', 'submission_failed', 'submission_unknown'].includes(report.status);
+    await updateResolvedAnswerStatus(ctx.pool, item.resolvedAnswerId, reachedSubmit ? 'filled' : 'blocked');
 
     console.log(`${tag} ${report.status}${report.error ? ` (${report.error})` : ''} | filled=${filledCount}, prefilled=${prefilledCount}, skipped=${skippedCount}, unmapped=${unmappedCount}`);
     return {
-      status: report.status === 'submit_visible' ? 'submit_visible' : 'blocked',
+      status: report.status,
       filledCount,
       prefilledCount,
       skippedCount,
@@ -268,6 +379,9 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
       failingStage: failedSection?.failure?.stage ?? null,
       errorCode: report.error ?? null,
       errorMessage: report.error ?? null,
+      submissionUrl: report.submission?.resultUrl ?? null,
+      submissionReason: report.submission?.reasonCode ?? null,
+      submissionOutcome: report.submission?.reasonCode === 'submission_not_started' ? null : report.submission?.outcome === 'confirmed' ? 'success' : report.submission?.outcome ?? null,
       reportPath,
       capturesDir,
       sections: report.sections,
@@ -289,14 +403,15 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
     if (err instanceof Error && (code === 'oracle_service_error' || code === 'captcha_detected')) {
       throw err;
     }
+    const cancelled = Boolean(signal?.aborted);
     return {
-      status: 'blocked',
+      status: cancelled ? 'cancelled' : 'blocked',
       filledCount: 0,
       prefilledCount: 0,
       skippedCount: 0,
       unmappedCount: 0,
-      errorCode: /^[a-z_]+$/.test(code) ? code : 'fill_failed',
-      errorMessage: code.slice(0, 500),
+      errorCode: cancelled ? 'aborted' : /^[a-z_]+$/.test(code) ? code : 'fill_failed',
+      errorMessage: cancelled ? 'Fill cancelled' : code.slice(0, 500),
       reportPath: reportFile ? join(ctx.store.directory, 'reports', reportFile) : null,
       capturesDir: join(ctx.store.directory, 'captures'),
       sections: [],
@@ -343,13 +458,14 @@ async function main(args) {
   const dbUrl = process.env.DATABASE_URL;
   if (!dbUrl) throw new Error('missing_database_url');
   let Pool;
-  try { Pool = createRequire(process.cwd())('pg').Pool; }
+  try { Pool = createRequire(process.cwd() + '/package.json')('pg').Pool; }
   catch { Pool = createRequire('/tmp/db-inspect/')('pg').Pool; }
   const pool = new Pool({ connectionString: dbUrl, max: 5, ssl: { rejectUnauthorized: false } });
 
+  let activeRunId;
   try {
     const items = opts.mode === 'client_job' && opts.clientId
-      ? [await getFillJobByClientAndKey(pool, { applywizzId: opts.clientId, jobKey: opts.jobKey, jobUrl: opts.url })]
+      ? [await getFillJobByClientAndKey(pool, { applywizzId: opts.clientId, jobKey: opts.jobKey, jobUrl: opts.url, allowFilled: opts.submit })]
       : opts.range
         ? await getFillJobsByRange(pool, opts.range, { force: opts.force })
         : [];
@@ -358,6 +474,10 @@ async function main(args) {
       console.log('No eligible resolved_answers rows matched the fill criteria.');
       return;
     }
+
+    const firstItem = items[0];
+    if (!firstItem) return;
+    if (opts.submit) await assertNoSubmissionAttempt(pool, firstItem);
 
     const interleaved = interleaveByClientAndTenant(items);
     if (opts.dryRun) {
@@ -371,18 +491,22 @@ async function main(args) {
     await mkdir(fillsDir, { recursive: true });
 
     const runId = randomUUID();
+    await startPipelineRun(pool, { id: runId, operation: 'fill', dashboardRunId: opts.dashboardRunId || undefined, scope: opts.mode });
+    activeRunId = runId;
     let fillRunsDbEnabled = true;
     try {
       await createFillRun(pool, {
         runId,
         mode: opts.mode,
-        argsSummary: args.join(' ').slice(0, 300),
+        argsSummary: `mode=${opts.mode};workers=${Math.min(opts.workers, interleaved.length)};submit=${opts.submit}`,
         workersCount: Math.min(opts.workers, interleaved.length),
         totalJobs: interleaved.length,
+        dashboardRunId: opts.dashboardRunId,
       });
     } catch (err) {
       fillRunsDbEnabled = false;
       console.warn(`[WARN] fill_runs DB tracking disabled (${err instanceof Error ? err.message : err})`);
+      if (opts.submit) throw new Error('submission_log_unavailable', { cause: err });
     }
 
     const ac = new AbortController();
@@ -395,13 +519,14 @@ async function main(args) {
     console.log(`\n======================================================`);
     console.log(`[FILLER] Run ${runId}`);
     console.log(`Mode: ${opts.mode} | Items: ${interleaved.length} | Workers: ${Math.min(opts.workers, interleaved.length)}`);
+    console.log(`Execution: ${opts.submit ? 'LIVE SUBMISSION (single reviewed pair)' : 'DRY FILL (Submit will not be clicked)'}`);
     console.log(`Stagger: 0s/10s/20s | Worker gap: 30s | Client cool-off: 60s | Tenant buffer: 30s | Timeout: 10m`);
     console.log(`======================================================\n`);
 
     const summary = await runFillQueue({
       items: interleaved,
       workersCount: opts.workers,
-      fillItemFn: (item, workerIdx, signal) => fillDbItem(item, workerIdx, signal, { headed: opts.headed, store, pool }),
+      fillItemFn: (item, workerIdx, signal) => fillDbItem(item, workerIdx, signal, { headed: opts.headed, store, pool, runId, submit: opts.submit }),
       options: {
         staggerMs: 10_000,
         workerCooldownMs: 30_000,
@@ -414,6 +539,7 @@ async function main(args) {
           console.warn(`[TENANT PAUSED] ${tenantHost}: ${reason} (${pausedJobsCount} queued items skipped)`);
         },
         onItemComplete: async (result) => {
+          await appendPipelineEvent(pool, { runId, jobKey: result.jobKey, applywizzId: result.applywizzId, stage: 'target', status: result.status, errorCode: result.errorCode || undefined, details: { durationMs: result.durationMs } });
           if (fillRunsDbEnabled) {
             await recordFillRunItem(pool, {
               runId,
@@ -434,6 +560,9 @@ async function main(args) {
               errorMessage: result.errorMessage ?? null,
               reportPath: result.reportPath ?? null,
               capturesDir: result.capturesDir ?? null,
+              submissionOutcome: result.submissionOutcome ?? null,
+              submissionUrl: result.submissionUrl ?? null,
+              submissionReason: result.submissionReason ?? null,
               durationMs: result.durationMs,
               startedAt: result.startedAt,
               finishedAt: result.finishedAt,
@@ -452,6 +581,7 @@ async function main(args) {
       : summary.blockedCount > 0 || summary.timedOutCount > 0 || summary.pausedCount > 0
         ? 'completed_with_errors'
         : 'completed';
+    await finishPipelineRun(pool, runId, finalStatus);
 
     if (fillRunsDbEnabled) {
       await finishFillRun(pool, runId, {
@@ -486,7 +616,7 @@ async function main(args) {
 
     console.log(`\n======================================================`);
     console.log(`[FILLER COMPLETE] Status: ${finalStatus}`);
-    console.log(`Submit-visible: ${summary.succeededCount} | Blocked: ${summary.blockedCount} | Timed out: ${summary.timedOutCount} | Paused: ${summary.pausedCount} | Cancelled: ${summary.cancelledCount}`);
+    console.log(`Completed: ${summary.succeededCount} | Blocked: ${summary.blockedCount} | Timed out: ${summary.timedOutCount} | Paused: ${summary.pausedCount} | Cancelled: ${summary.cancelledCount}`);
     console.log(`Local batch log: ${batchLogPath}`);
     console.log(`Private captures: ${join(store.directory, 'captures')}`);
     console.log(`======================================================\n`);
@@ -495,6 +625,7 @@ async function main(args) {
       process.exitCode = 1;
     }
   } finally {
+    if (activeRunId) await failPipelineRunIfRunning(pool, activeRunId).catch(() => {});
     await pool.end();
   }
 }

@@ -4,10 +4,13 @@ import {
   getFillJobsByRange,
   updateResolvedAnswerStatus,
   createFillRun,
+  createSubmissionAttempt,
+  markSubmissionClicked,
+  finishSubmissionAttempt,
   recordFillRunItem,
   finishFillRun,
 } from '../../src/oracle/fill-db.mjs';
-import { computeScanDigest } from '../../src/resolution/resolved-answers-store.mjs';
+import { computeScanDigest, computeAnswersDigest } from '../../src/resolution/resolved-answers-store.mjs';
 
 const sampleScanMap = {
   schemaVersion: 2,
@@ -27,7 +30,9 @@ describe('fill-db', () => {
             applywizz_id: 'AWL-1',
             scan_digest: digest,
             answers: [{ questionKey: 's1:f1', value: 'Alex' }],
-            status: 'needs_review',
+            status: 'ready',
+            reviewed_at: new Date(), reviewed_scan_digest: digest,
+            reviewed_answers_digest: computeAnswersDigest([{ questionKey: 's1:f1', value: 'Alex' }]),
             scan_metadata: sampleScanMap,
             job_url: 'https://acme.fa.us2.oraclecloud.com/job/1001',
             company_email: 'alex@company.test',
@@ -42,6 +47,8 @@ describe('fill-db', () => {
             scan_digest: 'old-digest',
             answers: [],
             status: 'ready',
+            reviewed_at: new Date(), reviewed_scan_digest: 'old-digest',
+            reviewed_answers_digest: computeAnswersDigest([]),
             scan_metadata: sampleScanMap,
             job_url: 'https://acme.fa.us2.oraclecloud.com/job/1001',
             company_email: 'alex@company.test',
@@ -55,6 +62,8 @@ describe('fill-db', () => {
             scan_digest: digest,
             answers: [],
             status: 'ready',
+            reviewed_at: new Date(), reviewed_scan_digest: digest,
+            reviewed_answers_digest: computeAnswersDigest([]),
             scan_metadata: sampleScanMap,
             job_url: 'https://acme.fa.us2.oraclecloud.com/job/1001',
             company_email: '',
@@ -76,7 +85,7 @@ describe('fill-db', () => {
     await expect(getFillJobByClientAndKey(mockDb, { applywizzId: 'AWL-2', jobKey: 'job_413' })).rejects.toThrow('missing_company_email');
   });
 
-  it('loads ready and needs_review jobs in range while skipping already-filled unless force is true', async () => {
+  it('loads only reviewed ready jobs in range', async () => {
     const digest = computeScanDigest(sampleScanMap);
     const mockDb = {
       query: vi.fn().mockResolvedValueOnce({
@@ -88,6 +97,8 @@ describe('fill-db', () => {
             scan_digest: digest,
             answers: [{ questionKey: 's1:f1', value: 'Alex' }],
             status: 'ready',
+            reviewed_at: new Date(), reviewed_scan_digest: digest,
+            reviewed_answers_digest: computeAnswersDigest([{ questionKey: 's1:f1', value: 'Alex' }]),
             scan_metadata: sampleScanMap,
             job_url: 'https://acme.fa.us2.oraclecloud.com/job/1',
             company_email: 'a1@company.test',
@@ -110,10 +121,10 @@ describe('fill-db', () => {
     };
 
     const items = await getFillJobsByRange(mockDb, 'job_410..job_415');
-    expect(items).toHaveLength(2);
-    expect(items.map(i => i.jobKey)).toEqual(['job_410', 'job_411']);
+    expect(items).toHaveLength(1);
+    expect(items.map(i => i.jobKey)).toEqual(['job_410']);
     const [sql] = mockDb.query.mock.calls[0] as [string];
-    expect(sql).toContain("ra.status IN ('ready', 'needs_review')");
+    expect(sql).toContain("ra.status = 'ready'");
   });
 
   it('updates resolved_answers status and records fill_runs / fill_run_items', async () => {
@@ -148,5 +159,48 @@ describe('fill-db', () => {
     expect((mockDb.query.mock.calls[1] as [string])[0]).toContain('INSERT INTO public.fill_runs');
     expect((mockDb.query.mock.calls[2] as [string])[0]).toContain('INSERT INTO public.fill_run_items');
     expect((mockDb.query.mock.calls[3] as [string])[0]).toContain('UPDATE public.fill_runs');
+  });
+
+  it('persists submission lifecycle transitions without retaining URL query data', async () => {
+    const scanDigest = computeScanDigest(sampleScanMap);
+    const answersDigest = computeAnswersDigest([]);
+    const db = { query: vi.fn()
+      .mockResolvedValueOnce({ rows: [{ id: 'ra-1', status: 'filled', scan_digest: scanDigest, answers: [], reviewed_at: '2026-12-03', reviewed_scan_digest: scanDigest, reviewed_answers_digest: answersDigest, scan_metadata: sampleScanMap }] })
+      .mockResolvedValue({ rows: [] }) };
+    const id = await createSubmissionAttempt(db, {
+      runId: 'run-1', resolvedAnswerId: 'ra-1', expectedScanDigest: scanDigest, expectedAnswersDigest: answersDigest,
+      jobKey: 'job_410', applywizzId: 'CLIENT-1',
+      postingUrl: 'https://tenant.example/job/410?token=secret', captureRef: 'capture.png',
+    });
+    await markSubmissionClicked(db, id, { resultUrl: 'https://tenant.example/job/410?session=secret' });
+    await finishSubmissionAttempt(db, id, { outcome: 'success', resultUrl: 'https://tenant.example/confirmation?token=secret', reasonCode: null, captureRef: 'result.png' });
+    expect(db.query).toHaveBeenNthCalledWith(1, expect.stringContaining('JOIN public.oracle_jobs'), ['ra-1', 'job_410', 'CLIENT-1']);
+    expect(db.query).toHaveBeenNthCalledWith(2, expect.stringContaining("'submitting'"), [expect.any(String), 'run-1', 'job_410', 'CLIENT-1', 'https://tenant.example/job/410', 'capture.png']);
+    expect(db.query).toHaveBeenNthCalledWith(3, expect.stringContaining("submission_outcome='submitted'"), [id, 'https://tenant.example/job/410']);
+    expect(db.query).toHaveBeenNthCalledWith(4, expect.stringContaining('submission_outcome=$2'), [id, 'success', 'https://tenant.example/confirmation', null, 'result.png']);
+  });
+
+  it('refuses submission when the live pair or reviewed digests changed', async () => {
+    const db = { query: vi.fn().mockResolvedValue({ rows: [] }) };
+    await expect(createSubmissionAttempt(db, {
+      runId: 'run-1', resolvedAnswerId: 'ra-1', expectedScanDigest: 'expected', expectedAnswersDigest: 'expected',
+      jobKey: 'job_410', applywizzId: 'CLIENT-1', postingUrl: 'https://tenant.example/job/410', captureRef: null,
+    })).rejects.toThrow('submission_eligibility_changed');
+    expect(db.query).toHaveBeenCalledTimes(1);
+    expect((db.query.mock.calls[0] as [string])[0]).toContain('public.oracle_jobs');
+  });
+
+  it('refuses a complete but unreviewed single pair', async () => {
+    const digest = computeScanDigest(sampleScanMap);
+    const db = { query: vi.fn().mockResolvedValue({ rows: [{ id: 'ra-1', job_key: 'job_410', applywizz_id: 'CLIENT-1', scan_digest: digest, answers: [], status: 'ready', scan_metadata: sampleScanMap, job_url: 'https://acme.fa.us2.oraclecloud.com/job/1', company_email: 'synthetic@example.test' }] }) };
+    await expect(getFillJobByClientAndKey(db, { applywizzId: 'CLIENT-1', jobKey: 'job_410' })).rejects.toThrow('answer_set_not_reviewed');
+  });
+
+  it('allows an already dry-filled pair for its first explicit submit, only when requested', async () => {
+    const digest = computeScanDigest(sampleScanMap);
+    const row = { id: 'ra-1', job_key: 'job_410', applywizz_id: 'CLIENT-1', scan_digest: digest, answers: [], status: 'filled', reviewed_at: '2026-12-03T00:00:00Z', reviewed_scan_digest: digest, reviewed_answers_digest: computeAnswersDigest([]), scan_metadata: sampleScanMap, job_url: 'https://acme.fa.us2.oraclecloud.com/job/1', company_email: 'synthetic@example.test' };
+    const db = { query: vi.fn().mockResolvedValue({ rows: [row] }) };
+    await expect(getFillJobByClientAndKey(db, { applywizzId: 'CLIENT-1', jobKey: 'job_410' })).rejects.toThrow('answer_set_not_ready');
+    await expect(getFillJobByClientAndKey(db, { applywizzId: 'CLIENT-1', jobKey: 'job_410', allowFilled: true })).resolves.toMatchObject({ status: 'filled' });
   });
 });

@@ -78,6 +78,14 @@ export function calculateTokenSimilarity(strA, strB) {
 function validateBankAnswer(field, storedValue) {
   if (storedValue === null || storedValue === undefined) return null;
 
+  if (field.type === 'phone' || field.type === 'datepicker') {
+    try {
+      const value = typeof storedValue === 'string' ? JSON.parse(storedValue) : storedValue;
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+    } catch { return null; }
+  }
+  if (field.type === 'file') return null;
+
   if (field.type === 'checkbox_group' || (field.type === 'select' && field.multiple)) {
     let rawList;
     if (Array.isArray(storedValue)) {
@@ -116,6 +124,31 @@ function validateBankAnswer(field, storedValue) {
   return typeof storedValue === 'string' ? storedValue : String(storedValue);
 }
 
+/** A manual correction overrides only its exact question and repeated-entry context.
+ * @param {any} tier1
+ * @param {any} scanMap
+ * @param {any[]} bankRows
+ */
+export function applyManualCorrections(tier1, scanMap, bankRows) {
+  const fields = new Map();
+  for (const section of scanMap?.sections || []) {
+    for (const field of section.fields || []) fields.set(field.key, field);
+    for (const branch of section.conditionalBranches || []) for (const field of branch.revealedFields || []) fields.set(field.key, field);
+    for (const group of section.repeatableGroups || []) for (const field of group.subFields || []) fields.set(field.key, field);
+  }
+  return {
+    ...tier1,
+    resolvedAnswers: tier1.resolvedAnswers.map((/** @type {any} */ answer) => {
+      const field = fields.get(answer.questionKey);
+      if (!field?.label) return answer;
+      const label = answer.entryKey ? `${answer.entryContext || answer.entryKey} :: ${field.label}` : field.label;
+      const row = bankRows.find((/** @type {any} */ item) => item.source === 'manual' && cleanText(item.question_label) === cleanText(label) && areFieldTypesCompatible(field, item.field_type));
+      const value = row ? validateBankAnswer(field, row.value) : null;
+      return value === null || value === undefined ? answer : { ...answer, value, source: 'manual_question_bank', confidence: 1.0 };
+    }),
+  };
+}
+
 /**
  * Tier 2 Question Bank Semantic Matcher.
  * Matches unresolved questions against verified candidate bank rows.
@@ -137,10 +170,18 @@ export function matchQuestionBank(unresolvedQuestions, candidateBankRows, option
 
     for (const bankRow of candidateBankRows) {
       if (!areFieldTypesCompatible(question, bankRow.field_type)) continue;
+      const separator = String(bankRow.question_label || '').indexOf(' :: ');
+      if (separator !== -1) {
+        const context = String(bankRow.question_label).slice(0, separator);
+        if (!question.entryContext || cleanText(context) !== cleanText(question.entryContext)) continue;
+      } else if (question.entryContext) {
+        continue;
+      }
       const bEmployer = extractMentionedEmployer(bankRow.question_label);
       if (qEmployer && bEmployer && qEmployer !== bEmployer) continue;
 
-      const sim = calculateTokenSimilarity(question.label, bankRow.question_label);
+      const bankLabel = separator === -1 ? bankRow.question_label : String(bankRow.question_label).slice(separator + 4);
+      const sim = calculateTokenSimilarity(question.label, bankLabel);
       if (sim > highestSim) {
         highestSim = sim;
         bestMatch = bankRow;

@@ -5,6 +5,8 @@ import {
   listResolvedAnswers,
   getResolvedAnswerSet,
   updateResolvedAnswerSetInPlace,
+  listLinkedPairWorkspace,
+  computeAnswersDigest,
 } from '../../src/resolution/resolved-answers-store.mjs';
 
 const sampleScanMap = {
@@ -32,11 +34,28 @@ const sampleScanMap = {
 };
 
 describe('resolved-answers-store', () => {
+  it('lists scanned, unscanned, and reviewed linked pairs with stale review detection', async () => {
+    const digest = computeScanDigest(sampleScanMap);
+    const answers = [{ questionKey: 's1:f1', value: 'Alex' }];
+    const db = { query: vi.fn().mockResolvedValue({ rows: [
+      { applywizz_id: 'CLIENT-1', job_key: 'job_1', scan_metadata: sampleScanMap, resolved_answer_id: 'ra-1', resolution_status: 'ready', answers, unresolved_questions: [], scan_digest: digest, reviewed_at: new Date(), reviewed_scan_digest: digest, reviewed_answers_digest: computeAnswersDigest(answers) },
+      { applywizz_id: 'CLIENT-1', job_key: 'job_2', scan_metadata: null, resolved_answer_id: null },
+      { applywizz_id: 'CLIENT-2', job_key: 'job_1', scan_metadata: sampleScanMap, resolved_answer_id: 'ra-2', resolution_status: 'ready', answers, unresolved_questions: [], scan_digest: 'old', reviewed_at: new Date(), reviewed_scan_digest: 'old', reviewed_answers_digest: computeAnswersDigest(answers) },
+    ] }) };
+    const pairs = await listLinkedPairWorkspace(db);
+    expect(pairs.map((pair: { status: string, reviewed: boolean }) => [pair.status, pair.reviewed])).toEqual([['ready', true], ['unscanned', false], ['stale', false]]);
+  });
   it('computes a deterministic SHA-256 scan digest', () => {
     const d1 = computeScanDigest(sampleScanMap);
     const d2 = computeScanDigest(JSON.parse(JSON.stringify(sampleScanMap)));
     expect(d1).toMatch(/^[a-f0-9]{64}$/);
     expect(d1).toBe(d2);
+  });
+
+  it('keeps the answer review digest stable when JSONB reorders object keys', () => {
+    const beforeSave = [{ questionKey: 's1:f1', entryKey: 'exp-1', value: { country: 'US', number: '5550100' } }];
+    const afterRead = [{ value: { number: '5550100', country: 'US' }, entryKey: 'exp-1', questionKey: 's1:f1' }];
+    expect(computeAnswersDigest(beforeSave)).toBe(computeAnswersDigest(afterRead));
   });
 
   it('upserts resolved_answers with status ready vs needs_review', async () => {
@@ -122,6 +141,7 @@ describe('resolved-answers-store', () => {
     const currentDigest = computeScanDigest(sampleScanMap);
     const mockDb = {
       query: vi.fn()
+        .mockResolvedValueOnce({ rows: [] }) // BEGIN
         // 1. getResolvedAnswerSet
         .mockResolvedValueOnce({
           rows: [{
@@ -140,6 +160,9 @@ describe('resolved-answers-store', () => {
           }],
         })
         // 2. saveBankUpserts SELECT for s1:f2
+        .mockResolvedValueOnce({ rows: [] })
+        // repeatable bank SELECT + INSERT
+        .mockResolvedValueOnce({ rows: [] })
         .mockResolvedValueOnce({ rows: [] })
         // 3. saveBankUpserts INSERT for s1:f2
         .mockResolvedValueOnce({ rows: [] })
@@ -162,7 +185,8 @@ describe('resolved-answers-store', () => {
             ],
             unresolved_questions: [],
           }],
-        }),
+        })
+        .mockResolvedValueOnce({ rows: [] }), // COMMIT
     };
 
     const result = await updateResolvedAnswerSetInPlace(mockDb, {
@@ -171,13 +195,23 @@ describe('resolved-answers-store', () => {
         { questionKey: 's1:f1', value: 'Alex' }, // unchanged -> should NOT upsert to question_bank
         { questionKey: 's1:f2', value: 'Yes' }, // newly answered -> upsert to question_bank
         { questionKey: 's1:f3', value: 'LinkedIn' }, // newly answered -> upsert to question_bank
-        { questionKey: 's1:f4', entryKey: 'exp-1', value: 'Acme Corp' }, // repeatable -> should NOT upsert to question_bank
+        { questionKey: 's1:f4', entryKey: 'exp-1', value: 'Acme Corp' },
       ],
     });
 
     expect(result.record.status).toBe('ready');
     expect(result.record.unresolved_questions).toEqual([]);
-    // Only s1:f2 and s1:f3 upserted (2 bank upserts)
-    expect(result.bankUpsertsCount).toBe(2);
+    expect(result.bankUpsertsCount).toBe(3);
+  });
+
+  it('rolls back an invalid edited choice before bank or answer writes', async () => {
+    const db = { query: vi.fn(async (sql: string) => sql.includes('ra.*')
+      ? { rows: [{ id: 'row-1', job_key: 'job_413', applywizz_id: 'CLIENT-1', scan_digest: computeScanDigest(sampleScanMap), answers: [], unresolved_questions: [{ key: 's1:f2' }], scan_metadata: sampleScanMap }] }
+      : { rows: [] }) };
+    await expect(updateResolvedAnswerSetInPlace(db, { id: 'row-1', answers: [{ questionKey: 's1:f2', value: 'Maybe' }] })).rejects.toThrow('invalid_choice');
+    const sql = db.query.mock.calls.map(call => call[0]);
+    expect(sql).toContain('ROLLBACK');
+    expect(sql.some(query => query.includes('UPDATE public.resolved_answers'))).toBe(false);
+    expect(sql.some(query => query.includes('public.question_bank'))).toBe(false);
   });
 });

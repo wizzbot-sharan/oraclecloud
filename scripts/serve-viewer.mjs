@@ -5,10 +5,13 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { URL } from 'node:url';
 import { createTestAnswerStore } from '../src/oracle/test-answer-store.mjs';
+import { previewCommand, startDashboardRun, listDashboardRuns, listDashboardRunItems, recoverInterruptedDashboardRuns } from '../src/dashboard/commands.mjs';
+import { listPipelineRuns, getPipelineRunEvents } from '../src/dashboard/pipeline-activity.mjs';
 import {
   listResolvedAnswers,
   getResolvedAnswerSet,
   updateResolvedAnswerSetInPlace,
+  listLinkedPairWorkspace,
 } from '../src/resolution/resolved-answers-store.mjs';
 
 try { process.loadEnvFile('.env'); } catch { /* optional local environment */ }
@@ -91,6 +94,101 @@ export function createViewerServer(root, options = {}) {
     try {
       const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
       const pathname = reqUrl.pathname;
+
+      if (pathname === '/api/config' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ dryFill: process.env.DRY_FILL !== 'false' }));
+        return;
+      }
+
+      if (pathname === '/api/pairs' && req.method === 'GET') {
+        const pairs = dbPool ? await listLinkedPairWorkspace(dbPool) : [];
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify(pairs));
+        return;
+      }
+      if (pathname === '/api/pipeline-runs' && req.method === 'GET') {
+        if (!dbPool) { res.writeHead(404).end('Not Found'); return; }
+        const date = (/** @type {string|null} */ value) => /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value || undefined : undefined;
+        const rows = await listPipelineRuns(dbPool, { from: date(reqUrl.searchParams.get('from')), to: date(reqUrl.searchParams.get('to')) });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify(rows)); return;
+      }
+      if (pathname.startsWith('/api/pipeline-runs/') && req.method === 'GET') {
+        if (!dbPool) { res.writeHead(404).end('Not Found'); return; }
+        const id = pathname.slice('/api/pipeline-runs/'.length);
+        if (!/^[0-9a-f-]{36}$/i.test(id)) { res.writeHead(400).end('Invalid ID'); return; }
+        const rows = await getPipelineRunEvents(dbPool, id);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify(rows)); return;
+      }
+      if (pathname.startsWith('/api/scan-map/') && req.method === 'GET') {
+        if (!dbPool) { res.writeHead(404).end('Not Found'); return; }
+        const key = decodeURIComponent(pathname.slice('/api/scan-map/'.length));
+        if (!/^job_\d+$/.test(key)) { res.writeHead(400).end('Invalid job key'); return; }
+        const result = await dbPool.query('SELECT scan_metadata FROM public.form_templates WHERE job_key=$1 LIMIT 1', [key]);
+        res.writeHead(result.rows[0]?.scan_metadata ? 200 : 404, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify(result.rows[0]?.scan_metadata || { error: 'scan_not_found' })); return;
+      }
+      if (pathname.startsWith('/api/captures/') && req.method === 'GET') {
+        if (!dbPool || !/^127\.0\.0\.1:\d+$/.test(req.headers.host || '') || (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) { res.writeHead(403).end('Forbidden'); return; }
+        const match = pathname.match(/^\/api\/captures\/(\d+)(?:\/([0-9a-f-]{36}\.png))?$/i);
+        if (!match) { res.writeHead(400).end('Invalid capture'); return; }
+        const result = await dbPool.query('SELECT capture_ref,submission_pre_capture_ref,submission_result_capture_ref FROM public.dashboard_run_items WHERE id=$1 LIMIT 1', [match[1]]);
+        const reportName = result.rows[0]?.capture_ref;
+        /** @type {Array<{name:string,label:string}>} */
+        const files = [];
+        if (/^[0-9a-f-]{36}\.json$/i.test(reportName || '')) {
+          const report = JSON.parse(await readFile(join(store.directory, 'reports', reportName), 'utf8'));
+          for (const [index, section] of (report.sections || []).entries()) {
+            if (/^[0-9a-f-]{36}\.png$/i.test(section.capture || '')) files.push({ name: section.capture, label: `Page ${index + 1}` });
+          }
+          if (/^[0-9a-f-]{36}\.png$/i.test(report.submission?.capture || '')) files.push({ name: report.submission.capture, label: 'After Submit' });
+        }
+        const preCapture = result.rows[0]?.submission_pre_capture_ref;
+        const resultCapture = result.rows[0]?.submission_result_capture_ref;
+        if (/^[0-9a-f-]{36}\.png$/i.test(preCapture || '') && !files.some(capture => capture.name === preCapture)) files.push({ name: preCapture, label: 'Before Submit' });
+        if (/^[0-9a-f-]{36}\.png$/i.test(resultCapture || '') && !files.some(capture => capture.name === resultCapture)) files.push({ name: resultCapture, label: 'After Submit' });
+        if (match[2]) {
+          if (!files.some((/** @type {{name:string}} */ capture) => capture.name === match[2])) { res.writeHead(404).end('Not Found'); return; }
+          const png = await readFile(join(store.directory, 'captures', match[2]));
+          res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+          res.end(png); return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify(files)); return;
+      }
+
+      if (pathname === '/api/dashboard-runs' && req.method === 'GET') {
+        const requestedDate = reqUrl.searchParams.get('date');
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate || '') ? requestedDate || undefined : undefined;
+        const rows = dbPool ? await listDashboardRuns(dbPool, date) : [];
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify(rows)); return;
+      }
+      if (pathname.startsWith('/api/dashboard-runs/') && req.method === 'GET') {
+        const id = pathname.slice('/api/dashboard-runs/'.length);
+        if (!/^[0-9a-f-]{36}$/i.test(id)) { res.writeHead(400).end('Invalid ID'); return; }
+        const rows = dbPool ? await listDashboardRunItems(dbPool, id) : [];
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify(rows)); return;
+      }
+      if (['/api/commands/preview', '/api/commands/run'].includes(pathname) && req.method === 'POST') {
+        if (!dbPool || !isLoopbackSameOrigin(req)) { res.writeHead(403).end('Forbidden'); return; }
+        try {
+          const input = await readJsonBody(req);
+          const preview = await previewCommand(dbPool, input.command, input.scope);
+          if (pathname.endsWith('/run') && JSON.stringify(preview.targets) !== JSON.stringify(input.expectedTargets)) throw new Error('targets_changed_repreview');
+          const result = pathname.endsWith('/run') ? await startDashboardRun(dbPool, preview, { cwd: root }) : preview;
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify(result));
+        } catch (error) {
+          const code = error instanceof Error && /^[a-z_]+$/.test(error.message) ? error.message : 'command_unavailable';
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: code }));
+        }
+        return;
+      }
 
       if (pathname === '/api/resolved-answers' && req.method === 'GET') {
         if (!dbPool) {
@@ -235,10 +333,11 @@ if (process.argv[1]?.endsWith('serve-viewer.mjs')) {
   let dbPool = null;
   if (process.env.DATABASE_URL) {
     try {
-      const Pool = createRequire(process.cwd())('pg').Pool;
+      const Pool = createRequire(process.cwd() + '/package.json')('pg').Pool;
       dbPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5, ssl: { rejectUnauthorized: false } });
     } catch { /* fallback to local files if pg unavailable */ }
   }
+  if (dbPool) await recoverInterruptedDashboardRuns(dbPool).catch(() => {});
   createViewerServer(ROOT, { dbPool }).listen(PORT, '127.0.0.1', () => {
     console.log(`Oracle Form Visual Reviewer running at http://127.0.0.1:${PORT} (${dbPool ? 'DB + local fallback' : 'local-only'})`);
   });

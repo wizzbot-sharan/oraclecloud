@@ -1,5 +1,6 @@
 // Status: DRAFT
-import { computeScanDigest } from '../resolution/resolved-answers-store.mjs';
+import { randomUUID } from 'node:crypto';
+import { computeScanDigest, computeAnswersDigest } from '../resolution/resolved-answers-store.mjs';
 import { getJobKeyByUrl, parseJobKeyRange } from '../jobs/job-sync.mjs';
 
 /**
@@ -14,6 +15,8 @@ import { getJobKeyByUrl, parseJobKeyRange } from '../jobs/job-sync.mjs';
  *   scanMap: any,
  *   answers: any[],
  *   status: string,
+ *   scanDigest: string,
+ *   answersDigest: string,
  * }} FillQueueItem
  */
 
@@ -31,9 +34,17 @@ function tenantHostFromUrl(jobUrl) {
 
 /**
  * @param {any} row
+ * @param {{allowFilled?:boolean}} [options]
  * @returns {FillQueueItem}
  */
-function mapRowToFillItem(row) {
+function mapRowToFillItem(row, options = {}) {
+  if (row.status !== 'ready' && !(options.allowFilled && row.status === 'filled')) throw new Error(`answer_set_not_ready: ${row.job_key}`);
+  if (!row.reviewed_at || row.reviewed_scan_digest !== row.scan_digest || row.reviewed_answers_digest !== computeAnswersDigest(row.answers)) {
+    throw new Error(`answer_set_not_reviewed: ${row.job_key}`);
+  }
+  if (row.status === 'needs_review' || (row.unresolved_questions || []).length > 0) {
+    throw new Error(`required_answers_unresolved: ${row.job_key}`);
+  }
   if (!row.scan_metadata || !Array.isArray(row.scan_metadata.sections)) {
     throw new Error(`missing_scan_map: ${row.job_key}`);
   }
@@ -58,6 +69,8 @@ function mapRowToFillItem(row) {
     surname: (row.last_name || '').trim() || undefined,
     scanMap: row.scan_metadata,
     answers: Array.isArray(row.answers) ? row.answers : [],
+    scanDigest: row.scan_digest,
+    answersDigest: computeAnswersDigest(row.answers),
     status: row.status,
   };
 }
@@ -65,10 +78,10 @@ function mapRowToFillItem(row) {
 /**
  * Loads one DB-backed fill job by `(applywizzId, jobKey | jobUrl)`.
  * @param {any} dbClient
- * @param {{ applywizzId: string, jobKey?: string | undefined, jobUrl?: string | undefined }} params
+ * @param {{ applywizzId: string, jobKey?: string | undefined, jobUrl?: string | undefined, allowFilled?:boolean }} params
  * @returns {Promise<FillQueueItem>}
  */
-export async function getFillJobByClientAndKey(dbClient, { applywizzId, jobKey, jobUrl }) {
+export async function getFillJobByClientAndKey(dbClient, { applywizzId, jobKey, jobUrl, allowFilled = false }) {
   if (!dbClient) throw new Error('dbClient is required');
   if (!applywizzId) throw new Error('applywizz_id_required');
 
@@ -81,11 +94,13 @@ export async function getFillJobByClientAndKey(dbClient, { applywizzId, jobKey, 
   const res = await dbClient.query(`
     SELECT
       ra.id, ra.job_key, ra.applywizz_id, ra.scan_digest, ra.answers, ra.status,
+      ra.unresolved_questions, ra.reviewed_at, ra.reviewed_scan_digest, ra.reviewed_answers_digest,
       ft.scan_metadata,
       j.job_url,
       cod.company_email,
       cod.last_name
     FROM public.resolved_answers ra
+    JOIN public.oracle_jobs oj ON oj.job_key = ra.job_key AND LOWER(oj.applywizz_id) = LOWER(ra.applywizz_id)
     LEFT JOIN public.form_templates ft ON ft.job_key = ra.job_key
     LEFT JOIN public.jobs j ON j.job_key = ra.job_key
     LEFT JOIN public.client_onboarding_details cod ON LOWER(cod.applywizz_id) = LOWER(ra.applywizz_id)
@@ -95,11 +110,11 @@ export async function getFillJobByClientAndKey(dbClient, { applywizzId, jobKey, 
 
   const row = res.rows[0];
   if (!row) throw new Error(`resolved_answer_not_found: ${resolvedJobKey}/${applywizzId}`);
-  return mapRowToFillItem(row);
+  return mapRowToFillItem(row, { allowFilled });
 }
 
 /**
- * Loads eligible `ready` and `needs_review` rows from `public.resolved_answers`
+ * Loads reviewed `ready` rows from `public.resolved_answers`
  * within a `job_<N>..job_<M>` range. Skips stale-digest or missing-email rows cleanly
  * unless `includeInvalid` is true.
  *
@@ -113,13 +128,12 @@ export async function getFillJobsByRange(dbClient, rangeStr, options = {}) {
   const { startNum, endNum } = parseJobKeyRange(rangeStr);
   const force = Boolean(options.force);
 
-  const statusClause = force
-    ? "ra.status IN ('ready', 'needs_review', 'filled', 'blocked')"
-    : "ra.status IN ('ready', 'needs_review')";
+  const statusClause = force ? "ra.status IN ('ready', 'filled', 'blocked')" : "ra.status = 'ready'";
 
   const res = await dbClient.query(`
     SELECT
       ra.id, ra.job_key, ra.applywizz_id, ra.scan_digest, ra.answers, ra.status,
+      ra.unresolved_questions, ra.reviewed_at, ra.reviewed_scan_digest, ra.reviewed_answers_digest,
       ft.scan_metadata,
       j.job_url,
       cod.company_email,
@@ -138,7 +152,7 @@ export async function getFillJobsByRange(dbClient, rangeStr, options = {}) {
   const items = [];
   for (const row of res.rows || []) {
     try {
-      items.push(mapRowToFillItem(row));
+      items.push(mapRowToFillItem(force && row.status !== 'ready' ? { ...row, status: 'ready' } : row));
     } catch (err) {
       console.warn(`[WARN] Skipping ${row.job_key}/${row.applywizz_id}: ${err instanceof Error ? err.message : err}`);
     }
@@ -163,14 +177,14 @@ export async function updateResolvedAnswerStatus(dbClient, id, status) {
 /**
  * Inserts a new batch row in `public.fill_runs`.
  * @param {any} dbClient
- * @param {{ runId: string, mode: string, argsSummary?: string, workersCount: number, totalJobs: number }} run
+ * @param {{ runId: string, mode: string, argsSummary?: string, workersCount: number, totalJobs: number, dashboardRunId?:string|null }} run
  */
 export async function createFillRun(dbClient, run) {
   if (!dbClient) throw new Error('dbClient is required');
   await dbClient.query(`
-    INSERT INTO public.fill_runs (run_id, mode, args_summary, workers_count, total_jobs, status, started_at)
-    VALUES ($1, $2, $3, $4, $5, 'running', now())
-  `, [run.runId, run.mode, run.argsSummary || null, run.workersCount, run.totalJobs]);
+    INSERT INTO public.fill_runs (run_id, dashboard_run_id, mode, args_summary, workers_count, total_jobs, status, started_at)
+    VALUES ($1, $2, $3, $4, $5, $6, 'running', now())
+  `, [run.runId, run.dashboardRunId || null, run.mode, run.argsSummary || null, run.workersCount, run.totalJobs]);
 }
 
 /**
@@ -198,6 +212,9 @@ export async function createFillRun(dbClient, run) {
  *   durationMs?: number | null,
  *   startedAt?: Date,
  *   finishedAt?: Date,
+ *   submissionOutcome?: string | null,
+ *   submissionUrl?: string | null,
+ *   submissionReason?: string | null,
  * }} item
  */
 export async function recordFillRunItem(dbClient, item) {
@@ -207,14 +224,15 @@ export async function recordFillRunItem(dbClient, item) {
       run_id, resolved_answer_id, job_key, applywizz_id, job_url, tenant_host,
       worker_index, status, filled_count, prefilled_count, skipped_count, unmapped_count,
       failing_question_key, failing_stage, error_code, error_message,
-      report_path, captures_dir, duration_ms, started_at, finished_at
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+      report_path, captures_dir, duration_ms, started_at, finished_at,
+      submission_outcome, submission_url, submission_reason
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)
   `, [
     item.runId,
     item.resolvedAnswerId || null,
     item.jobKey || null,
     item.applywizzId,
-    item.jobUrl,
+    safeSubmissionUrl(item.jobUrl),
     item.tenantHost,
     item.workerIndex,
     item.status,
@@ -231,7 +249,77 @@ export async function recordFillRunItem(dbClient, item) {
     typeof item.durationMs === 'number' ? Math.round(item.durationMs) : null,
     item.startedAt || new Date(),
     item.finishedAt || new Date(),
+    item.submissionOutcome || null, item.submissionUrl || null, item.submissionReason || null,
   ]);
+}
+
+/** Reject a repeat before opening Oracle; the unique index remains the concurrency guard. @param {any} dbClient @param {{jobKey:string,applywizzId:string}} pair */
+export async function assertNoSubmissionAttempt(dbClient, pair) {
+  const prior = await dbClient.query(`
+    SELECT 1 FROM public.submission_attempts
+    WHERE job_key=$1 AND LOWER(applywizz_id)=LOWER($2) AND retry_authorized_at IS NULL
+    LIMIT 1
+  `, [pair.jobKey, pair.applywizzId]);
+  if (prior.rows.length) throw new Error('submission_attempt_exists');
+}
+
+/** Remove query, fragment, and credentials before a URL is stored in submission history. @param {string} value */
+export function safeSubmissionUrl(value) {
+  try {
+    const url = new globalThis.URL(value);
+    url.username = '';
+    url.password = '';
+    url.search = '';
+    url.hash = '';
+    return url.toString();
+  } catch { return ''; }
+}
+
+/** Persist the pre-click state only if the linked pair and reviewed snapshot are still current. @param {any} dbClient @param {{runId:string,resolvedAnswerId:string,expectedScanDigest:string,expectedAnswersDigest:string,jobKey:string,applywizzId:string,postingUrl:string,captureRef:string|null}} attempt */
+export async function createSubmissionAttempt(dbClient, attempt) {
+  if (!dbClient) throw new Error('dbClient is required');
+  const current = await dbClient.query(`
+    SELECT ra.status,ra.scan_digest,ra.answers,ra.reviewed_at,ra.reviewed_scan_digest,
+      ra.reviewed_answers_digest,ft.scan_metadata
+    FROM public.resolved_answers ra
+    JOIN public.oracle_jobs oj ON oj.job_key=ra.job_key AND LOWER(oj.applywizz_id)=LOWER(ra.applywizz_id)
+    JOIN public.form_templates ft ON ft.job_key=ra.job_key
+    WHERE ra.id=$1 AND ra.job_key=$2 AND LOWER(ra.applywizz_id)=LOWER($3)
+    LIMIT 1
+  `, [attempt.resolvedAnswerId, attempt.jobKey, attempt.applywizzId]);
+  const row = current.rows[0];
+  if (!row || !['ready', 'filled'].includes(row.status) || !row.reviewed_at ||
+      row.scan_digest !== attempt.expectedScanDigest || row.reviewed_scan_digest !== row.scan_digest ||
+      computeScanDigest(row.scan_metadata) !== row.scan_digest ||
+      computeAnswersDigest(row.answers) !== row.reviewed_answers_digest ||
+      computeAnswersDigest(row.answers) !== attempt.expectedAnswersDigest) {
+    throw new Error('submission_eligibility_changed');
+  }
+  const id = randomUUID();
+  await dbClient.query(`
+    INSERT INTO public.submission_attempts
+      (id,fill_run_id,job_key,applywizz_id,posting_url,submission_outcome,pre_submit_capture_ref)
+    VALUES ($1,$2,$3,$4,$5,'submitting',$6)
+  `, [id, attempt.runId, attempt.jobKey, attempt.applywizzId, safeSubmissionUrl(attempt.postingUrl), attempt.captureRef]);
+  return id;
+}
+
+/** Record that the browser clicked Submit; a click alone does not prove success. @param {any} dbClient @param {string} id @param {{resultUrl:string}} result */
+export async function markSubmissionClicked(dbClient, id, result) {
+  await dbClient.query(`
+    UPDATE public.submission_attempts
+    SET submission_outcome='submitted', clicked_at=now(), result_url=$2
+    WHERE id=$1 AND submission_outcome='submitting'
+  `, [id, safeSubmissionUrl(result.resultUrl)]);
+}
+
+/** Record the observed post-click result. @param {any} dbClient @param {string} id @param {{outcome:'success'|'failed'|'unknown',resultUrl:string,reasonCode:string|null,captureRef:string|null}} result */
+export async function finishSubmissionAttempt(dbClient, id, result) {
+  await dbClient.query(`
+    UPDATE public.submission_attempts
+    SET submission_outcome=$2, result_url=$3, reason_code=$4, result_capture_ref=$5, finished_at=now()
+    WHERE id=$1 AND submission_outcome IN ('submitting','submitted')
+  `, [id, result.outcome, safeSubmissionUrl(result.resultUrl), result.reasonCode, result.captureRef]);
 }
 
 /**

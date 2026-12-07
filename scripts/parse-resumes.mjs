@@ -94,7 +94,7 @@ async function getPgClient() {
   if (!dbUrl) throw new Error('missing_database_url');
   let Client;
   try {
-    Client = createRequire(process.cwd())('pg').Client;
+    Client = createRequire(process.cwd() + '/package.json')('pg').Client;
   } catch {
     Client = createRequire('/tmp/db-inspect/')('pg').Client;
   }

@@ -97,6 +97,7 @@ describe('synthetic dry-run fill', () => {
 
   it('fills an inline timeline repeater without requiring a dialog ancestor', async () => {
     await page.setContent(`<main><h2>Application</h2><h3>Work and Education History</h3>
+      <div class="beautiful-timeline-item" hidden>Hidden prior tile</div>
       <button type="button" onclick="setTimeout(()=>document.getElementById('timeline').hidden=false,100)">Add Experience</button>
       <div id="timeline" class="standard-apply-flow-timeline-form" hidden>
         <label for="employer">Employer Name</label><input id="employer" name="employer">
@@ -436,7 +437,7 @@ describe('synthetic dry-run fill', () => {
     expect(await page.locator('#last').inputValue()).toBe('NewLast');
   });
 
-  it('deduplicates prefilled timeline Experience tiles and only adds missing entries', async () => {
+  it('skips every Experience entry when any tile already exists', async () => {
     await page.setContent(`
       <main>
         <h2>Application</h2>
@@ -469,11 +470,69 @@ describe('synthetic dry-run fill', () => {
       { questionKey: 's1:r1:f1', entryKey: 'exp-2', value: 'Intern' },
       { questionKey: 's1:r1:f2', entryKey: 'exp-2', value: 'Beta Inc' },
     ]);
-    expect(res.prefilledKeys).toEqual(['s1:r1:f1', 's1:r1:f2']);
-    expect(res.filledKeys).toEqual(['s1:r1:f1', 's1:r1:f2', 's1:r1:f1', 's1:r1:f2']);
-    // 2 preflight clicks + 1 actual add click = 3 (only exp-2 added, exp-1 skipped)
-    expect(await page.evaluate(() => (window as unknown as { expClicks?: number }).expClicks)).toBe(3);
-    expect(await page.evaluate(() => (window as unknown as { savedTitle?: string }).savedTitle)).toBe('Intern');
+    expect(res.prefilledKeys).toEqual([]);
+    expect(res.filledKeys).toEqual([]);
+    expect(res.skippedKeys).toEqual(['s1:r1:f1', 's1:r1:f2', 's1:r1:f1', 's1:r1:f2']);
+    expect(await page.evaluate(() => (window as unknown as { expClicks?: number }).expClicks)).toBeUndefined();
+    expect(await page.evaluate(() => (window as unknown as { savedTitle?: string }).savedTitle)).toBeUndefined();
+  });
+
+  it('does not open profile-item forms when Experience and Education both have tiles', async () => {
+    await page.setContent(`<main><h2>Application</h2>
+      <div class="apply-flow-block"><h3>Experience</h3><div class="profile-item-summary">Existing job A</div><div class="profile-item-summary">Existing job B</div><div class="profile-item-summary">Existing job C</div><button onclick="window.expClicks=(window.expClicks||0)+1">Add Experience</button></div>
+      <div class="apply-flow-block"><h3>Education</h3><div class="profile-item-summary">Existing school</div><button onclick="window.eduClicks=(window.eduClicks||0)+1">Add Education</button></div>
+      <button>Submit</button></main>`);
+    const group = (key: string, entityName: string, label: string) => ({ key, entityName, triggerButtonText: `Add ${entityName}`, containerType: 'profile-item-form', context: { sectionTitle: 'Application', heading: entityName }, subFields: [{ key: `${key}:f1`, label, type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: key } }] });
+    const res = await dryRunFillCurrentSection(page, section([], [group('s1:r1', 'Experience', 'Employer Name'), group('s1:r2', 'Education', 'Degree')]), [
+      { questionKey: 's1:r1:f1', entryKey: 'exp-1', value: 'Different job A' },
+      { questionKey: 's1:r1:f1', entryKey: 'exp-2', value: 'Different job B' },
+      { questionKey: 's1:r1:f1', entryKey: 'exp-3', value: 'Different job C' },
+      { questionKey: 's1:r2:f1', entryKey: 'edu-1', value: 'Different school' },
+    ]);
+    expect(res.filledKeys).toEqual([]);
+    expect(res.prefilledKeys).toEqual([]);
+    expect(res.skippedKeys).toEqual(['s1:r1:f1', 's1:r1:f1', 's1:r1:f1', 's1:r2:f1']);
+    expect(await page.evaluate(() => ({ exp: (window as unknown as { expClicks?: number }).expClicks || 0, edu: (window as unknown as { eduClicks?: number }).eduClicks || 0 }))).toEqual({ exp: 0, edu: 0 });
+  });
+
+  it('skips Education with a textless visible tile but fills Experience in the same block', async () => {
+    await page.setContent(`<main><h2>Application</h2><div class="apply-flow-block">
+      <h3>Work and Education History</h3>
+      <button type="button" onclick="document.getElementById('exp-form').hidden=false">Add Experience</button>
+      <div id="exp-form" class="standard-apply-flow-timeline-form" hidden><div class="input-row"><label for="employer">Employer Name</label><input id="employer" name="employer" type="text" required></div><button class="cancel-btn" onclick="this.parentElement.hidden=true">Cancel</button><button class="save-btn" onclick="window.expSaved=true;this.parentElement.hidden=true">Save</button></div>
+      <div class="beautiful-timeline-item beautiful-timeline-item--educations__1" data-profile-item-tile="true" style="height:20px"></div>
+      <button type="button" onclick="window.eduClicks=(window.eduClicks||0)+1">Add Education</button>
+    </div><button>Submit</button></main>`);
+    const expGroup = { key: 's1:r1', entityName: 'Experience', triggerButtonText: 'Add Experience', containerType: 'timeline-form', context: { sectionTitle: 'Application', heading: 'Work and Education History' }, subFields: [{ key: 's1:r1:f1', label: 'Employer Name', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="employer"]' } }] };
+    const eduGroup = { key: 's1:r2', entityName: 'Education', triggerButtonText: 'Add Education', containerType: 'timeline-form', context: { sectionTitle: 'Application', heading: 'Work and Education History' }, subFields: [{ key: 's1:r2:f1', label: 'Degree', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r2' }, locatorHints: { selector: '[name="degree"]' } }] };
+    const res = await dryRunFillCurrentSection(page, section([], [expGroup, eduGroup]), [
+      { questionKey: 's1:r1:f1', entryKey: 'exp-1', value: 'Synthetic company' },
+      { questionKey: 's1:r2:f1', entryKey: 'edu-1', value: 'Synthetic degree' },
+    ]);
+    expect(res.filledKeys).toEqual(['s1:r1:f1']);
+    expect(res.prefilledKeys).toEqual([]);
+    expect(res.skippedKeys).toEqual(['s1:r2:f1']);
+    expect(await page.evaluate(() => (window as unknown as { expSaved?: boolean }).expSaved)).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { eduClicks?: number }).eduClicks)).toBeUndefined();
+  });
+
+  it('skips Experience but fills Education when only Experience has a tile in a shared block', async () => {
+    await page.setContent(`<main><h2>Application</h2><div class="apply-flow-block"><h3>Work and Education History</h3>
+      <div class="beautiful-timeline-item beautiful-timeline-item--experiences__1" data-profile-item-tile="true">Existing job</div>
+      <button type="button" onclick="window.expClicks=(window.expClicks||0)+1">Add Experience</button>
+      <button type="button" onclick="document.getElementById('edu-form').hidden=false">Add Education</button>
+      <div id="edu-form" class="standard-apply-flow-timeline-form" hidden><div class="input-row"><label for="degree">Degree</label><input id="degree" name="degree" type="text" required></div><button class="cancel-btn" onclick="this.parentElement.hidden=true">Cancel</button><button class="save-btn" onclick="window.eduSaved=true;this.parentElement.hidden=true">Save</button></div>
+    </div><button>Submit</button></main>`);
+    const expGroup = { key: 's1:r1', entityName: 'Experience', triggerButtonText: 'Add Experience', containerType: 'timeline-form', context: { sectionTitle: 'Application', heading: 'Work and Education History' }, subFields: [{ key: 's1:r1:f1', label: 'Employer Name', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' }, locatorHints: { selector: '[name="employer"]' } }] };
+    const eduGroup = { key: 's1:r2', entityName: 'Education', triggerButtonText: 'Add Education', containerType: 'timeline-form', context: { sectionTitle: 'Application', heading: 'Work and Education History' }, subFields: [{ key: 's1:r2:f1', label: 'Degree', type: 'text', required: true, context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r2' }, locatorHints: { selector: '[name="degree"]' } }] };
+    const res = await dryRunFillCurrentSection(page, section([], [expGroup, eduGroup]), [
+      { questionKey: 's1:r1:f1', entryKey: 'exp-1', value: 'Synthetic company' },
+      { questionKey: 's1:r2:f1', entryKey: 'edu-1', value: 'Synthetic degree' },
+    ]);
+    expect(res.filledKeys).toEqual(['s1:r2:f1']);
+    expect(res.skippedKeys).toEqual(['s1:r1:f1']);
+    expect(await page.evaluate(() => (window as unknown as { expClicks?: number }).expClicks)).toBeUndefined();
+    expect(await page.evaluate(() => (window as unknown as { eduSaved?: boolean }).eduSaved)).toBe(true);
   });
 
   it('skips preflight and Add click completely when all non-timeline profile-item cards are prefilled', async () => {
@@ -669,10 +728,15 @@ describe('synthetic dry-run fill', () => {
     expect(await page.evaluate(() => (window as unknown as { savedExp?: string }).savedExp)).toBe('Software Engineer');
   });
 
-  it('removes invalid unnamed placeholder tiles without touching valid repeatable cards', async () => {
+  it('removes marked invalid placeholder tiles without touching valid repeatable cards', async () => {
     await page.setContent(`
       <main>
         <h2>Application</h2>
+        <div class="apply-flow-block">
+          <h3>Experience</h3>
+          <div id="valid-unnamed-tile" class="profile-item-summary">Unnamed Job Title <span>Synthetic employer</span><button type="button" aria-label="Remove" onclick="this.parentElement.remove()">×</button></div>
+          <button type="button">Add Experience</button>
+        </div>
         <div class="apply-flow-block">
           <h3>Education</h3>
           <div id="bad-tile" class="profile-item-summary" data-profile-item-invalid="true">Unnamed Major Fields to fix: 1 <button type="button" aria-label="Remove" onclick="this.parentElement.remove()">×</button></div>
@@ -690,9 +754,11 @@ describe('synthetic dry-run fill', () => {
     const res = await dryRunFillCurrentSection(page, section([], [eduGroup]), [
       { questionKey: 's1:r1:f1', entryKey: 'edu-1', value: "Master's Degree" },
     ]);
-    expect(res.prefilledKeys).toEqual(['s1:r1:f1']);
+    expect(res.prefilledKeys).toEqual([]);
+    expect(res.skippedKeys).toEqual(['s1:r1:f1']);
     expect(await page.locator('#bad-tile').count()).toBe(0);
     expect(await page.locator('#good-tile').count()).toBe(1);
+    expect(await page.locator('#valid-unnamed-tile').count()).toBe(1);
   });
 
   it('fills State before City, skips autofilled County, and fills Postal Code last', async () => {
@@ -765,7 +831,7 @@ describe('synthetic dry-run fill', () => {
     expect(await page.evaluate(() => (window as unknown as { order: string[] }).order)).toEqual(['state', 'city', 'zip']);
   }, 15000);
 
-  it('deduplicates Experience tiles by employer (even with Unnamed Job Title) and Education tiles by degree alone', async () => {
+  it('skips existing Experience and Education groups while preserving Skill matching', async () => {
     await page.setContent(`
       <main>
         <h2>Application</h2>
@@ -835,7 +901,9 @@ describe('synthetic dry-run fill', () => {
       { questionKey: 's1:r1:f3', entryKey: 'edu-1', value: 'Computer Science' },
       { questionKey: 's1:r2:f1', entryKey: 'skill-1', value: 'TypeScript' },
     ]);
-    expect(res.prefilledKeys).toEqual(['s1:r0:f1', 's1:r0:f2', 's1:r1:f1', 's1:r1:f2', 's1:r1:f3', 's1:r2:f1']);
+    expect(res.prefilledKeys).toEqual(['s1:r2:f1']);
+    expect(res.filledKeys).toEqual(['s1:r2:f1']);
+    expect(res.skippedKeys).toEqual(['s1:r0:f1', 's1:r0:f2', 's1:r1:f1', 's1:r1:f2', 's1:r1:f3']);
     expect(await page.evaluate(() => ({
       exp: (window as unknown as { expAddClicks?: number }).expAddClicks || 0,
       edu: (window as unknown as { eduAddClicks?: number }).eduAddClicks || 0,

@@ -27,6 +27,7 @@
     "parse:resumes": "node scripts/parse-resumes.mjs",
     "resolve": "node scripts/resolve-cli.mjs",
     "fill:dry-run": "node scripts/oracle-fill-cli.mjs",
+    "fill:submit": "node scripts/oracle-fill-cli.mjs --submit",
     "viewer": "node scripts/serve-viewer.mjs",
     "verify": "eslint . && tsc --noEmit && vitest run && secretlint \"**/*\" && node scripts/check-docs.mjs && node scripts/check-tracked.mjs"
   },
@@ -43,6 +44,7 @@
     "vitest": "5.1.1"
   },
   "dependencies": {
-    "pdf-parse": "^2.4.5"
+    "pdf-parse": "^2.4.5",
+    "pg": "^8.23.1"
   }
 }

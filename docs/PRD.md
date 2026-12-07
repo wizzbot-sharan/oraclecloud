@@ -6,7 +6,7 @@ Status: DRAFT
 
 Prepare accurate Oracle Recruiting Cloud applications for eligible clients linked to a job. The first walking skeleton is one selected client and posting: scan, resolve, review, fill, capture every page, and stop before submission. Then expand the same posting to its selected linked clients. A blocked application has a recorded reason and does not stop other clients.
 
-Live submission is a later decision. The global dry-run blocker stays active until the owner explicitly lifts it. A CA or developer Apply click, after answer review, is the per-application approval; both that click and the open global gate are required for submission.
+Live submission remains disabled by default. Locally, the owner-controlled `DRY_FILL=false` setting opens the global gate, and dashboard Apply with confirmation approves exactly one currently reviewed pair. CA access and Railway submission remain future work; successful site submission still requires review of Oracle's resulting page and database outcome record.
 
 ## Users and scale
 

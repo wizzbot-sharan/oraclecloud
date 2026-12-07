@@ -23,4 +23,4 @@ The workspace currently has **no Git repository**. Initialization, first hosted 
 
 ## Decision and implementation boundaries
 
-Initial work prioritizes the developer dashboard and local login → scan → resolve → review → dry-run fill path. CA views and their Apply action follow later. Production never patches its own code. The owner manually enables the global submission gate only after a separate decision; an Apply click is the per-application approval. See [ADR-045](decisions/ADR-045-manual-phase-triggers-and-apply-queue.md).
+Initial work prioritizes the developer dashboard and local login → scan → resolve → review → dry-run fill path. CA views follow later. Production never patches its own code. Locally, `DRY_FILL=true` is the default global blocker; `DRY_FILL=false` opens it, while confirmed dashboard Apply is per-application approval after review. See [ADR-045](decisions/ADR-045-manual-phase-triggers-and-apply-queue.md) and [ADR-065](decisions/ADR-065-env-gated-single-pair-submission.md).

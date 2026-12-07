@@ -1,5 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import { matchQuestionBank, calculateTokenSimilarity } from '../../src/resolution/bank-matcher.mjs';
+import { matchQuestionBank, calculateTokenSimilarity, applyManualCorrections } from '../../src/resolution/bank-matcher.mjs';
+
+describe('manual correction precedence', () => {
+  it('overrides the exact mapped question and matching employer only', () => {
+    const scanMap = { sections: [{ fields: [{ key: 'f1', label: 'Preferred Name', type: 'input' }], repeatableGroups: [{ subFields: [{ key: 'f2', label: 'Job Title', type: 'input' }] }] }] };
+    const tier1 = { resolvedAnswers: [
+      { questionKey: 'f1', value: 'A', source: 'tier1' },
+      { questionKey: 'f2', entryKey: 'exp-1', entryContext: 'First Co', value: 'Analyst', source: 'tier1' },
+      { questionKey: 'f2', entryKey: 'exp-2', entryContext: 'Second Co', value: 'Manager', source: 'tier1' },
+    ], unresolvedQuestions: [] };
+    const bank = [
+      { question_label: 'Preferred Name', field_type: 'input', value: 'B', source: 'manual' },
+      { question_label: 'First Co :: Job Title', field_type: 'input', value: 'Senior Analyst', source: 'manual' },
+      { question_label: 'Second Co :: Job Title', field_type: 'input', value: 'Wrong Source', source: 'ai' },
+    ];
+    expect(applyManualCorrections(tier1, scanMap, bank).resolvedAnswers.map((a: { value: unknown }) => a.value)).toEqual(['B', 'Senior Analyst', 'Manager']);
+  });
+});
 
 describe('Question Bank Matcher (Tier 2)', () => {
   const mockBankRows = [

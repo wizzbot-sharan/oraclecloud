@@ -37,7 +37,7 @@ Planning decisions only. This document does not certify the existing Supabase pr
 - Log normal operational metadata only: client ID, CA ID, canonical job key, attempt/status, timestamps, and safe error code. Exclude names, emails, answers, resume text, OTP, bearer tokens, passwords, and raw HTML. Stage 8 proved pattern-based secret scanning; test runtime redaction with the approved application implementation.
 - Keep service credentials, one shared CA password, developer credentials, Supabase connection details, Claude API key, and future Zoho tokens outside source control. Environment separation and secret rotation are Stage 5/8 work.
 - Main threats: public upstream PII access; anonymous read/write of supplied Supabase tables; shared-password impersonation; stale sessions; cross-CA access; exposed captures; OTP leakage; prompt injection; mistaken live submission. The first three are already documented findings, not hypothetical controls.
-- The manual test runner remains hard-wired to dry run. Tests block/inspect submission requests, and the live runner stops with Submit visible. Clicking Next may persist earlier Oracle draft answers; record partial progress and require review before a retry.
+- The manual answer-set runner remains dry-run only. The DB-backed runner uses `DRY_FILL=true` by default; `DRY_FILL=false` plus confirmed dashboard Apply or CLI `--submit` for one reviewed pair is required to click Submit. It persists a database attempt before the click, strips query strings from stored URLs, captures the response, and leaves uncertain outcomes for developer review without retry. Clicking Next may persist earlier Oracle draft answers; record partial progress and require review before a retry.
 
 ## Current readiness
 

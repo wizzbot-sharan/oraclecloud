@@ -2,6 +2,7 @@
 /* global AbortController */
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { startPipelineRun, appendPipelineEvent, finishPipelineRun, failPipelineRunIfRunning } from '../src/dashboard/pipeline-activity.mjs';
 import { join } from 'node:path';
 import { URL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -163,7 +164,7 @@ async function createPgPool() {
   if (!dbUrl) return null;
   let Pool;
   try {
-    Pool = createRequire(process.cwd())('pg').Pool;
+    Pool = createRequire(process.cwd() + '/package.json')('pg').Pool;
   } catch {
     Pool = createRequire('/tmp/db-inspect/')('pg').Pool;
   }
@@ -231,7 +232,7 @@ async function resolveTargetJobs(opts, pool) {
  * Scans a single job with an isolated ephemeral browser and saves artifacts + DB template.
  * @param {{ jobKey?: string | null, jobUrl: string, tenantHost: string }} job
  * @param {{ index: number, email: string, surname?: string }} account
- * @param {{ headed: boolean, outputDir: string, pool: any | null, signal?: AbortSignal | undefined }} ctx
+ * @param {{ headed: boolean, outputDir: string, pool: any | null, signal?: AbortSignal | undefined, runId?: string }} ctx
  */
 async function scanSingleJob(job, account, ctx) {
   const slug = slugFromUrl(job.jobUrl);
@@ -251,17 +252,20 @@ async function scanSingleJob(job, account, ctx) {
   ctx.signal?.addEventListener('abort', onAbort, { once: true });
 
   try {
+    if (ctx.pool && ctx.runId) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: job.jobKey || undefined, stage: 'login', status: 'started' });
     await loginPhase({
       page,
       url: job.jobUrl,
       email: account.email,
       ...(account.surname ? { surname: account.surname } : {}),
     });
+    if (ctx.pool && ctx.runId) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: job.jobKey || undefined, stage: 'login', status: 'completed' });
 
     await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(20000);
 
     const formMap = await scanFullApplication(page);
+    if (ctx.pool && ctx.runId) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: job.jobKey || undefined, stage: 'scan', status: 'completed', details: { sections: formMap.totalSections, fields: formMap.totalFields } });
 
     const outputPath = join(ctx.outputDir, `${slug}-form-map.json`);
     await writeFile(outputPath, JSON.stringify(formMap, null, 2), 'utf8');
@@ -274,6 +278,7 @@ async function scanSingleJob(job, account, ctx) {
       }
       if (jobKey) {
         const upsertResult = await saveScannedFormTemplate(ctx.pool, jobKey, formMap);
+        if (ctx.runId) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey, stage: 'form_save', status: 'completed', details: { fields: upsertResult.fieldsCount } });
         const jobKeyPath = join(ctx.outputDir, `${jobKey}-form-map.json`);
         await writeFile(jobKeyPath, JSON.stringify({ ...formMap, jobKey }, null, 2), 'utf8');
         console.log(`${workerTag} ✓ Saved DB template for ${jobKey} (fields=${upsertResult.fieldsCount})`);
@@ -297,6 +302,7 @@ async function main() {
   const argv = process.argv.slice(2);
   const opts = parseScanCliArgs(argv);
   const pool = await createPgPool();
+  let activeRunId;
   const outputDir = join(process.cwd(), '.diagnostics', 'scans');
   await mkdir(outputDir, { recursive: true });
 
@@ -319,6 +325,8 @@ async function main() {
     const effectiveWorkers = Math.min(opts.workers, interleaved.length);
     const accounts = loadScanAccounts(process.env, effectiveWorkers);
     const runId = randomUUID();
+    if (pool) await startPipelineRun(pool, { id: runId, operation: 'scan', dashboardRunId: argv.includes('--dashboard-run-id') ? argv[argv.indexOf('--dashboard-run-id') + 1] : undefined, scope: opts.mode });
+    activeRunId = runId;
     let scanRunsDbEnabled = Boolean(pool);
 
     if (pool && scanRunsDbEnabled) {
@@ -352,18 +360,22 @@ async function main() {
     const summary = await runScanQueue({
       jobs: interleaved,
       accounts,
-      scanJobFn: (job, account, _workerIndex, signal) => scanSingleJob(job, account, { headed: opts.headed, outputDir, pool, signal }),
+      scanJobFn: (job, account, _workerIndex, signal) => scanSingleJob(job, account, { headed: opts.headed, outputDir, pool, signal, runId }),
       options: {
         staggerMs: 10_000,
         tenantBufferMs: 30_000,
         accountCooldownMs: 30_000,
         jobTimeoutMs: 300_000,
         blockThreshold: 2,
+        onServiceErrorPause: ({ tenantHost, errorCode, pauseMs, resumeAt }) => {
+          console.warn(`[QUEUE PAUSE] ${errorCode} on ${tenantHost}: pausing new scans for ${Math.round(pauseMs / 1000)}s until ${resumeAt.toISOString()}`);
+        },
         abortSignal: ac.signal,
         onTenantPaused: ({ tenantHost, reason, pausedJobsCount }) => {
           console.warn(`[TENANT PAUSED] ${tenantHost}: ${reason} (${pausedJobsCount} queued jobs skipped)`);
         },
         onItemComplete: async (item) => {
+          if (pool) await appendPipelineEvent(pool, { runId, jobKey: item.jobKey || undefined, stage: 'target', status: item.status, errorCode: item.errorCode || undefined, details: { durationMs: item.durationMs } });
           if (pool && scanRunsDbEnabled) {
             await recordScanRunItem(pool, {
               runId,
@@ -392,6 +404,7 @@ async function main() {
       : summary.failedCount > 0 || summary.timedOutCount > 0 || summary.pausedCount > 0
         ? 'completed_with_errors'
         : 'completed';
+    if (pool) await finishPipelineRun(pool, runId, finalStatus);
 
     if (pool && scanRunsDbEnabled) {
       await finishScanRun(pool, runId, {
@@ -440,14 +453,19 @@ async function main() {
           force: opts.force,
         });
         if (pairs.length > 0) {
+          const resolveRunId = randomUUID();
+          await startPipelineRun(pool, { id: resolveRunId, operation: 'resolve', dashboardRunId: argv.includes('--dashboard-run-id') ? argv[argv.indexOf('--dashboard-run-id') + 1] : undefined, scope: 'scanned_jobs' });
+          activeRunId = resolveRunId;
           const resolveSummary = await resolveLinkedBatch({
             dbClient: pool,
             pairs,
+            onEvent: event => appendPipelineEvent(pool, { runId: resolveRunId, ...event }),
             aiOptions: {
               apiKey: process.env.ANTHROPIC_API_KEY,
               model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
             },
           });
+          await finishPipelineRun(pool, resolveRunId, resolveSummary.failedClients.length ? 'completed_with_errors' : 'completed');
           console.log(`[RESOLVER COMPLETE] Pairs: ${resolveSummary.totalPairs} | Clients OK: ${resolveSummary.succeededClients} | Clients failed: ${resolveSummary.failedClients.length}`);
         } else {
           console.log('[RESOLVER] No linked pending pairs found for scanned job_key(s).');
@@ -460,6 +478,7 @@ async function main() {
     }
   } finally {
     if (pool) {
+      if (activeRunId) await failPipelineRunIfRunning(pool, activeRunId).catch(() => {});
       await pool.end();
     }
   }

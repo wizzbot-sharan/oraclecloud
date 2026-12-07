@@ -1,6 +1,7 @@
 // Status: DRAFT
-/* global setTimeout, clearTimeout, AbortController */
+/* global setTimeout, clearTimeout, AbortController, AbortSignal */
 import { isTenantBlockError } from './scan-queue.mjs';
+import { safeSubmissionUrl } from './fill-db.mjs';
 
 /**
  * @typedef {import('./fill-db.mjs').FillQueueItem} FillQueueItem
@@ -14,7 +15,7 @@ import { isTenantBlockError } from './scan-queue.mjs';
  *   jobUrl: string,
  *   tenantHost: string,
  *   workerIndex: number,
- *   status: 'submit_visible' | 'blocked' | 'timed_out' | 'paused_tenant' | 'cancelled',
+ *   status: string,
  *   filledCount: number,
  *   prefilledCount: number,
  *   skippedCount: number,
@@ -25,6 +26,9 @@ import { isTenantBlockError } from './scan-queue.mjs';
  *   errorMessage?: string | null,
  *   reportPath?: string | null,
  *   capturesDir?: string | null,
+ *   submissionOutcome?: string | null,
+ *   submissionUrl?: string | null,
+ *   submissionReason?: string | null,
  *   sections?: any[],
  *   durationMs: number,
  *   startedAt: Date,
@@ -101,6 +105,9 @@ function toErrorCode(err) {
  *     errorMessage?: string | null,
  *     reportPath?: string | null,
  *     capturesDir?: string | null,
+ *     submissionOutcome?: string | null,
+ *     submissionUrl?: string | null,
+ *     submissionReason?: string | null,
  *     sections?: any[],
  *   }>,
  *   options?: {
@@ -203,7 +210,7 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
         resolvedAnswerId: candidate.resolvedAnswerId ?? null,
         jobKey: candidate.jobKey,
         applywizzId: candidate.applywizzId,
-        jobUrl: candidate.jobUrl,
+        jobUrl: safeSubmissionUrl(candidate.jobUrl),
         tenantHost: candidate.tenantHost,
         workerIndex: -1,
         status: 'paused_tenant',
@@ -295,34 +302,38 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
 
       try {
         const outcome = await Promise.race([
-          fillItemFn(item, workerIndex, timeoutAc.signal),
+          fillItemFn(item, workerIndex, abortSignal ? AbortSignal.any([timeoutAc.signal, abortSignal]) : timeoutAc.signal),
           sleep(jobTimeoutMs, timeoutAc.signal).then(() => {
             if (timeoutAc.signal.aborted) return null;
             timedOut = true;
+            timeoutAc.abort();
             throw new Error(`fill_timeout: exceeded ${jobTimeoutMs}ms`);
           }),
         ]);
 
         const finishedMs = now();
-        const isSuccess = outcome?.status === 'submit_visible';
+        const isSuccess = ['submit_visible', 'submitted_confirmed'].includes(outcome?.status || '');
         consecutiveBlocks.set(host, 0);
 
         await recordResult({
           resolvedAnswerId: item.resolvedAnswerId ?? null,
           jobKey: item.jobKey,
           applywizzId: item.applywizzId,
-          jobUrl: item.jobUrl,
+          jobUrl: safeSubmissionUrl(item.jobUrl),
           tenantHost: item.tenantHost,
           workerIndex,
-          status: isSuccess ? 'submit_visible' : 'blocked',
+          status: outcome?.status === 'submitted_confirmed' ? 'submitted_confirmed' : isSuccess ? 'submit_visible' : (outcome?.status || 'blocked'),
+          submissionOutcome: outcome?.submissionOutcome ?? null,
+          submissionUrl: outcome?.submissionUrl ?? null,
+          submissionReason: outcome?.submissionReason ?? null,
           filledCount: outcome?.filledCount ?? 0,
           prefilledCount: outcome?.prefilledCount ?? 0,
           skippedCount: outcome?.skippedCount ?? 0,
           unmappedCount: outcome?.unmappedCount ?? 0,
           failingQuestionKey: outcome?.failingQuestionKey ?? null,
           failingStage: outcome?.failingStage ?? null,
-          errorCode: isSuccess ? null : (outcome?.errorCode ?? 'fill_blocked'),
-          errorMessage: isSuccess ? null : (outcome?.errorMessage ?? null),
+          errorCode: outcome?.status === 'cancelled' ? 'aborted' : isSuccess ? null : (outcome?.errorCode ?? outcome?.submissionReason ?? 'fill_blocked'),
+          errorMessage: outcome?.status === 'cancelled' ? 'Fill cancelled' : isSuccess ? null : (outcome?.errorMessage ?? outcome?.submissionReason ?? null),
           reportPath: outcome?.reportPath ?? null,
           capturesDir: outcome?.capturesDir ?? null,
           sections: outcome?.sections ?? [],
@@ -333,14 +344,15 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
       } catch (err) {
         const finishedMs = now();
         const errMsg = err instanceof Error ? err.message : String(err);
-        const status = timedOut ? 'timed_out' : 'blocked';
-        const errorCode = timedOut ? 'fill_timeout' : toErrorCode(err);
+        const cancelled = Boolean(abortSignal?.aborted && !timedOut);
+        const status = timedOut ? 'timed_out' : cancelled ? 'cancelled' : 'blocked';
+        const errorCode = timedOut ? 'fill_timeout' : cancelled ? 'aborted' : toErrorCode(err);
 
         await recordResult({
           resolvedAnswerId: item.resolvedAnswerId ?? null,
           jobKey: item.jobKey,
           applywizzId: item.applywizzId,
-          jobUrl: item.jobUrl,
+          jobUrl: safeSubmissionUrl(item.jobUrl),
           tenantHost: item.tenantHost,
           workerIndex,
           status,
@@ -349,13 +361,15 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
           skippedCount: 0,
           unmappedCount: 0,
           errorCode,
-          errorMessage: errMsg.slice(0, 500),
+          errorMessage: cancelled ? 'Fill cancelled' : errMsg.slice(0, 500),
           durationMs: finishedMs - startedMs,
           startedAt,
           finishedAt: new Date(finishedMs),
         });
 
-        if (isTenantBlockError(err)) {
+        if (cancelled) {
+          consecutiveBlocks.set(host, 0);
+        } else if (isTenantBlockError(err)) {
           const strikes = (consecutiveBlocks.get(host) ?? 0) + 1;
           consecutiveBlocks.set(host, strikes);
           if (strikes >= blockThreshold) {
@@ -388,7 +402,7 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
         resolvedAnswerId: remaining.resolvedAnswerId ?? null,
         jobKey: remaining.jobKey,
         applywizzId: remaining.applywizzId,
-        jobUrl: remaining.jobUrl,
+        jobUrl: safeSubmissionUrl(remaining.jobUrl),
         tenantHost: remaining.tenantHost,
         workerIndex: -1,
         status: 'cancelled',
@@ -407,8 +421,8 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
 
   return {
     results,
-    succeededCount: results.filter(r => r.status === 'submit_visible').length,
-    blockedCount: results.filter(r => r.status === 'blocked').length,
+    succeededCount: results.filter(r => ['submit_visible', 'submitted_confirmed'].includes(r.status)).length,
+    blockedCount: results.filter(r => ['blocked', 'submission_failed', 'submission_unknown'].includes(r.status)).length,
     timedOutCount: results.filter(r => r.status === 'timed_out').length,
     pausedCount: results.filter(r => r.status === 'paused_tenant').length,
     cancelledCount: results.filter(r => r.status === 'cancelled').length,

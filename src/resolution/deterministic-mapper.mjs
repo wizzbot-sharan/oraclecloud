@@ -440,7 +440,7 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
     throw new Error('invalid_scan_map');
   }
 
-  /** @type {{questionKey:string, value:any, entryKey?:string, source:string, confidence:number}[]} */
+  /** @type {{questionKey:string, value:any, entryKey?:string, entryContext?:string, source:string, confidence:number}[]} */
   const resolvedAnswers = [];
   /** @type {any[]} */
   const unresolvedQuestions = [];
@@ -460,9 +460,9 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
             if (subField.required !== true) continue;
             const val = resolveRepeatableSubField('experience', subField, item);
             if (val !== null && val !== undefined) {
-              resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, value: val, source: 'tier1_resume_experience', confidence: 1.0 });
+              resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, entryContext: item.employer || item.entryKey, value: val, source: 'tier1_resume_experience', confidence: 1.0 });
             } else {
-              unresolvedQuestions.push({ ...subField, entryKey: item.entryKey });
+              unresolvedQuestions.push({ ...subField, entryKey: item.entryKey, entryContext: item.employer || item.entryKey });
             }
           }
         }
@@ -472,9 +472,9 @@ export function mapDeterministicFacts(scanMap, candidate, location) {
             if (subField.required !== true) continue;
             const val = resolveRepeatableSubField('education', subField, item);
             if (val !== null && val !== undefined) {
-              resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, value: val, source: 'tier1_resume_education', confidence: 1.0 });
+              resolvedAnswers.push({ questionKey: subField.key, entryKey: item.entryKey, entryContext: item.school || item.entryKey, value: val, source: 'tier1_resume_education', confidence: 1.0 });
             } else {
-              unresolvedQuestions.push({ ...subField, entryKey: item.entryKey });
+              unresolvedQuestions.push({ ...subField, entryKey: item.entryKey, entryContext: item.school || item.entryKey });
             }
           }
         }

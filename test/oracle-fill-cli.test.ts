@@ -100,6 +100,9 @@ describe('terminal dry-run traversal', () => {
   });
 
   it('parses all 3 fill CLI modes (--answer-set, --client + --job-key|--url, --range)', () => {
+    const originalDryFill = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'true';
+    expect(() => parseFillCliArgs(['--client', 'AWL-1', '--job-key', 'job_413', '--submit'])).toThrow('submission_disabled_by_dry_fill');
     expect(parseFillCliArgs(['--answer-set', 'as-1', '--url', 'https://a.example/job/1'])).toEqual({
       mode: 'answer_set',
       answerSetId: 'as-1',
@@ -111,6 +114,8 @@ describe('terminal dry-run traversal', () => {
       headed: false,
       force: false,
       dryRun: false,
+      submit: false,
+      dashboardRunId: undefined,
     });
 
     expect(parseFillCliArgs(['--client', 'AWL-1', '--job-key', 'job_413', '--headed'])).toEqual({
@@ -124,6 +129,8 @@ describe('terminal dry-run traversal', () => {
       headed: true,
       force: false,
       dryRun: false,
+      submit: false,
+      dashboardRunId: undefined,
     });
 
     expect(parseFillCliArgs(['--range', 'job_410..job_415', '--dry-run', '--force'])).toEqual({
@@ -137,9 +144,135 @@ describe('terminal dry-run traversal', () => {
       headed: false,
       force: true,
       dryRun: true,
+      submit: false,
+      dashboardRunId: undefined,
     });
 
     expect(() => parseFillCliArgs(['--headed'])).toThrow('usage_fill_target_required');
+    process.env.DRY_FILL = 'false';
+    expect(parseFillCliArgs(['--client', 'AWL-1', '--job-key', 'job_413', '--submit']).submit).toBe(true);
+    expect(() => parseFillCliArgs(['--range', 'job_410..job_415', '--submit'])).toThrow('live_submission_requires_single_pair');
+    expect(() => parseFillCliArgs(['--client', 'AWL-1', '--job-key', 'job_413'])).toThrow('live_submission_requires_single_pair');
+    if (originalDryFill === undefined) delete process.env.DRY_FILL;
+    else process.env.DRY_FILL = originalDryFill;
+  });
+
+  it('logs and classifies a submitted application after the requested pauses', async () => {
+    const originalDryFill = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'false';
+    try {
+      await page.setContent('<main><h2>Identity</h2><label for="first">First Name</label><input id="first" name="first" type="text"><button id="submit">Submit Application</button></main>');
+      await page.evaluate(() => document.querySelector('#submit')?.addEventListener('click', () => { document.querySelector('main')!.innerHTML = '<h2>Application submitted</h2>'; }));
+      const events: string[] = [];
+      const delays: number[] = [];
+      const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => { events.push('capture'); return `capture-${events.length}.png`; } };
+      const report = await runDryRunOnPage(page, { sections: [{ ...scanMap.sections[0], fields: [], sectionTitle: 'Identity' }] }, { answerSetId: 'dummy', postingKey: 'test|1', answers: [] }, store, {
+        submit: true,
+        wait: async ms => { delays.push(ms); },
+        onSubmissionStarted: async () => { events.push('started'); return 'attempt-1'; },
+        onSubmissionClicked: async () => { events.push('clicked'); },
+        onSubmissionFinished: async result => { events.push(`finished:${result.outcome}`); },
+      });
+      expect(report).toMatchObject({ status: 'submitted_confirmed', submission: { outcome: 'confirmed', reasonCode: null } });
+      expect(delays).toEqual([5000, 10000]);
+      expect(events).toEqual(['capture', 'started', 'clicked', 'capture', 'finished:success']);
+    } finally {
+      if (originalDryFill === undefined) delete process.env.DRY_FILL;
+      else process.env.DRY_FILL = originalDryFill;
+    }
+  });
+
+  it('keeps Submit untouched whenever DRY_FILL is true', async () => {
+    const originalDryFill = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'true';
+    try {
+      await page.setContent('<main><h2>Identity</h2><button id="submit">Submit</button></main>');
+      await page.evaluate(() => document.querySelector('#submit')?.addEventListener('click', () => { (window as unknown as {submitted?:boolean}).submitted = true; }));
+      const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => 'capture.png' };
+      const report = await runDryRunOnPage(page, { sections: [{ key: 's1', sectionTitle: 'Identity', fields: [], conditionalBranches: [], repeatableGroups: [] }] }, { answerSetId: 'dummy', postingKey: 'test|1', answers: [] }, store, { submit: true });
+      expect(report.status).toBe('submit_visible');
+      expect(report.submission).toBeUndefined();
+      expect(await page.evaluate(() => (window as unknown as {submitted?:boolean}).submitted)).toBeUndefined();
+    } finally {
+      if (originalDryFill === undefined) delete process.env.DRY_FILL;
+      else process.env.DRY_FILL = originalDryFill;
+    }
+  });
+
+  it('refuses live Submit without durable lifecycle callbacks', async () => {
+    const originalDryFill = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'false';
+    try {
+      await page.setContent('<main><h2>Identity</h2><button id="submit">Submit</button></main>');
+      await page.evaluate(() => document.querySelector('#submit')?.addEventListener('click', () => { (window as unknown as {submitted?:boolean}).submitted = true; }));
+      const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => 'capture.png' };
+      const report = await runDryRunOnPage(page, { sections: [{ key: 's1', sectionTitle: 'Identity', fields: [], conditionalBranches: [], repeatableGroups: [] }] }, { answerSetId: 'dummy', postingKey: 'test|1', answers: [] }, store, { submit: true, wait: async () => {} });
+      expect(report).toMatchObject({ status: 'blocked', error: 'submission_log_unavailable' });
+      expect(await page.evaluate(() => (window as unknown as {submitted?:boolean}).submitted)).toBeUndefined();
+    } finally {
+      if (originalDryFill === undefined) delete process.env.DRY_FILL;
+      else process.env.DRY_FILL = originalDryFill;
+    }
+  });
+
+  it('refuses live Submit before the final section or with multiple visible controls', async () => {
+    const originalDryFill = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'false';
+    try {
+      const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => 'capture.png' };
+      const hooks = { wait: async () => {}, onSubmissionStarted: async () => 'attempt-1', onSubmissionClicked: async () => {}, onSubmissionFinished: async () => {} };
+      await page.setContent('<main><h2>Identity</h2><button id="submit">Submit</button><button id="next">Next</button></main>');
+      await page.evaluate(() => document.querySelector('#submit')?.addEventListener('click', () => { (window as unknown as {submitted?:boolean}).submitted = true; }));
+      const early = await runDryRunOnPage(page, { sections: [{ key: 's1', sectionTitle: 'Identity', fields: [], conditionalBranches: [], repeatableGroups: [] }, { key: 's2', sectionTitle: 'Last', fields: [], conditionalBranches: [], repeatableGroups: [] }] }, { answerSetId: 'dummy', postingKey: 'test|1', answers: [] }, store, { submit: true, ...hooks });
+      expect(early).toMatchObject({ status: 'blocked', error: 'submission_form_mismatch' });
+      expect(await page.evaluate(() => (window as unknown as {submitted?:boolean}).submitted)).toBeUndefined();
+
+      await page.setContent('<main><h2>Last</h2><button>Submit</button><button>Submit</button></main>');
+      const duplicate = await runDryRunOnPage(page, { sections: [{ key: 's1', sectionTitle: 'Last', fields: [], conditionalBranches: [], repeatableGroups: [] }] }, { answerSetId: 'dummy', postingKey: 'test|1', answers: [] }, store, { submit: true, ...hooks });
+      expect(duplicate).toMatchObject({ status: 'blocked', error: 'submission_form_mismatch' });
+    } finally {
+      if (originalDryFill === undefined) delete process.env.DRY_FILL;
+      else process.env.DRY_FILL = originalDryFill;
+    }
+  });
+
+  it('marks a clear Oracle rejection as failed and ambiguous feedback as unknown', async () => {
+    const originalDryFill = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'false';
+    try {
+      const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => 'capture.png' };
+      await page.setContent('<main><h2>Identity</h2><button id="submit">Submit</button></main>');
+      await page.evaluate(() => document.querySelector('#submit')?.addEventListener('click', () => { document.querySelector('main')!.innerHTML = '<p>Unable to submit your application</p>'; }));
+      const hooks = { submit: true, wait: async () => {}, onSubmissionStarted: async () => 'attempt-1', onSubmissionClicked: async () => {}, onSubmissionFinished: async () => {} };
+      const rejected = await runDryRunOnPage(page, { sections: [{ key: 's1', sectionTitle: 'Identity', fields: [], conditionalBranches: [], repeatableGroups: [] }] }, { answerSetId: 'dummy', postingKey: 'test|1', answers: [] }, store, hooks);
+      expect(rejected).toMatchObject({ status: 'submission_failed', submission: { outcome: 'failed', reasonCode: 'oracle_submission_rejected' } });
+
+      await page.setContent('<main><h2>Identity</h2><button id="submit">Submit</button></main>');
+      await page.locator('#submit').evaluate(button => button.addEventListener('click', () => {}));
+      const uncertain = await runDryRunOnPage(page, { sections: [{ key: 's1', sectionTitle: 'Identity', fields: [], conditionalBranches: [], repeatableGroups: [] }] }, { answerSetId: 'dummy', postingKey: 'test|1', answers: [] }, store, hooks);
+      expect(uncertain).toMatchObject({ status: 'submission_unknown', submission: { outcome: 'unknown', reasonCode: 'confirmation_not_detected' } });
+    } finally {
+      if (originalDryFill === undefined) delete process.env.DRY_FILL;
+      else process.env.DRY_FILL = originalDryFill;
+    }
+  });
+
+  it('does not click when the run is cancelled during the pre-submit pause', async () => {
+    const originalDryFill = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'false';
+    try {
+      await page.setContent('<main><h2>Identity</h2><button id="submit">Submit</button></main>');
+      await page.evaluate(() => document.querySelector('#submit')?.addEventListener('click', () => { (window as unknown as {submitted?:boolean}).submitted = true; }));
+      let aborted = false;
+      const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => 'capture.png' };
+      const hooks = { submit: true, shouldAbort: () => aborted, wait: async () => { aborted = true; }, onSubmissionStarted: async () => 'attempt-1', onSubmissionClicked: async () => {}, onSubmissionFinished: async () => {} };
+      const report = await runDryRunOnPage(page, { sections: [{ key: 's1', sectionTitle: 'Identity', fields: [], conditionalBranches: [], repeatableGroups: [] }] }, { answerSetId: 'dummy', postingKey: 'test|1', answers: [] }, store, hooks);
+      expect(report).toMatchObject({ status: 'submission_unknown', submission: { reasonCode: 'submission_aborted_before_click' } });
+      expect(await page.evaluate(() => (window as unknown as {submitted?:boolean}).submitted)).toBeUndefined();
+    } finally {
+      if (originalDryFill === undefined) delete process.env.DRY_FILL;
+      else process.env.DRY_FILL = originalDryFill;
+    }
   });
 
   it('prepareFileAnswers downloads into store.directory so resolveFile succeeds', async () => {

@@ -21,7 +21,7 @@ Status: DRAFT
 | CONFIRMED | Upstream APIs are the source for client and CA mapping data; `resume_parsed` wins overlapping field conflicts. | Stage 2 |
 | CONFIRMED | Local runs keep captures on the laptop for now. | Stage 2 |
 | CONFIRMED | Production page captures use a private Supabase Storage bucket and Postgres references; access-policy proof remains OPEN. | Stage 4 |
-| CONFIRMED | Every fill page is captured, including later live fills; local captures stay on laptop, structured data in Supabase. | Stage 4 |
+| CONFIRMED | Every fill page is captured, including later live fills; local captures stay on laptop, structured data uses the owner's AWS PostgreSQL database. Production capture storage remains planned for Supabase Storage. | Stage 4; provider updated by ADR-064 |
 | CONFIRMED | No automatic artifact expiry; owner deletes manually. This remains a security risk. | Stage 4 |
 | OPEN | Local folder protection, bucket policies, deletion completeness, and video/trace capture policy. | Before production |
 | CONFIRMED | Required-field source order is current resume/client data, verified bank, then Claude; answers above 0.80 with valid choices and support are resolved. | Stage 3 |
@@ -29,7 +29,8 @@ Status: DRAFT
 | OPEN | Exact spending/retry limits, approval-state schema, and quality criteria before future automatic runs. | Implementation |
 | CONFIRMED | Do not persist Oracle login sessions; mapped Zoho mailbox OTP with bounded polling, no OTP/token logs. | Stage 4 |
 | OPEN | Zoho API details, mailbox isolation/token scope, and polling limits. | Before login integration |
-| CONFIRMED | Local and Railway use the owner's one Supabase database; automated tests write only to a restricted test schema. Selected real client records may be used for local dry runs. No staging database. | Stage 5 |
+| SUPERSEDED | Local and Railway use one Supabase database; automated tests use a restricted test schema. | Stage 5; database provider superseded by ADR-064. Railway is deferred; test-schema isolation remains OPEN. |
+| CONFIRMED | Local runtime uses the owner's single AWS PostgreSQL database; SQL 005 was owner-reported applied and the fresh viewer query returned 48 linked pairs. Railway access remains deferred. | ADR-064; ENVIRONMENTS.md |
 | OPEN | Exact test schema/role, database connection settings, and isolation proof. | Before tests |
 | OPEN | How to prove an application was submitted and how outside submissions are discovered. | Before live submissions |
 | CONFIRMED | Owner chose headless Oracle, browser-property changes intended to reduce detection, and human-paced server-visible actions; CAPTCHA/MFA pause. | Stage 4 |
@@ -38,8 +39,9 @@ Status: DRAFT
 | CONFIRMED | CAs sign in with synchronized email and one shared environment-held password; developer has a separate password account. Human CA attribution is unreliable. | Stage 4 |
 | CONFIRMED | No application session expiry; manual account removal in database, with active-role checks on sensitive requests planned. | Stage 4 |
 | OPEN | Exact encryption at rest/in transit configuration, local disk protection, Auth token lifetime, and account revocation proof. | Stage 8/before production |
-| CONFIRMED | Initial local dashboard is developer-only; developer identity is Supabase Auth email/password plus an application role record. CA view and Apply access follow later. | Stage 5 |
-| CONFIRMED | Developer manually triggers sync, scan, and resolution; later CA or developer Apply approves and immediately queues fill. Global submission gate remains separate. | Stage 5 |
+| SUPERSEDED | Planned initial dashboard uses Supabase Auth developer identity; CA view and Apply follow later. | Stage 5 plan; current dashboard is local owner-only with no login, per ADR-064 and Task 006 |
+| SUPERSEDED | Planned developer/CA Apply immediately queues fill, with a separate global submission gate. | Stage 5 plan; CA Apply remains deferred; local developer Submit is specified in Task 007 |
+| CONFIRMED | Local owner dashboard starts fixed commands after target preview and saves review in place. Dry-run fill requires current review; a separate single-pair Submit requires `DRY_FILL=false` and current review. | Task 006 and Task 007; ENFORCEMENT R04/R12 |
 | CONFIRMED | Git-linked Railway deploys reviewed `main`; deployment alone processes no jobs. The owner applies reviewed versioned SQL manually. | Stage 5 |
 | CONFIRMED | On an application stall/error, record phase/step and safe code, release queue slot, continue other work; developer reviews before retry. | Stage 5 |
 | OPEN | Exact progress timeout, queue lease release, trigger buttons, backup/restore procedure, external alert thresholds, and first production health checks. | Implementation |

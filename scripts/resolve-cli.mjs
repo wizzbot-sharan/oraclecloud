@@ -1,6 +1,8 @@
 // Status: DRAFT
 /* global Response */
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { startPipelineRun, appendPipelineEvent, finishPipelineRun, failPipelineRunIfRunning } from '../src/dashboard/pipeline-activity.mjs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { resolveApplicationPipeline } from '../src/resolution/resolve-pipeline.mjs';
@@ -46,7 +48,7 @@ async function loadDataFromDb(applywizzId) {
 
   let Client;
   try {
-    const require = createRequire(process.cwd());
+    const require = createRequire(process.cwd() + '/package.json');
     Client = require('pg').Client;
   } catch {
     const require = createRequire('/tmp/db-inspect/');
@@ -153,11 +155,12 @@ export async function main(args, options = {}) {
     if (!dbUrl) throw new Error('missing_database_url');
     let Pool;
     try {
-      Pool = createRequire(process.cwd())('pg').Pool;
+      Pool = createRequire(process.cwd() + '/package.json')('pg').Pool;
     } catch {
       Pool = createRequire('/tmp/db-inspect/')('pg').Pool;
     }
     const pool = new Pool({ connectionString: dbUrl, max: 5, ssl: { rejectUnauthorized: false } });
+    let activeRunId;
     try {
       const pairs = await getLinkedPairsForResolution(pool, {
         mode: parsed.mode === 'url' ? 'job_key' : parsed.mode,
@@ -178,14 +181,21 @@ export async function main(args, options = {}) {
         return { totalPairs: 0, succeededClients: 0, failedClients: [], results: [] };
       }
 
+      const runId = randomUUID();
+      const dashboardIndex = args.indexOf('--dashboard-run-id');
+      await startPipelineRun(pool, { id: runId, operation: 'resolve', dashboardRunId: dashboardIndex >= 0 ? args[dashboardIndex + 1] : undefined, scope: parsed.mode });
+      activeRunId = runId;
+
       const summary = await resolveLinkedBatch({
         dbClient: pool,
         pairs,
+        onEvent: event => appendPipelineEvent(pool, { runId, ...event }),
         aiOptions: {
           apiKey: process.env.ANTHROPIC_API_KEY,
           model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
         },
       });
+      await finishPipelineRun(pool, runId, summary.failedClients.length ? 'completed_with_errors' : 'completed');
 
       console.log(`\n=== Batch Resolution Summary ===`);
       console.log(`Pairs processed: ${summary.totalPairs} | Clients succeeded: ${summary.succeededClients} | Clients failed: ${summary.failedClients.length}`);
@@ -199,6 +209,7 @@ export async function main(args, options = {}) {
       }
       return summary;
     } finally {
+      if (activeRunId) await failPipelineRunIfRunning(pool, activeRunId).catch(() => {});
       await pool.end();
     }
   }
@@ -222,7 +233,7 @@ export async function main(args, options = {}) {
     const { getUrlByJobKey } = await import('../src/jobs/job-sync.mjs');
     let Client;
     try {
-      Client = createRequire(process.cwd())('pg').Client;
+      Client = createRequire(process.cwd() + '/package.json')('pg').Client;
     } catch {
       Client = createRequire('/tmp/db-inspect/')('pg').Client;
     }

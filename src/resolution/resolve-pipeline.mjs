@@ -2,14 +2,14 @@
 import { aggregateCandidate } from './client-aggregator.mjs';
 import { matchOracleLocation } from './location-matcher.mjs';
 import { mapDeterministicFacts } from './deterministic-mapper.mjs';
-import { matchQuestionBank } from './bank-matcher.mjs';
-import { resolveWithClaude } from './ai-resolver.mjs';
+import { matchQuestionBank, applyManualCorrections } from './bank-matcher.mjs';
+import { resolveWithClaudeFallback } from './ai-resolver.mjs';
 
 /**
  * Executes full 4-tier answer resolution pipeline for one candidate and form map:
  * - Tier 1: Deterministic facts (Contact, Location, Work Auth, Demographics, Repeatables)
  * - Tier 2: Candidate question bank semantic matcher (options reconciled)
- * - Tier 3: Claude AI batch resolver with prompt caching (>0.80 cutoff + auto-save bank upserts)
+ * - Tier 3: Haiku, then Sonnet for Haiku leftovers (>0.70 cutoff)
  * - Tier 4: Remaining unresolved fields flagged for review
  *
  * @param {{
@@ -41,7 +41,7 @@ export async function resolveApplicationPipeline({
   );
 
   // 3. Tier 1: Deterministic mapping (Contact, Location, Work Auth, Demographics, Repeatables)
-  const tier1 = mapDeterministicFacts(scanMap, candidate, location);
+  const tier1 = applyManualCorrections(mapDeterministicFacts(scanMap, candidate, location), scanMap, candidateBankRows);
 
   // 4. Tier 2: Question Bank Matching
   /** @type {any[]} */
@@ -57,13 +57,16 @@ export async function resolveApplicationPipeline({
   /** @type {any[]} */
   let tier3Answers = [];
   /** @type {any[]} */
+  let sonnetAnswers = [];
+  /** @type {any[]} */
   let bankUpserts = [];
   let remainingUnresolved = remainingAfterTier2;
   if (remainingUnresolved.length > 0 && (aiOptions.mockResponse || aiOptions.client || aiOptions.apiKey || process.env.ANTHROPIC_API_KEY)) {
-    const tier3 = await resolveWithClaude(remainingUnresolved, candidate, aiOptions);
-    tier3Answers = tier3.resolvedAnswers;
-    remainingUnresolved = tier3.remainingUnresolved;
-    bankUpserts = tier3.bankUpserts;
+    const { haiku, sonnet } = await resolveWithClaudeFallback(remainingUnresolved, candidate, aiOptions);
+    tier3Answers = haiku.resolvedAnswers;
+    sonnetAnswers = sonnet.resolvedAnswers;
+    remainingUnresolved = sonnet.remainingUnresolved;
+    bankUpserts = [...haiku.bankUpserts, ...sonnet.bankUpserts];
   }
 
   // 6. Assemble all answers formatted for the filler
@@ -81,12 +84,13 @@ export async function resolveApplicationPipeline({
   const allResolved = [
     ...tier1.resolvedAnswers,
     ...tier2Answers.map(attachEntryKey),
-    ...tier3Answers.map(attachEntryKey)
+    ...tier3Answers.map(attachEntryKey),
+    ...sonnetAnswers.map(attachEntryKey)
   ];
 
   // Clean answers for test-answer-store / filler: { questionKey, value, entryKey? }
   const formattedAnswers = allResolved.map(item => {
-    /** @type {{ questionKey: string, value: any, entryKey?: string }} */
+    /** @type {{ questionKey: string, value: any, entryKey?: string, entryContext?: string }} */
     const ans = {
       questionKey: item.questionKey,
       value: item.value
@@ -94,6 +98,7 @@ export async function resolveApplicationPipeline({
     if (item.entryKey) {
       ans.entryKey = item.entryKey;
     }
+    if (item.entryContext) ans.entryContext = item.entryContext;
     return ans;
   });
 
@@ -109,6 +114,7 @@ export async function resolveApplicationPipeline({
       tier1Count: tier1.resolvedAnswers.length,
       tier2Count: tier2Answers.length,
       tier3Count: tier3Answers.length,
+      sonnetCount: sonnetAnswers.length,
       totalResolved: allResolved.length,
       unresolvedCount: remainingUnresolved.length
     }

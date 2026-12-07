@@ -534,6 +534,17 @@ function isSingleChoiceEquivalent(observedRaw, targetRaw) {
   return false;
 }
 
+/** @param {string} observedRaw @param {string} targetRaw */
+function isPhoneCountryEquivalent(observedRaw, targetRaw) {
+  const observed = observedRaw.trim().toLowerCase();
+  const target = targetRaw.trim().toLowerCase();
+  if (!observed || !target) return false;
+  if (isSingleChoiceEquivalent(observed, target)) return true;
+  const codedCountry = target.match(/^(\+\d+)\s*\(([^)]+)\)$/);
+  if (codedCountry && (observed === codedCountry[1] || observed === codedCountry[2])) return true;
+  return observed === '+1' && /^(united states|usa|us|canada)\b/.test(target);
+}
+
 /**
  * Detects whether a `file` field already has an uploaded attachment card (e.g. "REMOVE RESUME").
  * @param {import('playwright').Page} page
@@ -629,15 +640,7 @@ export async function isControlPrefilledEquivalent(page, field, value, options =
         const expectedDigits = value.number.replace(/\D/g, '');
         const observedDigits = (await number.inputValue()).replace(/\D/g, '');
         if (!expectedDigits || observedDigits !== expectedDigits) return false;
-        const obsCountry = (await country.inputValue()).trim();
-        if (!obsCountry) return false;
-        if (isSingleChoiceEquivalent(obsCountry, value.country)) return true;
-        if (obsCountry.startsWith('+')) {
-          const targetLower = value.country.trim().toLowerCase();
-          if (targetLower.includes(obsCountry.toLowerCase())) return true;
-          if (obsCountry === '+1' && /^(united states|usa|us|canada)\b/.test(targetLower)) return true;
-        }
-        return false;
+        return isPhoneCountryEquivalent(await country.inputValue(), value.country);
       }
       case 'datepicker': {
         const expectedParts = Array.isArray(field.parts) && field.parts.length > 0
@@ -707,7 +710,8 @@ export async function fillControl(page, field, value, options = {}) {
       if (await option.count() === 0) {
         option = control.getByRole('radio', { name: value.trim() });
       }
-      if (await option.count() === 1) {
+      const radioMatches = await option.count();
+      if (radioMatches === 1) {
         await setChoice(page, option, true);
         return;
       }
@@ -715,7 +719,41 @@ export async function fillControl(page, field, value, options = {}) {
       if (await pill.count() === 0) {
         pill = control.getByRole('button', { name: value.trim() });
       }
-      if (await pill.count() !== 1) throw new Error('fill_option_ambiguous');
+      const pillMatches = await pill.count();
+      if (radioMatches === 0 && pillMatches === 0) {
+        const normalize = (/** @type {string} */ text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+        const labels = control.locator('label').filter({ visible: true });
+        const matchingLabels = [];
+        for (let i = 0; i < await labels.count(); i++) {
+          const label = labels.nth(i);
+          if (normalize((await label.textContent()) || '') === normalize(value)) matchingLabels.push(label);
+        }
+        const label = matchingLabels.length === 1 ? matchingLabels[0] : undefined;
+        if (label) {
+          const forId = await label.getAttribute('for');
+          const input = forId ? control.locator(`input[type="radio"][id=${JSON.stringify(forId)}]`) : null;
+          if (input && await input.count() === 1) {
+            if (!await input.isChecked()) await clickControl(page, label, humanPace);
+            if (!await input.isChecked()) throw new Error('fill_value_unverified');
+            return;
+          }
+        }
+      }
+      if (pillMatches !== 1 || radioMatches > 1) {
+        const normalize = (/** @type {string} */ text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+        const labels = await control.locator('label').allTextContents();
+        console.warn('[RADIO-DIAG]', JSON.stringify({
+          radioCount: await control.getByRole('radio').count(),
+          exactRadioMatches: await control.getByRole('radio', { name: value, exact: true }).count(),
+          looseRadioMatches: await control.getByRole('radio', { name: value.trim() }).count(),
+          buttonCount: await control.getByRole('button').count(),
+          exactButtonMatches: await control.getByRole('button', { name: value, exact: true }).count(),
+          looseButtonMatches: await control.getByRole('button', { name: value.trim() }).count(),
+          domLabelCount: labels.length,
+          normalizedDomLabelMatches: labels.filter(label => normalize(label) === normalize(value)).length,
+        }));
+        throw new Error('fill_option_ambiguous');
+      }
       await clickControl(page, pill, humanPace);
       try {
         const handle = await pill.elementHandle();
@@ -752,8 +790,13 @@ export async function fillControl(page, field, value, options = {}) {
       const country = control.locator('input[role="combobox"]');
       const number = control.locator('input[type="tel"]');
       if (await country.count() !== 1 || await number.count() !== 1) throw new Error('fill_phone_parts_missing');
-      const countryQuery = (value.country.trim().match(/^\+\d+\s*\(([^)]+)\)$/)?.[1] || value.country).trim();
-      await commitCombo(page, country, countryQuery, true, humanPace);
+      const observedCountry = (await country.inputValue()).trim();
+      if (observedCountry) {
+        if (!isPhoneCountryEquivalent(observedCountry, value.country)) throw new Error('fill_value_unverified');
+      } else {
+        const countryQuery = (value.country.trim().match(/^\+\d+\s*\(([^)]+)\)$/)?.[1] || value.country).trim();
+        await commitCombo(page, country, countryQuery, true, humanPace);
+      }
       await writeText(number, value.number, humanPace);
       const expectedDigits = value.number.replace(/\D/g, '');
       const observedDigits = (await number.inputValue()).replace(/\D/g, '');

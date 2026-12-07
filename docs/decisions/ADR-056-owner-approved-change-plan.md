@@ -2,6 +2,8 @@ Status: DRAFT
 
 # ADR-056: Plan and approve each named change set before coding
 
+**Status note:** The database provider recorded in the original context is superseded by [ADR-064](ADR-064-aws-postgres-runtime.md). The owner-approval policy remains in force; Railway database connectivity is deferred.
+
 ## Context
 The owner wants to see options and the recommended approach before any edit or new decision. Local and Railway work share one Supabase database, and browser actions can affect Oracle applications.
 

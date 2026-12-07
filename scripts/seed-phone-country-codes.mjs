@@ -266,7 +266,7 @@ export async function main(args) {
 
   let Client;
   try {
-    const require = createRequire(process.cwd());
+    const require = createRequire(process.cwd() + '/package.json');
     Client = require('pg').Client;
   } catch {
     const require = createRequire('/tmp/db-inspect/');

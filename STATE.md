@@ -3,8 +3,8 @@ Status: DRAFT
 
 # Project state
 
-- **Phase/current stage:** Milestone 2 (Multi-client dry-run pipeline). Multi-worker scanning (`scan_runs`), `import:jobs` CSV intake, client-grouped batch resolution (`resolved_answers` + DB-first viewer), and 3-mode round-robin dry-run filling (`fill_runs`) verified locally (`job_420` / `AWL-30849` reached `submit_visible`).
-- **Date:** 2026-12-03 (Asia/Kolkata).
+- **Phase/current stage:** Milestone 2 (Multi-client dry-run pipeline), local dashboard and activity logging on `feat/owner-dashboard-workspace`. Task 008 implementation is complete locally; pipeline activity tables were observed in the database, and the refreshed viewer needs visual review. Railway is deferred.
+- **Date:** 2026-12-06 (Asia/Kolkata).
 
 ## Done
 
@@ -25,34 +25,35 @@ Status: DRAFT
 
 ## In progress
 
-- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Multi-worker round-robin scan queue (`src/oracle/scan-queue.mjs`, `sql/002_create_scan_runs.sql`, `TEST_EMAIL_1..3`), `--url`/`--job-key`/`--range`/`--unscanned`/`--resolve`, and `import:jobs` CSV intake (`scripts/import-jobs-csv.mjs`) implemented. Batch scan `job_410`–`job_416` succeeded 6/7 (`job_416` failed `easy_apply_redirect_timeout`).
+- [Task 008 dashboard and activity](tasks/008-dashboard-activity.md): Client sidebar, job tabs, selected form, answer coverage, per-pair Apply, date-filtered history, and safe Scan/Resolve/Fill activity records are implemented locally. Pipeline activity tables were observed in the database; viewer visual review remains pending.
+- [Task 007 submission gate and logging](tasks/007-submission-gate-and-outcome-log.md): Local implementation complete; `DRY_FILL=true` is default and explicit single-pair Submit uses durable records. Owner reports SQL 006 applied. No live submission or Railway action has been run.
+- [Task 006 owner dashboard](tasks/006-owner-dashboard.md): Local pair sidebar, Save-as-review with manual bank corrections, current-review fill eligibility, seven fixed command dialogs, and persistent safe run history are implemented. SQL 005 is owner-reported applied; a fresh viewer query returned 48 pairs, but the current viewer process needs restart and owner visual review. Owner-reported recent batch: 17 unique URLs from 44 rows, 9 scans succeeded and mapped to 19 pairs; one selected dry-run fill reached the end without submission. Remaining scan outcomes include CAPTCHA, OTP, slow load, Easy Apply (subsequently fixed), and two opening errors with suspected IP limiting.
+- [Task 002 Form Scanner](tasks/002-oracle-form-scan.md): Multi-worker queue and scan CLI implemented. [Login resilience plan](docs/superpowers/plans/2026-12-03-login-resilience-logging-and-waf-pause.md) code is in place; focused tests pass 37/37. Full verification is blocked by an unrelated state/city fill-control test timing out at 15s, including in isolation. No live Oracle scan was run for this change.
 - [Task 004 manual test fill](tasks/004-manual-test-fill.md): Implemented 3-mode fill CLI (`--answer-set --url`, `--client --job-key|--url`, `--range`), `sql/004_create_fill_runs.sql`, `src/oracle/fill-db.mjs`, round-robin `src/oracle/fill-queue.mjs` (`0s`/`10s`/`20s` stagger, `30s` worker/tenant gap, `60s` client cool-off, `10m` timeout, 2-strike host circuit breaker), `captcha_detected`/`WAF4SaaS` fast-fail, alphanumeric `postingKeyFromUrl`, and `prepareFileAnswers` directory fix. Live `job_420` (`AWL-30849`) DB-backed dry-run succeeded (`submit_visible`).
-- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Added `sql/003_create_resolved_answers.sql`, `src/resolution/resolved-answers-store.mjs`, client-grouped `src/resolution/batch-resolver.mjs` (`35`-question Tier 3 chunking), required-only Experience/Education sub-field mapping (`deterministic-mapper.mjs`), `sync:clients` 5-client/1s batching (`client-sync.mjs`), batch `resolve` CLI, and DB-first viewer editing (`serve-viewer.mjs`, `tools/form-viewer/index.html`).
+- [Task 005 Answer Resolution](tasks/005-answer-resolution-pipeline.md): Added `sql/003_create_resolved_answers.sql`, `src/resolution/resolved-answers-store.mjs`, client-grouped `src/resolution/batch-resolver.mjs` (`35`-question Tier 3 chunking), required-only Experience/Education sub-field mapping (`deterministic-mapper.mjs`), `sync:clients` 5-client/1s batching (`client-sync.mjs`), batch `resolve` CLI, and DB-first viewer editing (`serve-viewer.mjs`, `tools/form-viewer/index.html`). A [required repeatable parent gate](docs/superpowers/plans/2026-12-06-required-repeatable-parent-gate.md) is planned, pending owner approval for implementation.
+- Haiku-to-Sonnet fallback ([ADR-066](docs/decisions/ADR-066-sonnet-fallback-for-unresolved-answers.md)) and [safe model diagnostics](docs/superpowers/plans/2026-12-06-llm-resolution-diagnostics.md) are implemented locally. The owner supplied `ANTHROPIC_SONNET_MODEL`; a synthetic Sonnet API call succeeded. The two recent runs both had 8/20 pairs ready and 26 unresolved; Sonnet accepted zero. New events record actual duration and rejection counts without response content. Earlier full verification had one unrelated viewer timeout.
 
 ## Next step
 
-- Run a 3-worker `--range` dry-run fill (`corepack pnpm fill:dry-run --range ...`), optionally add Tier 3B JudgeLM (`claude-sonnet-5-5`) for `needs_review` leftovers, or begin Milestone 3/4 planning.
+- Owner reviews and approves the required repeatable parent gate plan before code changes. Diagnostics rerun, viewer visual review, and dry Apply remain pending with `DRY_FILL=true`. Railway remains deferred.
 
 ## Open questions and blockers
 
 - See [assumptions](docs/ASSUMPTIONS.md): daily volume, exact `jobs`/CA schemas, test-role isolation, backup/restore, scan refresh, Zoho API access control, submission proof, model spending limits.
-- Critical security findings: public upstream client and CA-email APIs; unauthenticated Zoho inbox/message reads; supplied `resume_parsed`/`question_bank` anonymous grants without RLS; shared CA password permits impersonation. See [issues](docs/SECURITY_ISSUES.md). No live service configuration or database changed; Oracle-side draft creation is unverified.
+- Critical security findings: public upstream client and CA-email APIs; unauthenticated Zoho inbox/message reads; supplied `resume_parsed`/`question_bank` anonymous grants without RLS; shared CA password permits impersonation. See [issues](docs/SECURITY_ISSUES.md). No Railway or Oracle service configuration changed; SQL 005 application is owner-reported, while Oracle-side draft creation is unverified.
 - Agent pre-edit/destructive-command controls and per-action approval for Railway/Supabase MCP remain VERIFY. Playwright MCP lacks `--isolated`; the live walkthrough used temporary isolated local browser contexts. Git exists locally, but hosted CI proof is not recorded.
 
 ## Recent decisions
 
 - [ADR-044](docs/decisions/ADR-044-one-database-and-test-schema.md); [ADR-045](docs/decisions/ADR-045-manual-phase-triggers-and-apply-queue.md); [ADR-046](docs/decisions/ADR-046-focused-tests-plus-live-oracle-review.md); [ADR-047](docs/decisions/ADR-047-owner-applied-versioned-sql.md); [ADR-058](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md); [ADR-060](docs/decisions/ADR-060-oracle-login-phase-state-and-pacing.md); [ADR-062](docs/decisions/ADR-062-local-manual-test-fill.md).
-
+- [ADR-063](docs/decisions/ADR-063-manual-correction-override.md) records manual correction precedence; [ADR-064](docs/decisions/ADR-064-aws-postgres-runtime.md) records AWS PostgreSQL as the current local database provider, with Railway deferred.
+- [ADR-065](docs/decisions/ADR-065-env-gated-single-pair-submission.md) records the environment gate, single-pair approval, and database-backed outcome lifecycle.
 ## Gotchas
 
 - Never copy real client examples from chat into repo files; use redacted/synthetic examples.
-- Login task 001 is the first authorized application implementation. Further tasks remain stage-gated; confirm scope before new files.
-- The `STATE.md` first line is the requested new-chat pointer; its DRAFT marker is on line 2. Stage 6 refines this file.
 - Update `STATE.md` at each stage end and whenever the user says `save state`.
-- Answer quality is manual-only initially; the 0.80 score is not calibrated and no golden answer eval exists. Stage 8 must not claim truthfulness is automated.
+- Answer quality is manual-only initially; the 0.70 score is not calibrated and no golden answer eval exists. Stage 8 must not claim truthfulness is automated.
 - Claude Code is not used; the Claude API answer resolver remains in the confirmed Stage 3 design.
 - Owner accepted shared CA password, no session/artifact expiry, and manual deletion; these are recorded risks, not proof of secure production readiness. Jurisdiction, consent scope, and employer terms remain VERIFY.
-- `AGENTS.md` now requires owner approval for a named change set before edits or new decisions. Read-only inspection can proceed; new scope needs another approval.
 - Owner asked to mark the foundation approved and work iteratively; clarify whether this means the planning baseline or every file status. OPEN security and compliance items remain unresolved in either case.
-- With parallel chats, each builder updates its own task handoff; the integrator updates `STATE.md` after reviewed merges.
 - Run `corepack pnpm verify` and `corepack pnpm prove:enforcement` sequentially; the proof harness creates temporary failure fixtures. The generated pnpm lockfile cannot carry a DRAFT marker without breaking pnpm's parser.

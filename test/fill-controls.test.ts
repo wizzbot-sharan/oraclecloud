@@ -69,6 +69,34 @@ describe('synthetic Oracle control writes', () => {
     expect(await page.locator('#opt-in').isChecked()).toBe(false);
   });
 
+  it('fills a hidden native radio through its unique visible label', async () => {
+    await page.setContent(`
+      <div class="input-row input-row--radiogroup" role="radiogroup">
+        <label class="input-row__label">Synthetic question</label>
+        <div class="input-row__control-container">
+          <input id="choice-a" type="radio" name="choice" style="display:none" aria-labelledby="choice-a-label">
+          <label for="choice-a"><span id="choice-a-label" aria-hidden="true">Option A</span></label>
+          <input id="choice-b" type="radio" name="choice" style="display:none" aria-labelledby="choice-b-label">
+          <label for="choice-b"><span id="choice-b-label" aria-hidden="true">Option B</span></label>
+        </div>
+      </div>
+    `);
+    await fillControl(page, field('radio_pills', '.input-row--radiogroup', ['Option A', 'Option B']), 'Option B');
+    expect(await page.locator('#choice-b').isChecked()).toBe(true);
+    expect(await page.locator('#choice-a').isChecked()).toBe(false);
+  });
+
+  it('rejects duplicate visible labels for hidden native radios', async () => {
+    await page.setContent(`
+      <div class="input-row input-row--radiogroup" role="radiogroup">
+        <input id="choice-a" type="radio" name="choice" style="display:none"><label for="choice-a">Option A</label>
+        <input id="choice-b" type="radio" name="choice" style="display:none"><label for="choice-b">Option A</label>
+      </div>
+    `);
+    await expect(fillControl(page, field('radio_pills', '.input-row--radiogroup', ['Option A']), 'Option A')).rejects.toThrow('fill_option_ambiguous');
+    expect(await page.locator('input[type="radio"]:checked').count()).toBe(0);
+  });
+
   it('fills React cx-select-pills buttons with leading/trailing whitespace', async () => {
     await page.setContent(`
       <div class="input-row" data-qa="veteranQA">
@@ -192,6 +220,22 @@ describe('synthetic Oracle control writes', () => {
     expect(await page.locator('.phone-row input[role="combobox"]').inputValue()).toBe('+1');
     expect(await page.locator('.phone-row input[type="tel"]').inputValue()).toBe('5735370780');
   });
+
+  it('keeps a matching preselected phone country code when filling the number', async () => {
+    await page.setContent('<div class="phone-row"><input role="combobox" value="+1" aria-expanded="false"><input type="tel"></div>');
+    await page.evaluate(() => { (document.querySelector('.phone-row input[role="combobox"]') as HTMLInputElement).addEventListener('input', event => { (event.target as HTMLInputElement).dataset.changed = 'true'; }); });
+    await fillControl(page, field('phone', '.phone-row'), { country: '+1 (United States)', number: '5550101' });
+    expect(await page.locator('.phone-row input[role="combobox"]').inputValue()).toBe('+1');
+    expect(await page.locator('.phone-row input[role="combobox"]').getAttribute('data-changed')).toBeNull();
+    expect(await page.locator('.phone-row input[type="tel"]').inputValue()).toBe('5550101');
+  }, 10000);
+
+  it('stops without changing a different preselected phone country code', async () => {
+    await page.setContent('<div class="phone-row"><input role="combobox" value="+44" aria-expanded="false"><input type="tel"></div>');
+    await expect(fillControl(page, field('phone', '.phone-row'), { country: '+1 (United States)', number: '5550101' })).rejects.toThrow('fill_value_unverified');
+    expect(await page.locator('.phone-row input[role="combobox"]').inputValue()).toBe('+44');
+    expect(await page.locator('.phone-row input[type="tel"]').inputValue()).toBe('');
+  }, 10000);
 
   it('centers controls in viewport so a fixed sticky header cannot block combobox options', async () => {
     await page.setContent(`

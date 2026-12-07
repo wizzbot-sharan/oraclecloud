@@ -2,6 +2,19 @@ Status: DRAFT
 
 # Interview log
 
+## Dashboard workspace and activity — 2026-12-04
+
+- **Decision:** The local dashboard groups linked clients and jobs, shows the scanned form and resolved/unresolved coverage, and offers Save Answers and per-pair Apply. Apply stops at Submit under `DRY_FILL=true`; under `DRY_FILL=false`, confirmation invokes the existing one-pair submission flow. This replaces the earlier separate Submit button wording. Railway is deferred.
+- **Logging:** Record safe milestones, failures, and error codes for batch Scan, Resolve, and Fill from terminal and dashboard in a shared date-filtered history. No raw answers, OTP, client records, or captures enter the activity log.
+- **Record:** [Task 008](../tasks/008-dashboard-activity.md); owner reviews/applies SQL 007 manually.
+
+## Owner-approved submission gate — 2026-12-03
+
+- **Decision:** `DRY_FILL=true` is the default and preserves capture-through-submit-visible without clicking. `DRY_FILL=false` enables only an explicit one-pair Submit action after current answer review. Capture before submit, wait 5 seconds, click once, wait 10 seconds, capture after submit, then close; headed and headless use the same flow.
+- **Outcome record:** Persist before click; record the click as `submitted`; classify explicit Oracle confirmation as success, clear rejection as failed, and ambiguous results as unknown. Store safe URL host/path, reason, and private capture references; no automatic retry after any attempt.
+- **Implementation boundary:** Local synthetic tests only; owner applies reviewed SQL manually. No live Oracle submission or Railway change is authorized by this implementation step.
+- **Record:** [Task 007](../tasks/007-submission-gate-and-outcome-log.md), [ADR-065](decisions/ADR-065-env-gated-single-pair-submission.md).
+
 ## Plan amendments — 2026-11-19
 
 - **Change:** Stage 8 adds an enforcement-design gate before hook/CI configuration. Inventory hard rules from `AGENTS.md` and security docs; assign tiers 1 database/infrastructure, 2 Git hook/CI, 3 agent-tool hook/permission, 4 automated test/eval, 5 prose only. For each rule, record mechanism, tool, proof test, and who configures it in `docs/ENFORCEMENT.md`.
@@ -253,3 +266,15 @@ Status: DRAFT
   - `src/resolution/deterministic-mapper.mjs`: Restricted Experience and Education repeatable sub-fields to `required: true` only (`53/53` resolution tests passing).
   - `src/clients/client-sync.mjs` & `scripts/sync-clients.mjs`: Bounded `sync:clients` concurrency to `5` with a `1000ms` pause between batches (`4/4` tests passing).
 - **Live proof:** Owner ran `corepack pnpm fill:dry-run --client AWL-30849 --job-key job_420 --headed` and confirmed success (`submit_visible`, Submit unclicked).
+
+## Owner dashboard direction — 2026-12-03
+
+- **New batch evidence from owner:** 44 new URL rows represented 17 unique URLs. Nine scans succeeded; one Easy Apply failure was subsequently fixed; three met CAPTCHA; one lacked OTP; one loaded very slowly; and two opening failures were suspected, not confirmed, to involve IP request limits. The nine scans mapped to 19 client–posting pairs, with nearly complete answer coverage. One selected dry-run fill reached the end without submission. These are owner-reported results, not independently re-run here.
+- **Approved local scope:** An owner-only pair sidebar, in-place answer Save, manual bank upserts, Save-as-review, current-review-only dry-run fill, fixed command dialogs with exact target preview, one dashboard run at a time, and database-backed safe run history. Railway and CA access follow later. The owner reported moving the single PostgreSQL database to AWS with unchanged schema and updating the local `.env` URL.
+- **Scope clarification:** This local owner dashboard does not include Supabase Auth login, CA access, Apply-to-queue behavior, Railway deployment, or production submission. The earlier Stage 5 dashboard and Apply design remains future work, not current implementation.
+- **Source-order decision:** A matching `source='manual'` correction overrides a mapped resume/client fact for that question on the next resolution. Repeated entries must match employer or school context. See [ADR-063](decisions/ADR-063-manual-correction-override.md).
+
+## Dashboard startup follow-up — 2026-12-03
+
+- The owner reported applying `sql/005_owner_dashboard.sql` and then saw the old viewer unchanged. Diagnosis found the already-running server had loaded code that failed to initialize its PostgreSQL pool. The project dependency and module lookup were fixed; a direct AWS query and a fresh viewer endpoint returned 48 linked pairs.
+- The existing viewer must be stopped and restarted with `corepack pnpm viewer`. The owner has not yet confirmed the refreshed UI, selected-pair review, or dashboard dry-run. See [RUNBOOK.md](RUNBOOK.md), [Task 006](../tasks/006-owner-dashboard.md), and [ADR-064](decisions/ADR-064-aws-postgres-runtime.md).

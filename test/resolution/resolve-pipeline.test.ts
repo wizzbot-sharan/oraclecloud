@@ -116,7 +116,25 @@ describe('Resolution Pipeline Orchestrator', () => {
     expect(pipeline.bankUpserts[0].source).toBe('ai');
   });
 
-  it('preserves entryKey when Tier 3 resolves a required >=500-option repeatable subfield', async () => {
+  it('uses Sonnet for Haiku leftovers in the single-form path', async () => {
+    const pipeline = await resolveApplicationPipeline({
+      scanMap: mockScanMap,
+      rawCandidateData: mockSyntheticCandidateData,
+      candidateBankRows: mockBankRows,
+      locationMetadata: { cities: ['Falls Church, Falls Church City, VA'], states: ['VA'] },
+      aiOptions: {
+        mockResponse: { resolutions: [] },
+        fallbackModel: 'claude-sonnet-5-5',
+        fallbackMockResponse: mockAiOptions.mockResponse,
+      },
+    });
+    expect(pipeline.breakdown.tier3Count).toBe(0);
+    expect(pipeline.breakdown.sonnetCount).toBe(1);
+    expect(pipeline.breakdown.unresolvedCount).toBe(0);
+    expect(pipeline.bankUpserts).toHaveLength(1);
+  });
+
+  it('leaves a required select unresolved when its answer is absent from 500 captured options', async () => {
     const truncatedOptions = Array.from({ length: 500 }, (_, i) => `Opt ${i}`);
     const scanMap = {
       schemaVersion: 2,
@@ -159,10 +177,7 @@ describe('Resolution Pipeline Orchestrator', () => {
       }
     });
 
-    expect(pipeline.answers).toContainEqual({
-      questionKey: 's1:r3:f4',
-      entryKey: 'edu-1',
-      value: 'University of Texas'
-    });
+    expect(pipeline.answers).not.toContainEqual(expect.objectContaining({ questionKey: 's1:r3:f4', value: 'University of Texas' }));
+    expect(pipeline.unresolvedQuestions).toEqual(expect.arrayContaining([expect.objectContaining({ key: 's1:r3:f4', entryKey: 'edu-1' })]));
   });
 });
