@@ -292,4 +292,26 @@ describe('terminal dry-run traversal', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('allows --dashboard-run-id in dry-run fill mode when DRY_FILL=true', () => {
+    const originalDryFill = process.env.DRY_FILL;
+    process.env.DRY_FILL = 'true';
+    try {
+      const parsed = parseFillCliArgs([
+        '--client', 'AW-101',
+        '--job-key', 'job_410',
+        '--dashboard-run-id', '11111111-1111-4111-8111-111111111111',
+      ]);
+      expect(parsed).toMatchObject({
+        mode: 'client_job',
+        clientId: 'AW-101',
+        jobKey: 'job_410',
+        submit: false,
+        dashboardRunId: '11111111-1111-4111-8111-111111111111',
+      });
+    } finally {
+      if (originalDryFill === undefined) delete process.env.DRY_FILL;
+      else process.env.DRY_FILL = originalDryFill;
+    }
+  });
 });

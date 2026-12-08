@@ -4,339 +4,748 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Oracle Cloud HCM — Form Review Dashboard</title>
+  <title>Oracle Cloud HCM — Dispatch & Form Review Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --oracle-red: #c74634;
-      --oracle-dark: #161513;
-      --oracle-surface: #f7f6f3;
-      --oracle-card: #ffffff;
-      --oracle-border: #e4e2dd;
-      --oracle-text: #2c2a29;
-      --oracle-muted: #6e6b68;
-      --oracle-pill-bg: #f0eee9;
-      --oracle-pill-active: #161513;
-      --oracle-pill-text-active: #ffffff;
-      --oracle-highlight: #fff9e6;
-      --oracle-blue: #0265c7;
+      --bg-canvas: #f4f2ed;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebe8e1;
+      --bg-inset: #faf9f6;
+      --ink-primary: #1a1917;
+      --ink-secondary: #4a4742;
+      --ink-muted: #66625c;
+      --border-hairline: #ddd9d0;
+      --border-strong: #c4bfb4;
+      --accent-oracle: #c74634;
+      --accent-oracle-soft: #fdf2f0;
+      --accent-blue: #0f5298;
+      --accent-blue-soft: #eef5fc;
+      --status-ready: #146c43;
+      --status-ready-bg: #e7f5ee;
+      --status-warn: #b45309;
+      --status-warn-bg: #fef5e7;
+      --status-block: #b91c1c;
+      --status-block-bg: #fef2f2;
+      --font-display: 'Newsreader', Georgia, serif;
+      --font-body: 'Red Hat Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 3px rgba(26, 25, 23, 0.05), 0 1px 2px rgba(26, 25, 23, 0.03);
+      --transition-fast: 150ms ease;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Red Hat Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--oracle-surface);
-      color: var(--oracle-text);
+      font-family: var(--font-body);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
       line-height: 1.5;
-      padding-bottom: 80px;
+      padding-bottom: 64px;
+      -webkit-font-smoothing: antialiased;
     }
 
+    :focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    /* Top Command Bar */
     header {
-      background: #ffffff;
-      border-bottom: 2px solid var(--oracle-red);
-      padding: 16px 32px;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--accent-oracle);
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 10px rgba(26, 25, 23, 0.05);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 10px;
+      height: 28px;
+      background: var(--accent-oracle);
+      border-radius: 2px;
+    }
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
     }
     .brand-logo {
-      font-weight: 800;
-      font-size: 1.3rem;
-      color: var(--oracle-red);
-      letter-spacing: -0.5px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
     }
     .brand-badge {
-      font-size: 0.75rem;
-      background: #eef2f6;
-      color: #3b506c;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.08em;
     }
 
     .header-controls {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .command-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-cmd, .btn-toggle-meta, .btn-cancel, .btn-save {
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+    .command-bar button, .btn-cmd {
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+    .command-bar button:hover, .btn-cmd:hover {
+      border-color: var(--ink-primary);
+      background: var(--bg-inset);
+    }
+    .command-bar button[data-command="submit"] {
+      border-color: var(--accent-oracle);
+      color: var(--accent-oracle);
+    }
+    .command-bar button[data-command="submit"]:hover {
+      background: var(--accent-oracle-soft);
     }
 
-    .select-posting {
-      padding: 8px 14px;
-      font-size: 0.9rem;
-      border: 1px solid var(--oracle-border);
-      border-radius: 6px;
-      background: white;
-      font-weight: 500;
-      color: var(--oracle-text);
-      cursor: pointer;
+    .header-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border-hairline);
+      margin: 0 4px;
     }
+
+    .date-filter-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .date-filter-wrap input[type="date"], .select-posting {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-family: var(--font-body);
+      color: var(--ink-primary);
+    }
+    .select-posting { max-width: 220px; }
 
     .btn-toggle-meta {
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: 1px solid var(--oracle-border);
-      border-radius: 6px;
-      background: #fdfdfd;
-      cursor: pointer;
-      display: flex;
+      padding: 7px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--ink-secondary);
+      display: inline-flex;
       align-items: center;
       gap: 6px;
     }
     .btn-toggle-meta.active {
-      background: #e8f4fd;
-      border-color: var(--oracle-blue);
-      color: var(--oracle-blue);
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
     }
 
+    /* App Shell Layout */
+    .app-shell {
+      display: block;
+    }
+    body.has-pairs .app-shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      align-items: start;
+    }
+    #pairSidebar {
+      display: none;
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-hairline);
+      padding: 16px 14px;
+      z-index: 40;
+    }
+    body.has-pairs #pairSidebar { display: block; }
+    body.has-pairs #legacyControls { display: none; }
+    body:not(.has-pairs) #pairReviewHint { display: none; }
+    body:not(.has-pairs) #pairReadinessStrip { display: none; }
+
+    .sidebar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .sidebar-head strong {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+    .sidebar-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .pair-item {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin: 6px 0;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .pair-item:hover { border-color: var(--border-strong); background: var(--bg-inset); }
+    .pair-item.active {
+      border-color: var(--accent-oracle);
+      border-left: 4px solid var(--accent-oracle);
+      background: var(--accent-oracle-soft);
+    }
+    .pair-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .pair-item strong {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-primary);
+    }
+    .pair-item small {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink-muted);
+      font-size: 0.76rem;
+    }
+    .pill-mini {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+    .pill-mini.ready { background: var(--status-ready-bg); color: var(--status-ready); }
+
+    /* Main Workspace Grid */
     main {
-      max-width: 900px;
-      margin: 32px auto;
-      padding: 0 20px;
+      max-width: 1320px;
+      margin: 22px auto;
+      padding: 0 24px;
+      min-width: 0;
     }
-    body.has-pairs main { margin-left: 320px; margin-right: auto; }
-    #pairSidebar { display:none; position:fixed; top:78px; bottom:0; left:0; width:290px; overflow:auto; background:#fff; border-right:1px solid #d9d9d9; padding:16px; z-index:30; }
-    body.has-pairs #pairSidebar { display:block; }
-    body.has-pairs #legacyControls { display:none; }
-    body:not(.has-pairs) #pairReviewHint { display:none; }
-    .pair-item { display:block; width:100%; text-align:left; padding:10px; margin:5px 0; border:1px solid #ddd; background:#fff; border-radius:6px; cursor:pointer; }
-    .pair-item.active { border-color:var(--oracle-red); background:#fff8f6; }
-    .pair-item small { display:block; color:#526173; }
-    .job-tabs { display:flex; gap:8px; overflow-x:auto; margin-bottom:16px; }
-    .job-tabs button { flex:none; padding:9px 14px; border:1px solid var(--oracle-border); border-radius:6px; background:#fff; cursor:pointer; }
-    .job-tabs button.active { border-color:var(--oracle-red); color:var(--oracle-red); font-weight:700; }
-    .command-bar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-    .command-bar button { padding:7px 10px; }
-    @media (max-width:800px) { #pairSidebar { position:static; width:auto; max-height:260px; } body.has-pairs main { margin:16px auto; } }
+    body.has-pairs main {
+      margin: 20px 0;
+      max-width: none;
+    }
 
-    .status-banner {
-      background: #e6f4ea;
-      border: 1px solid #ceead6;
-      border-radius: 8px;
-      padding: 12px 18px;
-      margin-bottom: 24px;
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    .workspace-grid.activity-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .workspace-grid.activity-collapsed #activityPanel {
+      display: none;
+    }
+
+    .dossier-column { min-width: 0; }
+    .activity-column {
+      position: sticky;
+      top: 82px;
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+    }
+
+    /* Job Tabs */
+    .job-tabs-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.9rem;
-      color: #137333;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .job-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex: 1;
+    }
+    .job-tabs button {
+      flex: none;
+      padding: 8px 14px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .job-tabs button:hover { border-color: var(--border-strong); }
+    .job-tabs button.active {
+      border-color: var(--accent-oracle);
+      background: var(--accent-oracle-soft);
+      color: var(--accent-oracle);
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+    .status-dot.ready, .status-dot.filled { background: var(--status-ready); }
+    .status-dot.needs_review { background: var(--status-warn); }
+    .status-dot.blocked { background: var(--status-block); }
+
+    /* Signature: Pair Readiness Strip */
+    .readiness-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .readiness-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .readiness-pair-id {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .readiness-pair-id span {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      margin-left: 8px;
+    }
+    .readiness-rail {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .rail-node {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      position: relative;
+    }
+    .rail-node.done {
+      border-color: #a7d7be;
+      background: var(--status-ready-bg);
+    }
+    .rail-node.warn {
+      border-color: #f3c68f;
+      background: var(--status-warn-bg);
+    }
+    .rail-node.block {
+      border-color: #f5b5b5;
+      background: var(--status-block-bg);
+    }
+    .rail-step {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      display: block;
+    }
+    .rail-value {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 2px;
+      display: block;
     }
 
-    /* Step Train Navigation */
+    /* Dossier Cards & Controls */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .fill-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--status-ready-bg);
+      color: var(--status-ready);
+      border: 1px solid #b6dfc9;
+    }
+    .fill-mode-pill.live {
+      background: var(--accent-oracle-soft);
+      color: var(--accent-oracle);
+      border-color: #efb8b0;
+    }
+
+    .status-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+    #statusBadge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* Step Train */
     .step-train {
       display: flex;
-      background: white;
-      border: 1px solid var(--oracle-border);
-      border-radius: 8px;
-      margin-bottom: 24px;
-      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      overflow-x: auto;
     }
     .step-item {
       flex: 1;
-      padding: 14px 16px;
-      font-size: 0.85rem;
+      min-width: 140px;
+      padding: 12px 14px;
+      font-size: 0.83rem;
       font-weight: 600;
-      color: var(--oracle-muted);
-      border-right: 1px solid var(--oracle-border);
+      color: var(--ink-muted);
+      border: none;
+      border-right: 1px solid var(--border-hairline);
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #fafaf8;
-      transition: background 0.15s;
+      background: var(--bg-inset);
+      transition: background var(--transition-fast);
     }
     .step-item:last-child { border-right: none; }
     .step-item.active {
-      background: white;
-      color: var(--oracle-red);
-      border-bottom: 3px solid var(--oracle-red);
+      background: var(--bg-surface);
+      color: var(--accent-oracle);
+      box-shadow: inset 0 -3px 0 var(--accent-oracle);
     }
     .step-number {
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: var(--oracle-pill-bg);
+      background: var(--bg-subtle);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      flex-shrink: 0;
     }
     .step-item.active .step-number {
-      background: var(--oracle-red);
+      background: var(--accent-oracle);
       color: white;
     }
 
-    /* Section Card */
-    .section-card {
-      background: white;
-      border: 1px solid var(--oracle-border);
-      border-radius: 12px;
-      padding: 32px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
-      margin-bottom: 32px;
-    }
+    /* Form Controls */
     .section-header {
-      margin-bottom: 28px;
-      border-bottom: 1px solid var(--oracle-border);
-      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .section-title {
-      font-size: 1.4rem;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
       font-weight: 700;
-      color: var(--oracle-dark);
+      color: var(--ink-primary);
     }
 
-    /* Form Rows */
-    .form-group {
-      margin-bottom: 24px;
-      position: relative;
+    .form-group { margin-bottom: 20px; position: relative; }
+    .form-group.is-unresolved {
+      padding: 12px 14px;
+      border: 1px solid #f5b5b5;
+      border-left: 4px solid var(--status-block);
+      border-radius: var(--radius-sm);
+      background: var(--status-block-bg);
     }
     .form-label {
       display: block;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      color: #333;
-      margin-bottom: 8px;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
     }
-    .required-star {
-      color: var(--oracle-red);
-      margin-left: 2px;
-      font-weight: bold;
-    }
+    .required-star { color: var(--accent-oracle); margin-left: 2px; font-weight: bold; }
     .form-control {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      border: 1px solid #ced4da;
-      border-radius: 6px;
-      background: white;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
       font-family: inherit;
-      color: var(--oracle-text);
-      transition: border-color 0.15s;
+      color: var(--ink-primary);
     }
     .form-control:focus {
       outline: none;
-      border-color: var(--oracle-blue);
-      box-shadow: 0 0 0 3px rgba(2, 101, 199, 0.12);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(15, 82, 152, 0.12);
     }
-    textarea.form-control { min-height: 80px; resize: vertical; }
+    textarea.form-control { min-height: 78px; resize: vertical; }
 
-    /* Datepicker Composite Row */
     .datepicker-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    /* Pill Radiogroup */
     .pill-group {
       display: inline-flex;
-      background: var(--oracle-pill-bg);
-      border-radius: 24px;
+      flex-wrap: wrap;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
       padding: 4px;
       gap: 4px;
     }
     .pill-btn {
-      padding: 8px 20px;
+      padding: 7px 18px;
       border: none;
       background: transparent;
-      border-radius: 20px;
-      font-size: 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
       font-weight: 600;
-      color: var(--oracle-text);
+      color: var(--ink-primary);
       cursor: pointer;
-      transition: all 0.15s;
     }
     .pill-btn.selected {
-      background: var(--oracle-pill-active);
-      color: var(--oracle-pill-text-active);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      background: var(--ink-primary);
+      color: #ffffff;
     }
 
-    /* Conditional Reveal Box */
     .conditional-box {
-      margin-top: 14px;
-      padding: 16px 20px;
-      background: #fdfaf2;
-      border-left: 4px solid #f2994a;
-      border-radius: 0 6px 6px 0;
-      animation: fadeIn 0.25s ease-in;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .conditional-badge {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #b76408;
-      margin-bottom: 8px;
+      margin-top: 12px;
+      padding: 14px 18px;
+      background: var(--status-warn-bg);
+      border-left: 3px solid var(--status-warn);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     }
 
-    /* Metadata Badge Inspector */
     .field-meta {
       display: none;
       margin-top: 6px;
-      font-size: 0.75rem;
-      background: #eef2f6;
-      border: 1px dashed #b8c7db;
+      font-size: 0.72rem;
+      background: var(--accent-blue-soft);
+      border: 1px dashed #b4cde8;
       padding: 6px 10px;
-      border-radius: 4px;
-      color: #2c4263;
-      font-family: monospace;
+      border-radius: var(--radius-sm);
+      color: #1f3f66;
+      font-family: var(--font-mono);
+      word-break: break-word;
     }
     body.show-meta .field-meta { display: block; }
 
-    /* Repeatable Box */
     .repeatable-box {
-      background: #fbfbfb;
-      border: 1px dashed #ced4da;
-      border-radius: 8px;
-      padding: 20px;
-      text-align: center;
-      margin-top: 12px;
-    }
-    .btn-add-repeatable {
-      padding: 10px 20px;
-      background: white;
-      border: 1px solid var(--oracle-dark);
-      border-radius: 20px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--oracle-dark);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s;
-    }
-    .btn-add-repeatable:hover {
-      background: var(--oracle-dark);
-      color: white;
+      background: var(--bg-inset);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-top: 10px;
     }
 
-    /* Modal Overlay */
+    /* Buttons */
+    .btn-cancel {
+      padding: 8px 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+    .btn-cancel:hover { background: var(--bg-inset); }
+    .btn-save {
+      padding: 9px 18px;
+      border: none;
+      background: var(--ink-primary);
+      color: #ffffff;
+    }
+    .btn-save:hover:not(:disabled) { background: #33302c; }
+    .btn-save:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-apply-primary {
+      background: var(--accent-oracle);
+    }
+    .btn-apply-primary:hover:not(:disabled) { background: #a83828; }
+
+    /* Activity & Captures Panel */
+    .activity-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .activity-title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-oracle);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .run-detail {
+      margin: 4px 0 10px 8px;
+      padding: 8px 10px;
+      border-left: 2px solid var(--border-strong);
+      background: var(--bg-inset);
+      font-size: 0.78rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .run-detail p { margin-bottom: 6px; word-break: break-word; }
+
+    /* Footer Navigation */
+    .form-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .btn-nav {
+      padding: 10px 24px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-back { background: var(--bg-subtle); color: var(--ink-primary); }
+    .btn-next { background: var(--ink-primary); color: white; margin-left: auto; }
+    .btn-submit-mock {
+      background: var(--status-ready);
+      color: white;
+      margin-left: auto;
+      cursor: not-allowed;
+      opacity: 0.9;
+    }
+
+    /* Modals */
+    dialog {
+      margin: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      max-width: 560px;
+      width: 92%;
+      padding: 22px;
+      box-shadow: 0 16px 48px rgba(26, 25, 23, 0.2);
+    }
+    dialog::backdrop { background: rgba(26, 25, 23, 0.45); }
     .modal-backdrop {
       display: none;
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.5);
+      inset: 0;
+      background: rgba(26, 25, 23, 0.5);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -344,73 +753,44 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-dialog {
-      background: white;
-      border-radius: 12px;
-      max-width: 650px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      max-width: 640px;
       width: 100%;
       max-height: 85vh;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.22);
     }
     .modal-header {
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--oracle-border);
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-hairline);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .modal-body {
-      padding: 24px;
-      overflow-y: auto;
-    }
+    .modal-body { padding: 20px 22px; overflow-y: auto; }
     .modal-footer {
-      padding: 16px 24px;
-      border-top: 1px solid var(--oracle-border);
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-hairline);
       display: flex;
       justify-content: flex-end;
-      gap: 12px;
-    }
-    .btn-cancel {
-      padding: 9px 18px;
-      border: 1px solid var(--oracle-border);
-      border-radius: 20px;
-      background: white;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-save {
-      padding: 9px 18px;
-      border: none;
-      border-radius: 20px;
-      background: var(--oracle-dark);
-      color: white;
-      font-weight: 600;
-      cursor: pointer;
+      gap: 10px;
     }
 
-    /* Footer Navigation */
-    .form-navigation {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 32px;
+    @media (max-width: 1120px) {
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+      .activity-column { position: static; max-height: none; }
     }
-    .btn-nav {
-      padding: 12px 28px;
-      border-radius: 24px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
+    @media (max-width: 820px) {
+      header { padding: 10px 14px; position: static; }
+      body.has-pairs .app-shell { grid-template-columns: minmax(0, 1fr); }
+      #pairSidebar { position: static; width: auto; max-height: 240px; border-right: none; border-bottom: 1px solid var(--border-hairline); }
+      body.has-pairs main { margin: 14px 0; padding: 0 14px; }
+      .readiness-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .btn-back { background: var(--oracle-pill-bg); color: var(--oracle-dark); }
-    .btn-next { background: var(--oracle-dark); color: white; margin-left: auto; }
-    .btn-submit-mock {
-      background: #137333;
-      color: white;
-      margin-left: auto;
-      cursor: not-allowed;
-      opacity: 0.9;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
@@ -418,91 +798,168 @@
 
 <header>
   <div class="brand">
-    <div class="brand-logo">ORACLE</div>
-    <div class="brand-badge">HCM Cloud Scanner Reviewer</div>
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div class="brand-title">
+      <div class="brand-logo">Oracle Dispatch Console</div>
+      <div class="brand-badge">HCM Form Review &amp; Pipeline Control</div>
+    </div>
   </div>
   <div class="header-controls">
     <div id="commandButtons" class="command-bar" aria-label="Pipeline commands"></div>
-    <label for="historyDate">Runs on</label><input id="historyDate" type="date" aria-label="Filter run history by date">
-    <select id="postingSelect" class="select-posting">
+    <button id="importJobsBtn" class="btn-cmd" type="button">Import Jobs CSV</button>
+    <div class="header-divider" aria-hidden="true"></div>
+    <label class="date-filter-wrap">
+      <span>Runs</span>
+      <input id="historyDate" type="date" aria-label="Filter run history by date">
+    </label>
+    <select id="postingSelect" class="select-posting" aria-label="Select scanned posting">
       <option value="">Loading scans...</option>
     </select>
-    <button id="toggleMetaBtn" class="btn-toggle-meta">
-      <span>🔍</span>
+    <button id="toggleMetaBtn" class="btn-toggle-meta" type="button">
       <span>Field Inspector</span>
+    </button>
+    <button id="activityToggleBtn" class="btn-toggle-meta active" type="button" aria-expanded="true">
+      <span>Activity</span>
     </button>
   </div>
 </header>
 
+<div class="app-shell">
 <aside id="pairSidebar" aria-label="Linked client and job pairs">
-  <strong>Clients</strong>
-  <input id="pairSearch" class="form-control" type="search" placeholder="Search clients" aria-label="Search clients" style="margin:10px 0">
+  <div class="sidebar-head">
+    <strong>Client Roster</strong>
+    <span id="clientCount" class="sidebar-count">0 clients</span>
+  </div>
+  <input id="pairSearch" class="form-control" type="search" placeholder="Filter applywizz_id…" aria-label="Search clients" style="margin-bottom:10px">
   <div id="pairList"></div>
 </aside>
 
 <main>
-  <div id="jobTabs" class="job-tabs" aria-label="Linked jobs"></div>
-  <div class="section-card" style="padding:16px">
-    <p id="fillMode" role="status" style="margin:6px 0;color:#6e6b68">Checking fill mode…</p>
-    <strong>Run history</strong>
-    <div id="pipelineHistory" role="status">Loading Scan, Resolve, and Fill history...</div>
-    <div id="runHistory" role="status">Loading history...</div>
+  <div class="job-tabs-bar">
+    <div id="jobTabs" class="job-tabs" aria-label="Linked jobs"></div>
+    <span id="fillMode" class="fill-mode-pill" role="status">Checking fill mode…</span>
   </div>
-  <div class="status-banner">
-    <div><strong>Form review:</strong> Check the scanned questions and this client's answers before saving your review.</div>
-    <div id="statusBadge" style="font-weight: 600;">Loading scans...</div>
-  </div>
-  <div class="section-card" style="padding:18px">
-    <div id="legacyControls" style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border-color)">
-      <div style="font-weight:700;margin-bottom:8px">Resolved Answer Sets (DB)</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <select id="resolvedStatusFilter" class="form-control" style="max-width:170px">
-          <option value="needs_review">Needs Review</option>
-          <option value="ready">Ready</option>
-          <option value="all">All</option>
-        </select>
-        <select id="resolvedSetSelect" class="form-control" style="max-width:420px"><option value="">No DB resolved sets</option></select>
-        <button id="loadResolvedSet" class="btn-cancel" type="button">Load resolved set</button>
+
+  <div id="workspaceGrid" class="workspace-grid">
+    <div class="dossier-column">
+      <section id="pairReadinessStrip" class="readiness-strip" aria-label="Pair readiness pipeline">
+        <div class="readiness-header">
+          <div id="readinessTitle" class="readiness-pair-id">Select a client &amp; job</div>
+          <div id="readinessSummary" style="font-size:0.8rem;color:var(--ink-muted)">No pair selected</div>
+        </div>
+        <div class="readiness-rail">
+          <div id="railScan" class="rail-node"><span class="rail-step">1 · Scan</span><span class="rail-value">Pending</span></div>
+          <div id="railResolve" class="rail-node"><span class="rail-step">2 · Resolve</span><span class="rail-value">Pending</span></div>
+          <div id="railReview" class="rail-node"><span class="rail-step">3 · Review</span><span class="rail-value">Pending</span></div>
+          <div id="railApply" class="rail-node"><span class="rail-step">4 · Apply</span><span class="rail-value">Gated</span></div>
+        </div>
+      </section>
+
+      <div class="section-card" style="padding:16px 20px">
+        <div id="legacyControls" style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border-hairline)">
+          <div style="font-weight:700;margin-bottom:8px">Resolved Answer Sets (DB)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+            <select id="resolvedStatusFilter" class="form-control" style="max-width:170px">
+              <option value="needs_review">Needs Review</option>
+              <option value="ready">Ready</option>
+              <option value="all">All</option>
+            </select>
+            <select id="resolvedSetSelect" class="form-control" style="max-width:420px"><option value="">No DB resolved sets</option></select>
+            <button id="loadResolvedSet" class="btn-cancel" type="button">Load resolved set</button>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <div>
+              <label class="form-label" for="testClientKey">Test client key</label>
+              <input id="testClientKey" class="form-control" value="test-client" pattern="[A-Za-z0-9_-]+" style="max-width:240px">
+            </div>
+            <div>
+              <label class="form-label" for="loadAnswerSetId">Review saved answer set ID</label>
+              <div style="display:flex;gap:8px">
+                <input id="loadAnswerSetId" class="form-control" style="max-width:280px">
+                <button id="loadAnswerSet" class="btn-cancel" type="button">Load saved answers</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div>
+            <p id="pairReviewHint" style="font-size:0.88rem;color:var(--ink-secondary)">Select a client–job pair to review its form and answers.</p>
+            <p id="saveStatus" role="status" style="margin-top:4px;font-size:0.82rem;font-weight:600;color:var(--ink-primary)"></p>
+          </div>
+          <div class="action-buttons">
+            <button id="unresolvedOnlyToggle" class="btn-toggle-meta" type="button" aria-pressed="false">Unresolved only</button>
+            <button id="saveAnswerSet" class="btn-save" type="button">Save dummy answers</button>
+            <button id="applyPair" class="btn-save btn-apply-primary" type="button" disabled>Apply</button>
+          </div>
+        </div>
       </div>
-    <label class="form-label" for="testClientKey">Test client key</label>
-    <input id="testClientKey" class="form-control" value="test-client" pattern="[A-Za-z0-9_-]+" style="max-width:300px">
-    <div style="margin-top:12px"><label class="form-label" for="loadAnswerSetId">Review saved answer set ID</label><input id="loadAnswerSetId" class="form-control" style="max-width:360px"><button id="loadAnswerSet" class="btn-cancel" style="margin-top:8px">Load saved answers</button></div>
+
+      <div class="status-banner">
+        <div><strong>Form Dossier:</strong> Verify scanned questions and client answers before saving your review.</div>
+        <div id="statusBadge">Loading scans...</div>
+      </div>
+
+      <div id="stepTrain" class="step-train"></div>
+      <div id="sectionContainer"></div>
+
+      <div class="form-navigation">
+        <button id="btnBack" class="btn-nav btn-back" type="button" style="display: none;">Back</button>
+        <button id="btnNext" class="btn-nav btn-next" type="button">Next</button>
+        <button id="btnSubmitMock" class="btn-nav btn-submit-mock" type="button" style="display: none;">Submit Application (Locked Gate)</button>
+      </div>
     </div>
-    <p id="pairReviewHint">Select a client–job pair to review its form and answers.</p>
-    <button id="saveAnswerSet" class="btn-save" style="margin-top:12px">Save dummy answers</button>
-    <button id="applyPair" class="btn-save" type="button" style="margin-top:12px" disabled>Apply</button>
-    <p id="saveStatus" role="status" style="margin-top:8px"></p>
-  </div>
 
-  <div id="stepTrain" class="step-train">
-    <!-- Populated dynamically -->
-  </div>
-
-  <div id="sectionContainer">
-    <!-- Active section form rendered dynamically -->
-  </div>
-
-  <div class="form-navigation">
-    <button id="btnBack" class="btn-nav btn-back" style="display: none;">Back</button>
-    <button id="btnNext" class="btn-nav btn-next">Next</button>
-    <button id="btnSubmitMock" class="btn-nav btn-submit-mock" style="display: none;">Submit Application (Locked Gate)</button>
+    <aside id="activityPanel" class="activity-column" aria-label="Run history and captures">
+      <div class="activity-card">
+        <div class="activity-title">
+          <span>Dashboard Runs</span>
+          <span id="liveRunPulse" class="live-dot" style="display:none" title="Run in progress"></span>
+        </div>
+        <div id="runHistory" role="status" style="margin-bottom:16px">Loading history...</div>
+        <div class="activity-title">
+          <span>Pipeline Activity (Scan / Resolve / Fill)</span>
+        </div>
+        <div id="pipelineHistory" role="status">Loading Scan, Resolve, and Fill history...</div>
+      </div>
+    </aside>
   </div>
 </main>
+</div>
 
-<dialog id="commandDialog" style="border:1px solid #ccc;border-radius:8px;max-width:560px;width:90%;padding:20px">
-  <h2 id="commandTitle" style="margin-top:0"></h2>
-  <p id="commandGoal">Choose the target, preview the exact eligible items, then start this command.</p>
+<dialog id="commandDialog">
+  <h2 id="commandTitle" style="font-family:var(--font-display);margin-bottom:6px"></h2>
+  <p id="commandGoal" style="font-size:0.88rem;color:var(--ink-secondary);margin-bottom:14px">Choose the target, preview the exact eligible items, then start this command.</p>
   <label class="form-label" for="commandMode">Scope</label>
   <select id="commandMode" class="form-control"></select>
+  <div id="commandClientGroup" style="display:none;margin-top:10px">
+    <label class="form-label" for="commandClientId">Client ID (applywizz_id)</label>
+    <input id="commandClientId" class="form-control" placeholder="e.g. AW-101">
+  </div>
   <label class="form-label" for="commandValue" style="margin-top:10px">Job key, range, or client ID</label>
   <input id="commandValue" class="form-control" placeholder="job_410 or job_410..job_420">
   <label class="form-label" for="commandLimit" style="margin-top:10px">Limit, where supported</label>
   <input id="commandLimit" class="form-control" type="number" min="1" max="200" placeholder="Optional">
-  <p id="commandPreview" role="status"></p>
+  <p id="commandPreview" role="status" style="margin:12px 0;font-size:0.84rem;font-family:var(--font-mono);color:var(--ink-secondary)"></p>
   <div style="display:flex;gap:8px;justify-content:flex-end">
     <button id="commandClose" class="btn-cancel" type="button">Close</button>
     <button id="commandPreviewBtn" class="btn-cancel" type="button">Preview</button>
     <button id="commandRun" class="btn-save" type="button" disabled>Run</button>
+  </div>
+</dialog>
+
+<dialog id="importJobsDialog">
+  <h2 style="font-family:var(--font-display);margin-bottom:6px">Import Jobs CSV</h2>
+  <p style="font-size:0.86rem;color:var(--ink-secondary);margin-bottom:12px">Upload or paste <code>oracle_jobs.csv</code> content, preview new rows, then import into <code>public.oracle_jobs</code>. Run <strong>Sync jobs</strong> afterward to assign <code>job_key</code>s.</p>
+  <label class="form-label" for="importCsvFile">Choose CSV file</label>
+  <input id="importCsvFile" type="file" accept=".csv,text/csv" class="form-control" style="margin-bottom:10px">
+  <label class="form-label" for="importCsvText">CSV content</label>
+  <textarea id="importCsvText" class="form-control" style="min-height:130px;font-family:var(--font-mono);font-size:0.78rem" placeholder="applywizz_id,job_url,..."></textarea>
+  <p id="importCsvStatus" role="status" style="margin:10px 0;font-size:0.82rem;font-family:var(--font-mono);color:var(--ink-secondary)"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button id="importCsvClose" class="btn-cancel" type="button">Close</button>
+    <button id="importCsvPreview" class="btn-cancel" type="button">Dry-run Preview</button>
+    <button id="importCsvSubmit" class="btn-save" type="button">Import Jobs</button>
   </div>
 </dialog>
 
@@ -513,12 +970,10 @@
       <h3 id="modalTitle" style="font-weight: 700;">Add Experience</h3>
       <button id="btnModalClose" style="border:none;background:none;font-size:1.4rem;cursor:pointer;">&times;</button>
     </div>
-    <div id="modalBody" class="modal-body">
-      <!-- Populated dynamically with extracted sub-fields -->
-    </div>
+    <div id="modalBody" class="modal-body"></div>
     <div class="modal-footer">
-      <button id="btnModalCancel" class="btn-cancel">Cancel</button>
-      <button id="btnModalSave" class="btn-save">Add</button>
+      <button id="btnModalCancel" class="btn-cancel" type="button">Cancel</button>
+      <button id="btnModalSave" class="btn-save" type="button">Add</button>
     </div>
   </div>
 </div>
@@ -528,6 +983,7 @@ let scans = [];
 let currentPosting = 0;
 let currentSectionIdx = 0;
 let showMetadata = false;
+let unresolvedOnly = false;
 const answerDrafts = new Map();
 const repeaterEntries = new Map();
 const unresolvedKeysByPosting = new Map();
@@ -540,22 +996,36 @@ let selectedPairKey = null;
 let dirty = false;
 let activeCommand = null;
 let currentPreview = null;
+let hadRunningDashboardRun = false;
+
 const commandModes = {
   sync_clients: ['all', 'limit'], parse_resumes: ['client', 'unparsed', 'all'], sync_jobs: ['all', 'limit'],
   scan: ['job_key', 'range', 'unscanned'], resolve: ['job_key', 'range', 'client', 'all_pending'],
   scan_resolve: ['job_key', 'range', 'unscanned'], fill: ['pair', 'range'], submit: ['pair'],
 };
-const commandLabels = { sync_clients:'Sync clients', parse_resumes:'Parse resumes', sync_jobs:'Sync jobs', scan:'Scan', resolve:'Resolve', scan_resolve:'Scan + resolve', fill:'Dry-run fill', submit:'Submit one reviewed pair' };
+const commandLabels = {
+  sync_clients: 'Sync clients', parse_resumes: 'Parse resumes', sync_jobs: 'Sync jobs',
+  scan: 'Scan', resolve: 'Resolve', scan_resolve: 'Scan + resolve',
+  fill: 'Dry-run fill', submit: 'Submit one reviewed pair',
+};
 let dryFill = true;
 let fillModeAvailable = true;
+
 const draftKey = () => scans[currentPosting]?.scanFile;
 const answers = () => answerDrafts.get(draftKey()) || [];
 function setAnswer(questionKey, value, entryKey) {
   const prior = answers().find(item => item.questionKey === questionKey && item.entryKey === entryKey);
   const list = answers().filter(item => !(item.questionKey === questionKey && item.entryKey === entryKey));
-  if (value !== undefined && value !== '' && !(Array.isArray(value) && !value.length)) list.push({ questionKey, ...(entryKey ? { entryKey } : {}), ...(prior?.entryContext ? { entryContext: prior.entryContext } : {}), value });
+  if (value !== undefined && value !== '' && !(Array.isArray(value) && !value.length)) {
+    list.push({ questionKey, ...(entryKey ? { entryKey } : {}), ...(prior?.entryContext ? { entryContext: prior.entryContext } : {}), value });
+  }
   answerDrafts.set(draftKey(), list);
-  if (scans[currentPosting]?.resolvedAnswerId) { dirty = true; document.getElementById('saveStatus').textContent = 'Unsaved changes — save before Apply.'; updateApplyButton(); }
+  if (scans[currentPosting]?.resolvedAnswerId) {
+    dirty = true;
+    document.getElementById('saveStatus').textContent = 'Unsaved changes — save before Apply.';
+    updateApplyButton();
+    renderReadinessStrip();
+  }
 }
 function answerFor(key, entryKey) { return answers().find(item => item.questionKey === key && item.entryKey === entryKey)?.value; }
 
@@ -572,7 +1042,9 @@ function renderField(field, entryKey) {
   const required = field.required && !/\*\s*$/.test(String(field.label || '')) ? '<span class="required-star">*</span>' : '';
   const isUnresolved = unresolvedKeysByPosting.get(draftKey())?.has(field.key);
   const answered = answers().some(answer => answer.questionKey === field.key && answer.entryKey === entryKey);
-  const unresolvedBadge = field.required ? ` <span style="display:inline-block;background:${isUnresolved || !answered ? '#fef2f2' : '#e6f4ea'};padding:1px 6px;border-radius:4px;font-size:11px">${isUnresolved || !answered ? 'Unresolved' : 'Resolved'}</span>` : '';
+  const needsAttention = Boolean(field.required && (isUnresolved || !answered));
+  if (unresolvedOnly && !needsAttention) return '';
+  const unresolvedBadge = field.required ? ` <span style="display:inline-block;background:${needsAttention ? 'var(--status-block-bg)' : 'var(--status-ready-bg)'};color:${needsAttention ? 'var(--status-block)' : 'var(--status-ready)'};padding:1px 7px;border-radius:999px;font-size:11px;font-family:var(--font-mono)">${needsAttention ? 'Unresolved' : 'Resolved'}</span>` : '';
   const context = field.context || {};
   const metadata = `<div class="field-meta"><strong>scan key:</strong> ${escapeHtml(field.key || 'legacy scan')} | <strong>Oracle name:</strong> ${name} | <strong>type:</strong> ${escapeHtml(type)} | <strong>required:</strong> ${Boolean(field.required)} | <strong>section:</strong> ${escapeHtml(context.sectionTitle || 'unknown')} | <strong>heading:</strong> ${escapeHtml(context.heading || 'none captured')}</div>`;
   const options = Array.isArray(field.options) ? field.options : [];
@@ -581,21 +1053,21 @@ function renderField(field, entryKey) {
   const value = answerFor(field.key, entryKey);
   let control;
   if (type === 'phone') {
-    control = `<div class="datepicker-grid"><div><span>Country</span><input class="form-control" ${data} data-part="country" value="${escapeHtml(value?.country || '')}"></div><div><span>Number</span><input class="form-control" ${data} data-part="number" value="${escapeHtml(value?.number || '')}"></div></div>`;
+    control = `<div class="datepicker-grid" style="grid-template-columns:1fr 2fr"><div><span style="font-size:0.75rem;color:var(--ink-muted)">Country</span><input class="form-control" ${data} data-part="country" value="${escapeHtml(value?.country || '')}"></div><div><span style="font-size:0.75rem;color:var(--ink-muted)">Number</span><input class="form-control" ${data} data-part="number" value="${escapeHtml(value?.number || '')}"></div></div>`;
   } else if (type === 'checkbox_group') {
     control = options.length
-      ? `<div>${options.map(option => `<label class="form-label"><input type="checkbox" ${data} data-option="${escapeHtml(option)}" ${(value || []).includes(option) ? 'checked' : ''}> ${escapeHtml(option)}</label>`).join('')}</div>`
-      : '<div class="text-muted">Checkbox choices not captured</div>';
+      ? `<div>${options.map(option => `<label class="form-label" style="font-weight:500"><input type="checkbox" ${data} data-option="${escapeHtml(option)}" ${(value || []).includes(option) ? 'checked' : ''}> ${escapeHtml(option)}</label>`).join('')}</div>`
+      : '<div style="color:var(--ink-muted)">Checkbox choices not captured</div>';
   } else if (type === 'radio_pills' || type === 'radio') {
     control = options.length
       ? `<div class="pill-group">${options.map(option => `<button type="button" class="pill-btn ${value === option ? 'selected' : ''}" ${data} data-option="${escapeHtml(option)}">${escapeHtml(option)}</button>`).join('')}</div>`
-      : '<div class="text-muted">Choices not captured</div>';
+      : '<div style="color:var(--ink-muted)">Choices not captured</div>';
   } else if (type === 'select') {
     control = options.length
       ? `<select class="form-control" ${data}><option value="">Select an option...</option>${options.map(option => `<option ${value === option ? 'selected' : ''}>${escapeHtml(option)}</option>`).join('')}</select>`
       : `<input class="form-control" ${data} value="${escapeHtml(value || '')}" placeholder="Exact Oracle choice text">`;
   } else if (type === 'datepicker') {
-    control = `<div class="datepicker-grid">${['month','day','year'].map(part => `<div><span>${part}</span><input class="form-control" ${data} data-part="${part}" value="${escapeHtml(value?.[part] || '')}"></div>`).join('')}</div>`;
+    control = `<div class="datepicker-grid">${['month','day','year'].map(part => `<div><span style="font-size:0.75rem;color:var(--ink-muted)">${part}</span><input class="form-control" ${data} data-part="${part}" value="${escapeHtml(value?.[part] || '')}"></div>`).join('')}</div>`;
   } else if (type === 'textarea') {
     control = `<textarea class="form-control" ${data}>${escapeHtml(value || '')}</textarea>`;
   } else if (type === 'file') {
@@ -606,7 +1078,7 @@ function renderField(field, entryKey) {
     const inputType = ['email', 'url', 'tel', 'number'].includes(type) ? type : 'text';
     control = `<input type="${inputType}" class="form-control" ${data} value="${escapeHtml(value || '')}">`;
   }
-  return `<div class="form-group" ${isUnresolved ? 'style="padding:10px;border:1px solid #fca5a5;border-radius:6px;background:#fffbfb"' : ''}><label class="form-label">${label} ${required}${unresolvedBadge}</label>${control}${metadata}</div>`;
+  return `<div class="form-group ${isUnresolved ? 'is-unresolved' : ''}"><label class="form-label">${label} ${required}${unresolvedBadge}</label>${control}${metadata}</div>`;
 }
 
 function renderStepTrain() {
@@ -629,7 +1101,7 @@ function renderSection() {
   const badge = document.getElementById('statusBadge');
   const navigation = document.querySelector('.form-navigation');
   if (!posting) {
-    container.innerHTML = '<div class="section-card"><h2>No saved scans found</h2><p>Run a scan, then refresh this page.</p></div>';
+    container.innerHTML = '<div class="section-card"><h2>No saved scans found</h2><p style="color:var(--ink-muted);margin-top:6px">Run a scan from the top command bar, then refresh or select a job.</p></div>';
     badge.textContent = 'No scan selected';
     navigation.style.display = 'none';
     return;
@@ -638,29 +1110,38 @@ function renderSection() {
   const section = posting.sections[currentSectionIdx];
   const branches = section.conditionalBranches || [];
   const repeatables = section.repeatableGroups || [];
-  const branchHtml = branches.length ? `<h3>Conditional questions (${branches.length})</h3>${branches.map((branch, index) => `
-    <div class="form-group">
+  const branchHtml = branches.length ? `<h3 style="margin:22px 0 10px;font-size:1rem">Conditional questions (${branches.length})</h3>${branches.map((branch, index) => {
+    const renderedFields = (branch.revealedFields || []).map(field => renderField(field)).join('');
+    if (unresolvedOnly && !renderedFields.trim()) return '';
+    return `<div class="form-group">
       <button type="button" class="btn-toggle-meta" data-branch="${index}" aria-expanded="${Boolean(branch.initiallyActive)}">
         ${escapeHtml(branch.parentPrompt || branch.parentQuestionKey)} → ${escapeHtml(branch.triggerOption)} (${(branch.revealedFields || []).length} revealed)${branch.initiallyActive ? ' · Active at scan start' : ''}
       </button>
-      <div id="branch-${index}">${(branch.revealedFields || []).map(field => renderField(field)).join('')}</div>
-    </div>`).join('')}` : '';
+      <div id="branch-${index}" style="margin-top:10px">${renderedFields}</div>
+    </div>`;
+  }).join('')}` : '';
+
   for (const group of repeatables.filter(group => group.containerType === 'inline-links')) {
     const key = `${draftKey()}:${group.key}`;
     if (!(repeaterEntries.get(key) || []).length) repeaterEntries.set(key, [crypto.randomUUID()]);
   }
-  const repeatableHtml = repeatables.length ? `<h3>Repeatable forms (${repeatables.length})</h3>${repeatables.map((group, index) => `
+  const repeatableHtml = repeatables.length ? `<h3 style="margin:22px 0 10px;font-size:1rem">Repeatable forms (${repeatables.length})</h3>${repeatables.map((group, index) => `
     <div class="form-group"><button type="button" class="btn-toggle-meta" data-repeatable="${index}">
       ${escapeHtml(group.triggerButtonText || group.entityName)} (${(group.subFields || []).length} fields) · ${escapeHtml(group.context?.heading || 'Heading not captured')}
-    </button><div>${(repeaterEntries.get(`${draftKey()}:${group.key}`) || []).map((entryKey, entryIndex) => `<div class="repeatable-box" data-entry-card="${escapeHtml(entryKey)}">${(group.subFields || []).map(field => renderField(field, entryKey)).join('')}${group.containerType === 'inline-links' && entryIndex === 0 ? '' : `<button type="button" data-remove-entry="${escapeHtml(group.key)}" data-entry="${escapeHtml(entryKey)}">Remove entry</button>`}</div>`).join('')}</div></div>`).join('')}` : '';
+    </button><div>${(repeaterEntries.get(`${draftKey()}:${group.key}`) || []).map((entryKey, entryIndex) => `<div class="repeatable-box" data-entry-card="${escapeHtml(entryKey)}">${(group.subFields || []).map(field => renderField(field, entryKey)).join('')}${group.containerType === 'inline-links' && entryIndex === 0 ? '' : `<button type="button" class="btn-cancel" style="margin-top:8px" data-remove-entry="${escapeHtml(group.key)}" data-entry="${escapeHtml(entryKey)}">Remove entry</button>`}</div>`).join('')}</div></div>`).join('')}` : '';
+
+  const baseFieldsHtml = (section.fields || []).map(field => renderField(field)).join('');
+  const emptyUnresolvedNotice = unresolvedOnly && !baseFieldsHtml.trim() && !branchHtml.trim()
+    ? '<p style="color:var(--status-ready);font-weight:600">No unresolved required fields in this section.</p>'
+    : '';
   container.innerHTML = `<div class="section-card"><div class="section-header"><h2 class="section-title">${escapeHtml(section.sectionTitle || `Section ${currentSectionIdx + 1}`)}</h2></div>
-    ${(section.fields || []).map(field => renderField(field)).join('')}${branchHtml}${repeatableHtml}</div>`;
+    ${emptyUnresolvedNotice}${baseFieldsHtml}${branchHtml}${repeatableHtml}</div>`;
   const multi = posting.topology === 'multi-page';
   const last = currentSectionIdx === posting.sections.length - 1;
   document.getElementById('btnBack').style.display = multi && currentSectionIdx > 0 ? 'block' : 'none';
   document.getElementById('btnNext').style.display = multi && !last ? 'block' : 'none';
   document.getElementById('btnSubmitMock').style.display = section.hasSubmitButton ? 'block' : 'none';
-  badge.textContent = `${multi ? 'Multi-page' : 'Single-page'} · ${posting.sections.length} section(s) · ${posting.totalFields ?? section.fields.length} base fields · ${branches.length} conditional branches`;
+  badge.textContent = `${multi ? 'Multi-page' : 'Single-page'} · ${posting.sections.length} section(s) · ${posting.totalFields ?? section.fields.length} base fields · ${branches.length} branches`;
 }
 
 function goToSection(index) {
@@ -668,6 +1149,48 @@ function goToSection(index) {
   renderStepTrain();
   renderSection();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderReadinessStrip() {
+  const pair = pairs.find(item => `${item.applywizzId}|${item.jobKey}` === selectedPairKey);
+  const titleEl = document.getElementById('readinessTitle');
+  const summaryEl = document.getElementById('readinessSummary');
+  const setNode = (id, stateClass, text) => {
+    const el = document.getElementById(id);
+    el.className = `rail-node ${stateClass}`.trim();
+    el.querySelector('.rail-value').textContent = text;
+  };
+  if (!pair) {
+    titleEl.textContent = 'Select a client & job';
+    summaryEl.textContent = 'Choose a client on the left and a job tab above';
+    setNode('railScan', '', 'Pending');
+    setNode('railResolve', '', 'Pending');
+    setNode('railReview', '', 'Pending');
+    setNode('railApply', '', dryFill ? 'Dry-Run' : 'Live Gate');
+    return;
+  }
+  titleEl.innerHTML = `${escapeHtml(pair.applywizzId)} <span>/ ${escapeHtml(pair.jobKey)}</span>`;
+  summaryEl.textContent = `Status: ${pair.status} · ${pair.unresolvedCount ?? 0} unresolved`;
+
+  const scanned = pair.status !== 'unscanned';
+  setNode('railScan', scanned ? 'done' : 'warn', scanned ? 'Scanned' : 'Unscanned');
+
+  const resolved = Boolean(pair.resolvedAnswerId);
+  const unresolvedCount = Number(pair.unresolvedCount ?? 0);
+  if (!resolved) setNode('railResolve', scanned ? 'warn' : '', scanned ? 'Needs Resolve' : 'Waiting Scan');
+  else if (unresolvedCount > 0) setNode('railResolve', 'warn', `${unresolvedCount} Unresolved`);
+  else setNode('railResolve', 'done', '0 Unresolved');
+
+  if (!resolved) setNode('railReview', '', 'Waiting');
+  else if (dirty) setNode('railReview', 'warn', 'Unsaved Edits');
+  else if (unresolvedCount > 0) setNode('railReview', 'warn', 'Needs Answers');
+  else setNode('railReview', 'done', pair.reviewed ? 'Reviewed' : 'Complete');
+
+  const eligible = isPairEligibleForApply(pair) && !dirty;
+  if (pair.status === 'blocked') setNode('railApply', 'block', 'Blocked');
+  else if (pair.status === 'filled') setNode('railApply', 'done', 'Filled');
+  else if (eligible) setNode('railApply', 'done', dryFill ? 'Ready (Dry-Run)' : 'Ready (Submit)');
+  else setNode('railApply', '', 'Not Eligible');
 }
 
 document.getElementById('stepTrain').addEventListener('click', event => {
@@ -731,6 +1254,7 @@ document.getElementById('sectionContainer').addEventListener('change', event => 
 document.getElementById('modalBody').addEventListener('change', event => updateControl(event.target));
 document.getElementById('sectionContainer').addEventListener('input', event => updateControl(event.target));
 document.getElementById('modalBody').addEventListener('input', event => updateControl(event.target));
+
 function validateDraftAnswers() {
   const fields = scans[currentPosting].sections.flatMap(section => [
     ...(section.fields || []),
@@ -749,6 +1273,7 @@ function validateDraftAnswers() {
     }
   }
 }
+
 document.getElementById('saveAnswerSet').onclick = async () => {
   const status = document.getElementById('saveStatus');
   status.textContent = 'Saving...';
@@ -771,6 +1296,7 @@ document.getElementById('saveAnswerSet').onclick = async () => {
       dirty = false;
       await loadPairs();
       updateApplyButton();
+      renderReadinessStrip();
       await loadResolvedList();
       return;
     }
@@ -781,6 +1307,7 @@ document.getElementById('saveAnswerSet').onclick = async () => {
     status.textContent = `Saved answer set ${result.answerSetId}. ${answers().length} answers. ${unanswered.length} captured required fields unanswered. Copy this ID for the terminal run.`;
   } catch (error) { status.textContent = `Save failed: ${error.message}`; }
 };
+
 async function loadResolvedList() {
   const select = document.getElementById('resolvedSetSelect');
   const filter = document.getElementById('resolvedStatusFilter').value;
@@ -794,6 +1321,7 @@ async function loadResolvedList() {
   } catch { /* optional when DB not configured */ }
 }
 document.getElementById('resolvedStatusFilter').onchange = () => { void loadResolvedList(); };
+
 async function openResolvedSet(id) {
   const status = document.getElementById('saveStatus');
   try {
@@ -820,9 +1348,11 @@ async function openResolvedSet(id) {
     goToSection(0);
     status.textContent = `Loaded ${record.applywizz_id} / ${record.job_key} (${record.status}, ${(record.unresolved_questions || []).length} unresolved)${stale ? ' [STALE: form re-scanned]' : ''}.`;
     dirty = false;
+    renderReadinessStrip();
   } catch (error) { status.textContent = `Load failed: ${error.message}`; }
 }
 document.getElementById('loadResolvedSet').onclick = () => openResolvedSet(document.getElementById('resolvedSetSelect').value);
+
 async function loadPairs() {
   try {
     const response = await fetch('/api/pairs', { cache: 'no-store' });
@@ -834,19 +1364,28 @@ async function loadPairs() {
     renderPairs();
     renderJobTabs();
     updateApplyButton();
+    renderReadinessStrip();
   } catch { /* local scan-only viewer */ }
 }
+
 function renderPairs() {
   const query = document.getElementById('pairSearch').value.trim().toLowerCase();
   const clients = [...new Set(pairs.map(pair => pair.applywizzId))];
+  document.getElementById('clientCount').textContent = `${clients.length} clients`;
   document.getElementById('pairList').innerHTML = clients.filter(client => client.toLowerCase().includes(query))
-    .map(client => `<button class="pair-item ${client === selectedClientId ? 'active' : ''}" data-client="${escapeHtml(client)}"><strong>${escapeHtml(client)}</strong><small>${pairs.filter(pair => pair.applywizzId === client).length} linked jobs</small></button>`).join('') || '<p>No matching clients</p>';
+    .map(client => {
+      const clientPairs = pairs.filter(pair => pair.applywizzId === client);
+      const readyCount = clientPairs.filter(pair => isPairEligibleForApply(pair)).length;
+      return `<button type="button" class="pair-item ${client === selectedClientId ? 'active' : ''}" data-client="${escapeHtml(client)}"><div class="pair-item-top"><strong>${escapeHtml(client)}</strong><span class="pill-mini ${readyCount ? 'ready' : ''}">${readyCount}/${clientPairs.length} ready</span></div><small>${clientPairs.length} linked jobs</small></button>`;
+    }).join('') || '<p style="font-size:0.84rem;color:var(--ink-muted)">No matching clients</p>';
 }
 document.getElementById('pairSearch').oninput = renderPairs;
+
 function renderJobTabs() {
   const clientPairs = pairs.filter(pair => pair.applywizzId === selectedClientId);
-  document.getElementById('jobTabs').innerHTML = clientPairs.map(pair => `<button type="button" class="${selectedPairKey === `${pair.applywizzId}|${pair.jobKey}` ? 'active' : ''}" data-pair="${escapeHtml(pair.applywizzId)}|${escapeHtml(pair.jobKey)}">${escapeHtml(pair.jobKey)} · ${escapeHtml(pair.status)}</button>`).join('');
+  document.getElementById('jobTabs').innerHTML = clientPairs.map(pair => `<button type="button" class="${selectedPairKey === `${pair.applywizzId}|${pair.jobKey}` ? 'active' : ''}" data-pair="${escapeHtml(pair.applywizzId)}|${escapeHtml(pair.jobKey)}"><span class="status-dot ${escapeHtml(pair.status)}"></span>${escapeHtml(pair.jobKey)} · ${escapeHtml(pair.status)}</button>`).join('');
 }
+
 document.getElementById('pairList').onclick = event => {
   const button = event.target.closest('[data-client]');
   if (!button) return;
@@ -854,9 +1393,11 @@ document.getElementById('pairList').onclick = event => {
   selectedClientId = button.dataset.client;
   selectedPairKey = null;
   selectedPairId = null;
-  renderPairs(); renderJobTabs(); updateApplyButton();
-  document.getElementById('pairReviewHint').textContent = 'Select a job to review its form and answers.';
+  dirty = false;
+  renderPairs(); renderJobTabs(); updateApplyButton(); renderReadinessStrip();
+  document.getElementById('pairReviewHint').textContent = 'Select a job tab above to review its form and answers.';
 };
+
 document.getElementById('jobTabs').onclick = async event => {
   const button = event.target.closest('[data-pair]');
   if (!button) return;
@@ -865,7 +1406,7 @@ document.getElementById('jobTabs').onclick = async event => {
   if (!pair) return;
   selectedPairKey = button.dataset.pair;
   selectedPairId = pair.resolvedAnswerId;
-  renderJobTabs(); updateApplyButton();
+  renderJobTabs(); updateApplyButton(); renderReadinessStrip();
   if (pair.resolvedAnswerId) await openResolvedSet(pair.resolvedAnswerId);
   else {
     dirty = false;
@@ -883,8 +1424,9 @@ document.getElementById('jobTabs').onclick = async event => {
       } catch { /* show pending state */ }
     } else {
       document.getElementById('stepTrain').textContent = '';
-      document.getElementById('sectionContainer').textContent = 'No scan is available yet.';
+      document.getElementById('sectionContainer').innerHTML = '<div class="section-card"><p style="color:var(--ink-muted)">No scan is available yet. Click <strong>Scan</strong> or <strong>Scan + resolve</strong> in the top command bar.</p></div>';
     }
+    renderReadinessStrip();
   }
 };
 
@@ -900,6 +1442,7 @@ function updateApplyButton() {
   button.textContent = dryFill ? 'Apply · stop at Submit' : 'Apply · submit application';
   button.title = !pair ? 'Select a job' : pair.unresolvedCount > 0 ? 'Resolve or fill all required answers first' : !eligible ? 'Pair needs current scan and valid answers' : dirty ? 'Save answer changes first' : '';
 }
+
 document.getElementById('applyPair').onclick = async () => {
   const pair = pairs.find(item => `${item.applywizzId}|${item.jobKey}` === selectedPairKey);
   if (!pair || dirty || !isPairEligibleForApply(pair)) return;
@@ -912,7 +1455,7 @@ document.getElementById('applyPair').onclick = async () => {
     const preview = await commandRequest('/api/commands/preview', { command, scope });
     if (preview.count !== 1) throw new Error('This pair is no longer eligible. Refresh and review it again.');
     const result = await commandRequest('/api/commands/run', { command, scope: preview.scope, expectedTargets: preview.targets });
-    document.getElementById('saveStatus').textContent = `Run ${result.id} started. Review its progress in Run history.`;
+    document.getElementById('saveStatus').textContent = `Run ${result.id} started. Review its progress in Dashboard Runs.`;
     await loadRunHistory();
   } catch (error) { document.getElementById('saveStatus').textContent = error.message; }
   finally { updateApplyButton(); }
@@ -922,12 +1465,15 @@ function renderCommandButtons() {
   document.getElementById('commandButtons').innerHTML = Object.entries(commandLabels)
     .filter(([id]) => id === 'submit' ? !dryFill : id !== 'fill' || dryFill)
     .map(([id, label]) => `<button type="button" class="btn-cancel" data-command="${id}">${label}</button>`).join('');
-  document.getElementById('fillMode').textContent = !fillModeAvailable
+  const fillModeEl = document.getElementById('fillMode');
+  fillModeEl.classList.toggle('live', !dryFill && fillModeAvailable);
+  fillModeEl.textContent = !fillModeAvailable
     ? 'Fill mode unavailable; Submit stays disabled.'
     : dryFill
-      ? 'DRY FILL is on. Fill stops at Submit and cannot send the application.'
-      : 'LIVE SUBMISSION is on. Submit is enabled for one reviewed client–job pair.';
+      ? 'DRY FILL ON · stops at Submit'
+      : 'LIVE SUBMIT ON · single reviewed pair';
 }
+
 async function loadFillMode() {
   try {
     const response = await fetch('/api/config', { cache:'no-store' });
@@ -939,9 +1485,16 @@ async function loadFillMode() {
   }
   renderCommandButtons();
   updateApplyButton();
+  renderReadinessStrip();
 }
 renderCommandButtons();
 void loadFillMode();
+
+function syncCommandDialogInputs() {
+  const mode = document.getElementById('commandMode').value;
+  document.getElementById('commandClientGroup').style.display = mode === 'pair' ? 'block' : 'none';
+}
+
 document.getElementById('commandButtons').onclick = event => {
   const button = event.target.closest('[data-command]');
   if (!button) return;
@@ -949,31 +1502,39 @@ document.getElementById('commandButtons').onclick = event => {
   const modes = commandModes[activeCommand];
   document.getElementById('commandTitle').textContent = commandLabels[activeCommand];
   document.getElementById('commandGoal').textContent = activeCommand === 'submit'
-    ? 'This fills one reviewed pair, captures every page, waits 5 seconds after the final pre-submit capture, clicks Submit once, waits 10 seconds, captures the result, and records the observed outcome. A click alone is not proof of success.'
+    ? 'Fills one reviewed pair, captures every page, waits 5s after the final pre-submit capture, clicks Submit once, waits 10s, captures the result, and records the observed outcome.'
     : activeCommand === 'fill'
-      ? 'This fills reviewed pairs and captures each visited page. In DRY FILL mode it stops when Submit is visible. Preview the exact targets before starting.'
+      ? 'Fills reviewed pairs and captures each visited page. In DRY FILL mode it stops when Submit is visible. Preview exact targets before starting.'
       : 'Choose the target, preview the exact eligible items, then start this command.';
   document.getElementById('commandMode').innerHTML = modes.map(mode => `<option value="${mode}">${mode.replaceAll('_', ' ')}</option>`).join('');
-  if (activeCommand === 'fill' && selectedPairId) {
-    const pair = pairs.find(item => item.resolvedAnswerId === selectedPairId);
-    document.getElementById('commandValue').value = pair?.jobKey || '';
-  } else document.getElementById('commandValue').value = '';
+  const pair = pairs.find(item => `${item.applywizzId}|${item.jobKey}` === selectedPairKey) || pairs.find(item => item.resolvedAnswerId === selectedPairId);
+  document.getElementById('commandValue').value = (activeCommand === 'fill' || activeCommand === 'submit') ? (pair?.jobKey || '') : '';
+  document.getElementById('commandClientId').value = pair?.applywizzId || selectedClientId || '';
   document.getElementById('commandLimit').value = '';
   document.getElementById('commandPreview').textContent = '';
   document.getElementById('commandRun').disabled = true;
+  syncCommandDialogInputs();
   document.getElementById('commandDialog').showModal();
 };
 document.getElementById('commandClose').onclick = () => document.getElementById('commandDialog').close();
-for (const id of ['commandMode', 'commandValue', 'commandLimit']) document.getElementById(id).oninput = () => {
-  currentPreview = null; document.getElementById('commandRun').disabled = true;
-};
+for (const id of ['commandMode', 'commandValue', 'commandClientId', 'commandLimit']) {
+  document.getElementById(id).oninput = () => {
+    currentPreview = null;
+    document.getElementById('commandRun').disabled = true;
+    syncCommandDialogInputs();
+  };
+}
+
 function selectedCommandScope() {
   const mode = document.getElementById('commandMode').value;
   const value = document.getElementById('commandValue').value.trim();
   const rawLimit = document.getElementById('commandLimit').value;
+  const clientIdInput = document.getElementById('commandClientId').value.trim();
   const pair = pairs.find(item => item.resolvedAnswerId === selectedPairId);
-  return { mode, ...(value ? { value } : {}), ...(rawLimit ? { limit: Number(rawLimit) } : {}), ...(mode === 'pair' ? { clientId: pair?.applywizzId || '' } : {}) };
+  const clientId = clientIdInput || pair?.applywizzId || selectedClientId || '';
+  return { mode, ...(value ? { value } : {}), ...(rawLimit ? { limit: Number(rawLimit) } : {}), ...(mode === 'pair' ? { clientId } : {}) };
 }
+
 async function commandRequest(path, body) {
   const response = await fetch(path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
   const result = await response.json();
@@ -1005,14 +1566,50 @@ document.getElementById('commandRun').onclick = async () => {
     await loadRunHistory();
   } catch (error) { output.textContent = error.message; }
 };
+
+/* Import Jobs CSV Dialog */
+document.getElementById('importJobsBtn').onclick = () => {
+  document.getElementById('importCsvStatus').textContent = '';
+  document.getElementById('importJobsDialog').showModal();
+};
+document.getElementById('importCsvClose').onclick = () => document.getElementById('importJobsDialog').close();
+document.getElementById('importCsvFile').onchange = async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  document.getElementById('importCsvText').value = await file.text();
+  document.getElementById('importCsvStatus').textContent = `Loaded ${file.name} (${file.size} bytes).`;
+};
+async function runImportJobs(dryRun) {
+  const status = document.getElementById('importCsvStatus');
+  status.textContent = dryRun ? 'Previewing CSV...' : 'Importing jobs...';
+  try {
+    const csvText = document.getElementById('importCsvText').value;
+    const summary = await commandRequest('/api/import-jobs', { csvText, dryRun });
+    status.textContent = `${dryRun ? 'Dry-run' : 'Imported'}: ${summary.insertedCount} new · ${summary.skippedExistingCount} existing · ${summary.skippedInvalidCount} invalid (${summary.totalCsvRows} total).`;
+  } catch (error) {
+    status.textContent = `Import failed: ${error.message}`;
+  }
+}
+document.getElementById('importCsvPreview').onclick = () => runImportJobs(true);
+document.getElementById('importCsvSubmit').onclick = () => runImportJobs(false);
+
+/* History & Captures */
 async function loadRunHistory() {
   try {
     const selectedDate = document.getElementById('historyDate').value;
     const response = await fetch(`/api/dashboard-runs${selectedDate ? `?date=${selectedDate}` : ''}`, { cache:'no-store' });
     const runs = await response.json();
-    document.getElementById('runHistory').innerHTML = runs.length ? runs.map(run => `<button type="button" class="pair-item" data-run="${escapeHtml(run.id)}">${escapeHtml(commandLabels[run.command] || run.command)} · ${escapeHtml(run.status)} · ${run.total_items} targets · ${escapeHtml(run.error_code || '')}</button>`).join('') : 'No dashboard runs for this date';
+    const isRunning = Array.isArray(runs) && runs.some(run => run.status === 'running');
+    document.getElementById('liveRunPulse').style.display = isRunning ? 'inline-block' : 'none';
+    if (hadRunningDashboardRun && !isRunning) {
+      void loadPairs();
+      void loadResolvedList();
+    }
+    hadRunningDashboardRun = isRunning;
+    document.getElementById('runHistory').innerHTML = runs.length ? runs.map(run => `<button type="button" class="pair-item" data-run="${escapeHtml(run.id)}"><div class="pair-item-top"><strong>${escapeHtml(commandLabels[run.command] || run.command)}</strong><span class="pill-mini ${run.status === 'completed' ? 'ready' : ''}">${escapeHtml(run.status)}</span></div><small>${run.total_items} targets${run.error_code ? ` · ${escapeHtml(run.error_code)}` : ''}</small></button>`).join('') : '<p style="font-size:0.8rem;color:var(--ink-muted)">No dashboard runs for this date.</p>';
   } catch { document.getElementById('runHistory').textContent = 'Run history unavailable'; }
 }
+
 document.getElementById('runHistory').onclick = async event => {
   const captureButton = event.target.closest('[data-capture-item]');
   if (captureButton) {
@@ -1020,18 +1617,24 @@ document.getElementById('runHistory').onclick = async event => {
     const response = await fetch(`/api/captures/${encodeURIComponent(id)}`, { cache:'no-store' });
     if (!response.ok) { captureButton.textContent = 'Captures unavailable'; return; }
     const files = await response.json();
-    captureButton.insertAdjacentHTML('afterend', `<div>${files.map(file => `<figure style="margin:8px 0"><img src="/api/captures/${encodeURIComponent(id)}/${encodeURIComponent(file.name)}" alt="${escapeHtml(file.label)}" style="max-width:100%;max-height:420px;border:1px solid #ddd"><figcaption>${escapeHtml(file.label)}</figcaption></figure>`).join('')}</div>`);
+    captureButton.insertAdjacentHTML('afterend', `<div>${files.map(file => `<figure style="margin:8px 0"><img src="/api/captures/${encodeURIComponent(id)}/${encodeURIComponent(file.name)}" alt="${escapeHtml(file.label)}" style="max-width:100%;max-height:420px;border:1px solid var(--border-hairline);border-radius:6px"><figcaption style="font-size:0.74rem;color:var(--ink-muted)">${escapeHtml(file.label)}</figcaption></figure>`).join('')}</div>`);
     captureButton.disabled = true;
     return;
   }
   const button = event.target.closest('[data-run]');
   if (!button) return;
+  const existing = button.nextElementSibling;
+  if (existing && existing.classList.contains('run-detail')) {
+    existing.remove();
+    return;
+  }
   const response = await fetch(`/api/dashboard-runs/${encodeURIComponent(button.dataset.run)}`, { cache:'no-store' });
   const items = await response.json();
-  button.insertAdjacentHTML('afterend', `<div>${items.map(item => `<p>${escapeHtml(item.applywizz_id || '')} ${escapeHtml(item.job_key || item.target_ref || '')}: ${escapeHtml(item.status)} ${escapeHtml(item.error_code || '')}${item.submission_outcome ? ` · submission ${escapeHtml(item.submission_outcome)}` : ''}${item.submission_url ? ` · ${escapeHtml(item.submission_url)}` : ''}${item.submission_reason ? ` · ${escapeHtml(item.submission_reason)}` : ''} ${item.capture_ref || item.submission_pre_capture_ref || item.submission_result_capture_ref ? `<button type="button" data-capture-item="${escapeHtml(item.id)}">View captures</button>` : ''}</p>`).join('')}</div>`);
+  button.insertAdjacentHTML('afterend', `<div class="run-detail">${items.map(item => `<p><strong>${escapeHtml(item.applywizz_id || '')} ${escapeHtml(item.job_key || item.target_ref || '')}</strong>: ${escapeHtml(item.status)} ${escapeHtml(item.error_code || '')}${item.submission_outcome ? ` · submission ${escapeHtml(item.submission_outcome)}` : ''}${item.submission_url ? ` · ${escapeHtml(item.submission_url)}` : ''}${item.submission_reason ? ` · ${escapeHtml(item.submission_reason)}` : ''} ${item.capture_ref || item.submission_pre_capture_ref || item.submission_result_capture_ref ? `<button type="button" class="btn-cancel" style="padding:3px 8px;font-size:0.74rem;margin-left:4px" data-capture-item="${escapeHtml(item.id)}">View captures</button>` : ''}</p>`).join('')}</div>`);
 };
 void loadRunHistory();
 setInterval(loadRunHistory, 5000);
+
 async function loadPipelineHistory() {
   const date = document.getElementById('historyDate').value;
   const box = document.getElementById('pipelineHistory');
@@ -1039,20 +1642,26 @@ async function loadPipelineHistory() {
     const response = await fetch(`/api/pipeline-runs${date ? `?from=${date}&to=${date}` : ''}`, { cache: 'no-store' });
     if (!response.ok) throw new Error('unavailable');
     const runs = await response.json();
-    box.innerHTML = runs.length ? runs.map(run => `<button type="button" class="pair-item" data-pipeline-run="${escapeHtml(run.id)}">${escapeHtml(run.operation)} · ${escapeHtml(run.status)} · ${escapeHtml(run.source)} · ${escapeHtml(new Date(run.started_at).toLocaleString())}</button>`).join('') : '<p>No Scan, Resolve, or Fill runs for this date.</p>';
+    box.innerHTML = runs.length ? runs.map(run => `<button type="button" class="pair-item" data-pipeline-run="${escapeHtml(run.id)}"><div class="pair-item-top"><strong>${escapeHtml(run.operation)}</strong><span class="pill-mini ${run.status === 'completed' || run.status === 'succeeded' ? 'ready' : ''}">${escapeHtml(run.status)}</span></div><small>${escapeHtml(run.source)} · ${escapeHtml(new Date(run.started_at).toLocaleString())}</small></button>`).join('') : '<p style="font-size:0.8rem;color:var(--ink-muted)">No Scan, Resolve, or Fill runs for this date.</p>';
   } catch { box.textContent = 'Pipeline history unavailable. Check whether SQL 007 has been applied.'; }
 }
 document.getElementById('historyDate').onchange = () => { void loadPipelineHistory(); void loadRunHistory(); };
 document.getElementById('pipelineHistory').onclick = async event => {
   const button = event.target.closest('[data-pipeline-run]');
   if (!button) return;
+  const existing = button.nextElementSibling;
+  if (existing && existing.classList.contains('run-detail')) {
+    existing.remove();
+    return;
+  }
   const response = await fetch(`/api/pipeline-runs/${encodeURIComponent(button.dataset.pipelineRun)}`, { cache: 'no-store' });
   if (!response.ok) return;
   const events = await response.json();
-  button.insertAdjacentHTML('afterend', `<div>${events.map(item => `<p>${escapeHtml(new Date(item.created_at).toLocaleTimeString())} · ${escapeHtml(item.applywizz_id || '')} ${escapeHtml(item.job_key || '')} · ${escapeHtml(item.stage)} · ${escapeHtml(item.status)} ${escapeHtml(item.error_code || '')}${item.details?.capture ? ` · capture ${escapeHtml(item.details.capture)}` : ''}</p>`).join('')}</div>`);
+  button.insertAdjacentHTML('afterend', `<div class="run-detail">${events.map(item => `<p>${escapeHtml(new Date(item.created_at).toLocaleTimeString())} · ${escapeHtml(item.applywizz_id || '')} ${escapeHtml(item.job_key || '')} · ${escapeHtml(item.stage)} · ${escapeHtml(item.status)} ${escapeHtml(item.error_code || '')}${item.details?.capture ? ` · capture ${escapeHtml(item.details.capture)}` : ''}</p>`).join('')}</div>`);
 };
 void loadPipelineHistory();
 setInterval(loadPipelineHistory, 5000);
+
 document.getElementById('loadAnswerSet').onclick = async () => {
   const status = document.getElementById('saveStatus');
   try {
@@ -1076,6 +1685,7 @@ document.getElementById('loadAnswerSet').onclick = async () => {
     status.textContent = `Loaded saved answer set ${id} for review. Select a current scan to save new answers.`;
   } catch (error) { status.textContent = `Load failed: ${error.message}`; }
 };
+
 document.getElementById('btnBack').onclick = () => goToSection(currentSectionIdx - 1);
 document.getElementById('btnNext').onclick = () => goToSection(currentSectionIdx + 1);
 document.getElementById('postingSelect').onchange = event => {
@@ -1086,6 +1696,20 @@ document.getElementById('toggleMetaBtn').onclick = () => {
   showMetadata = !showMetadata;
   document.body.classList.toggle('show-meta', showMetadata);
   document.getElementById('toggleMetaBtn').classList.toggle('active', showMetadata);
+};
+document.getElementById('unresolvedOnlyToggle').onclick = () => {
+  unresolvedOnly = !unresolvedOnly;
+  const btn = document.getElementById('unresolvedOnlyToggle');
+  btn.classList.toggle('active', unresolvedOnly);
+  btn.setAttribute('aria-pressed', String(unresolvedOnly));
+  renderSection();
+};
+document.getElementById('activityToggleBtn').onclick = () => {
+  const grid = document.getElementById('workspaceGrid');
+  const collapsed = grid.classList.toggle('activity-collapsed');
+  const btn = document.getElementById('activityToggleBtn');
+  btn.classList.toggle('active', !collapsed);
+  btn.setAttribute('aria-expanded', String(!collapsed));
 };
 
 async function loadScans() {

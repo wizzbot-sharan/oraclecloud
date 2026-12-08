@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { URL } from 'node:url';
 import { createTestAnswerStore } from '../src/oracle/test-answer-store.mjs';
+import { importOracleJobsCsv } from '../src/jobs/job-sync.mjs';
 import { previewCommand, startDashboardRun, listDashboardRuns, listDashboardRunItems, recoverInterruptedDashboardRuns } from '../src/dashboard/commands.mjs';
 import { listPipelineRuns, getPipelineRunEvents } from '../src/dashboard/pipeline-activity.mjs';
 import {
@@ -94,6 +95,40 @@ export function createViewerServer(root, options = {}) {
     try {
       const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
       const pathname = reqUrl.pathname;
+
+      if (pathname === '/api/health' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, db: Boolean(dbPool) }));
+        return;
+      }
+
+      if (pathname === '/api/import-jobs' && req.method === 'POST') {
+        if (!dbPool || !isLoopbackSameOrigin(req)) { res.writeHead(403).end('Forbidden'); return; }
+        let input;
+        try {
+          input = await readJsonBody(req);
+        } catch (err) {
+          if (err instanceof Error && err.message === 'payload_too_large') {
+            res.writeHead(413).end('Request too large');
+            return;
+          }
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'invalid_json' }));
+          return;
+        }
+        try {
+          const csvText = String(input?.csvText || '');
+          if (!csvText.trim()) throw new Error('csv_required');
+          const summary = await importOracleJobsCsv(dbPool, csvText, { dryRun: Boolean(input?.dryRun) });
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify(summary));
+        } catch (error) {
+          const code = error instanceof Error && /^[a-z_]+$/.test(error.message) ? error.message : 'import_failed';
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: code }));
+        }
+        return;
+      }
 
       if (pathname === '/api/config' && req.method === 'GET') {
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });

@@ -139,23 +139,33 @@ export async function startDashboardRun(db, preview, options = {}) {
   }
   const args = commandArgs(preview.command, preview.scope);
   if (['scan', 'scan_resolve', 'resolve', 'fill', 'submit'].includes(preview.command)) args.push('--dashboard-run-id', id);
-  const child = (options.spawnImpl || spawn)(process.execPath, args, { cwd: options.cwd || process.cwd(), stdio: 'ignore', shell: false });
+  const child = (options.spawnImpl || spawn)(process.execPath, args, { cwd: options.cwd || process.cwd(), stdio: ['ignore', 'ignore', 'pipe'], shell: false });
+  let stderrTail = '';
+  if (child.stderr && typeof child.stderr.on === 'function') {
+    child.stderr.on('data', (/** @type {Buffer | string} */ chunk) => {
+      stderrTail = `${stderrTail}${String(chunk)}`.slice(-4096);
+    });
+  }
   let finished = false;
-  const complete = (/** @type {boolean} */ ok) => { if (!finished) { finished = true; void finishRun(db, id, preview, ok); } };
+  const extractSafeErrorCode = () => {
+    const match = stderrTail.match(/\bError:\s*([a-z][a-z0-9_]{2,48})\b/);
+    return match?.[1] || 'command_failed';
+  };
+  const complete = (/** @type {boolean} */ ok) => { if (!finished) { finished = true; void finishRun(db, id, preview, ok, ok ? null : extractSafeErrorCode()); } };
   child.once('error', () => complete(false));
   child.once('exit', (/** @type {number | null} */ code) => complete(code === 0));
   return { id, status: 'running', count: preview.count };
 }
 
 /** Store safe result metadata; never persist child stdout/stderr. */
-/** @param {any} db @param {string} id @param {CommandPreview} preview @param {boolean} succeeded */
-async function finishRun(db, id, preview, succeeded) {
+/** @param {any} db @param {string} id @param {CommandPreview} preview @param {boolean} succeeded @param {string | null} [failureCode] */
+async function finishRun(db, id, preview, succeeded, failureCode = 'command_failed') {
   try {
     const itemIds = (await db.query('SELECT id FROM public.dashboard_run_items WHERE run_id=$1 ORDER BY id ASC', [id])).rows.map((/** @type {any} */ row) => row.id);
     let issueCount = 0;
     for (const [index, target] of preview.targets.entries()) {
       let status = succeeded ? 'completed' : 'failed';
-      let errorCode = succeeded ? null : 'command_failed';
+      let errorCode = succeeded ? null : (failureCode || 'command_failed');
       let captureRef = null;
       let submissionOutcome = null;
       let submissionUrl = null;
@@ -235,7 +245,7 @@ async function finishRun(db, id, preview, succeeded) {
         submission_pre_capture_ref=$8,submission_result_capture_ref=$9,finished_at=now() WHERE id=$1`,
       [itemIds[index], status, errorCode, captureRef, submissionOutcome || null, submissionUrl || null, submissionReason || null, submissionPreCaptureRef, submissionResultCaptureRef]);
     }
-    await db.query('UPDATE public.dashboard_runs SET status=$2,error_code=$3,finished_at=now() WHERE id=$1', [id, !succeeded ? 'failed' : issueCount ? 'partial' : 'completed', !succeeded ? 'command_failed' : issueCount ? 'item_attention_required' : null]);
+    await db.query('UPDATE public.dashboard_runs SET status=$2,error_code=$3,finished_at=now() WHERE id=$1', [id, !succeeded ? 'failed' : issueCount ? 'partial' : 'completed', !succeeded ? (failureCode || 'command_failed') : issueCount ? 'item_attention_required' : null]);
   } catch {
     await db.query("UPDATE public.dashboard_runs SET status='failed',error_code='history_write_failed',finished_at=now() WHERE id=$1", [id]).catch(() => {});
   }

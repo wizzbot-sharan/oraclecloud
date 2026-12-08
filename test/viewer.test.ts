@@ -435,4 +435,43 @@ describe('local scan viewer', () => {
       expect(requests.map(r => r.command)).toEqual(['fill', 'fill']);
     } finally { await browser.close(); }
   });
+
+  it('serves /api/health and guards /api/import-jobs on loopback', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'oracle-viewer-'));
+    directories.push(root);
+    const fakeDb = {
+      query: async (sql: string) => {
+        if (/FROM public\.oracle_jobs/i.test(sql)) return { rows: [] };
+        return { rows: [] };
+      },
+    };
+    const server = createViewerServer(root, { dbPool: fakeDb });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
+    try {
+      const address = server.address();
+      if (!address || typeof address === 'string') throw new Error('unexpected_address');
+      const base = `http://127.0.0.1:${address.port}`;
+      const health = await fetch(`${base}/api/health`);
+      expect(health.status).toBe(200);
+      expect(await health.json()).toEqual({ ok: true, db: true });
+
+      const csvText = 'applywizz_id,job_url\nAW-1,https://example.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/1';
+      const forbidden = await fetch(`${base}/api/import-jobs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'http://evil.example' },
+        body: JSON.stringify({ csvText, dryRun: true }),
+      });
+      expect(forbidden.status).toBe(403);
+
+      const ok = await fetch(`${base}/api/import-jobs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: base },
+        body: JSON.stringify({ csvText, dryRun: true }),
+      });
+      expect(ok.status).toBe(200);
+      expect(await ok.json()).toMatchObject({ totalCsvRows: 1, insertedCount: 1 });
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
+  });
 });

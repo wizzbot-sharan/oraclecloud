@@ -65,7 +65,6 @@ export function parseFillCliArgs(args) {
   if (submit && dryFill) throw new Error('submission_disabled_by_dry_fill');
   if (!dryFill && (!submit || mode !== 'client_job')) throw new Error('live_submission_requires_single_pair');
   if (dashboardRunId && !/^[0-9a-f-]{36}$/i.test(dashboardRunId)) throw new Error('invalid_dashboard_run_id');
-  if (dashboardRunId && !submit) throw new Error('dashboard_run_id_requires_submit');
 
   const defaultWorkers = mode === 'range' ? 3 : 1;
   const parsedWorkers = workersRaw ? Number.parseInt(workersRaw, 10) : defaultWorkers;
