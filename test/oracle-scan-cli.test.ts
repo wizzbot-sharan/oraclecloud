@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseScanCliArgs, loadScanAccounts } from '../scripts/oracle-scan-cli.mjs';
+import { join } from 'node:path';
+import { parseScanCliArgs, loadScanAccounts, scanProfileDirForWorker } from '../scripts/oracle-scan-cli.mjs';
 
 describe('oracle-scan-cli', () => {
   it('parses single url and job-key modes with default workers = 1', () => {
@@ -90,5 +91,11 @@ describe('oracle-scan-cli', () => {
     ]);
 
     expect(() => loadScanAccounts({ TEST_EMAIL_1: 'onlyone@example.test' }, 3)).toThrow('missing_scan_accounts');
+  });
+
+  it('maps each worker index to an isolated persistent scan profile directory', () => {
+    expect(scanProfileDirForWorker(0, '/repo')).toBe(join('/repo', '.diagnostics', 'profiles', 'scan-1'));
+    expect(scanProfileDirForWorker(1, '/repo')).toBe(join('/repo', '.diagnostics', 'profiles', 'scan-2'));
+    expect(scanProfileDirForWorker(2, '/repo')).toBe(join('/repo', '.diagnostics', 'profiles', 'scan-3'));
   });
 });

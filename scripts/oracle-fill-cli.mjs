@@ -6,7 +6,7 @@ import { startPipelineRun, appendPipelineEvent, finishPipelineRun, failPipelineR
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline/promises';
-import { createStealthContext, humanClick } from '../src/oracle/browser-factory.mjs';
+import { createStealthContext, humanClick, parseProxyUrls, selectProxyForKey } from '../src/oracle/browser-factory.mjs';
 import { loginPhase } from '../src/oracle/login-phase.mjs';
 import { dryRunFillCurrentSection } from '../src/oracle/fill-phase.mjs';
 import { extractVisibleFields } from '../src/oracle/scan-phase.mjs';
@@ -28,6 +28,17 @@ import {
 import { interleaveByClientAndTenant, runFillQueue } from '../src/oracle/fill-queue.mjs';
 
 try { process.loadEnvFile('.env'); } catch { /* optional local environment */ }
+
+/**
+ * Returns a sanitized per-client `storageState` JSON path (~10-50 KB per client).
+ * @param {string} clientId
+ * @param {string} [rootDir]
+ * @returns {string}
+ */
+export function clientStorageStatePath(clientId, rootDir = process.cwd()) {
+  const safe = String(clientId || 'default').replace(/[^A-Za-z0-9_-]/g, '_');
+  return join(rootDir, '.diagnostics', 'profiles', 'clients', `${safe}.json`);
+}
 
 /**
  * Parses CLI arguments for all 3 fill modes:
@@ -302,7 +313,14 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
   const tag = `[W${workerIndex + 1}][${item.jobKey}/${item.applywizzId}]`;
   console.log(`${tag} Starting dry-run fill...`);
 
-  const session = await createStealthContext({ persistent: false, headless: !ctx.headed });
+  const proxies = parseProxyUrls(process.env.PROXY_URLS);
+  const proxy = selectProxyForKey(proxies, item.applywizzId || item.jobKey);
+  const session = await createStealthContext({
+    persistent: false,
+    storageStatePath: clientStorageStatePath(item.applywizzId),
+    ...(proxy ? { proxy } : {}),
+    headless: !ctx.headed,
+  });
   const { page } = session;
   const onAbort = () => { void session.close().catch(() => {}); };
   signal?.addEventListener('abort', onAbort, { once: true });
@@ -432,7 +450,15 @@ async function main(args) {
     const store = createTestAnswerStore({ scanDirectory: join(process.cwd(), '.diagnostics', 'scans') });
     const { answerSet, scanMap } = await store.load(opts.answerSetId, { testEmail: email });
     if (postingKeyFromUrl(opts.url) !== answerSet.postingKey) throw new Error('posting_mismatch');
-    const session = await createStealthContext({ persistent: false, headless: !opts.headed });
+    const proxies = parseProxyUrls(process.env.PROXY_URLS);
+    const clientKey = opts.clientId || answerSet.testClientKey || 'test-client';
+    const proxy = selectProxyForKey(proxies, clientKey);
+    const session = await createStealthContext({
+      persistent: false,
+      storageStatePath: clientStorageStatePath(clientKey),
+      ...(proxy ? { proxy } : {}),
+      headless: !opts.headed,
+    });
     try {
       await loginPhase({ page: session.page, url: opts.url, email, surname });
       console.log('Login complete. Waiting for apply section to load and hydrate (20s)...');

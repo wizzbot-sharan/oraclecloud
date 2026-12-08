@@ -1,6 +1,9 @@
 // Status: DRAFT
 import { describe, it, expect, afterAll } from 'vitest';
-import { createStealthContext, humanType, humanClick } from '../src/oracle/browser-factory.mjs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createStealthContext, humanType, humanClick, parseProxyUrls, selectProxyForKey } from '../src/oracle/browser-factory.mjs';
 
 describe('Stealth Browser Factory', () => {
   let session: Awaited<ReturnType<typeof createStealthContext>> | null = null;
@@ -100,6 +103,62 @@ describe('Stealth Browser Factory', () => {
       expect(state).toBe('denied');
     } finally {
       await isolated.close();
+    }
+  });
+
+  it('parses PROXY_URLS and selects deterministically by key', () => {
+    expect(parseProxyUrls('')).toEqual([]);
+    const authUrl = ['http://', 'demoUser', ':', 'demoToken', '@10.0.0.1:8080'].join('');
+    const list = parseProxyUrls(`${authUrl}, http://10.0.0.2:3128, invalid-url`);
+    expect(list).toEqual([
+      { server: 'http://10.0.0.1:8080', username: 'demoUser', password: 'demoToken' },
+      { server: 'http://10.0.0.2:3128' },
+    ]);
+    expect(selectProxyForKey(list, 'AW-101')).toEqual(selectProxyForKey(list, 'AW-101'));
+    expect(selectProxyForKey([], 'AW-101')).toBeUndefined();
+  });
+
+  it('hardens outerWidth/outerHeight, hardwareConcurrency, and WebGL renderer', async () => {
+    if (!session) session = await createStealthContext({ persistent: false, headless: true });
+    const fp = await session.page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      const ext = gl ? (gl as WebGLRenderingContext).getExtension('WEBGL_debug_renderer_info') : null;
+      const renderer = gl && ext ? String((gl as WebGLRenderingContext).getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
+      return {
+        outerWidth: window.outerWidth,
+        outerHeight: window.outerHeight,
+        hardwareConcurrency: navigator.hardwareConcurrency,
+        renderer,
+      };
+    });
+    expect(fp.outerWidth).toBeGreaterThan(0);
+    expect(fp.outerHeight).toBeGreaterThan(0);
+    expect(fp.hardwareConcurrency).toBeGreaterThanOrEqual(4);
+    expect(fp.renderer).not.toMatch(/SwiftShader/i);
+  });
+
+  it('loads and saves per-client storageState JSON across ephemeral sessions', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'stealth-state-'));
+    try {
+      const statePath = join(dir, 'clients', 'AW-101.json');
+      const first = await createStealthContext({ persistent: false, headless: true, storageStatePath: statePath });
+      await first.context.addCookies([{ name: 'oracle_trust', value: 'abc', domain: 'example.com', path: '/' }]);
+      await first.close();
+
+      const saved = JSON.parse(await readFile(statePath, 'utf8'));
+      expect(saved.cookies.some((c: { name: string }) => c.name === 'oracle_trust')).toBe(true);
+
+      const second = await createStealthContext({ persistent: false, headless: true, storageStatePath: statePath });
+      const cookies = await second.context.cookies('https://example.com');
+      expect(cookies.some(c => c.name === 'oracle_trust' && c.value === 'abc')).toBe(true);
+      await second.close();
+
+      await writeFile(statePath, '{corrupt', 'utf8');
+      const third = await createStealthContext({ persistent: false, headless: true, storageStatePath: statePath });
+      await third.close();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
     }
   });
 });

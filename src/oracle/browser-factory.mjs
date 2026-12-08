@@ -1,13 +1,57 @@
 // Status: DRAFT
 /* global window, navigator */
-import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 
 /** @typedef {import('playwright').Browser} Browser */
 /** @typedef {import('playwright').BrowserContext} BrowserContext */
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {import('playwright').Locator} Locator */
+/** @typedef {{ server: string, username?: string, password?: string }} ProxyConfig */
+
+/**
+ * Parses comma-separated proxy URLs from `PROXY_URLS` into Playwright proxy configs.
+ * @param {string | undefined} raw
+ * @returns {ProxyConfig[]}
+ */
+export function parseProxyUrls(raw) {
+  if (!raw || !raw.trim()) return [];
+  /** @type {ProxyConfig[]} */
+  const proxies = [];
+  for (const part of raw.split(',')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = new globalThis.URL(trimmed);
+      if (!['http:', 'https:', 'socks5:'].includes(parsed.protocol)) continue;
+      proxies.push({
+        server: `${parsed.protocol}//${parsed.host}`,
+        ...(parsed.username ? { username: decodeURIComponent(parsed.username) } : {}),
+        ...(parsed.password ? { password: decodeURIComponent(parsed.password) } : {}),
+      });
+    } catch {
+      // Skip malformed proxy entries
+    }
+  }
+  return proxies;
+}
+
+/**
+ * Deterministically picks a sticky proxy for a worker or client key.
+ * @param {ProxyConfig[]} proxies
+ * @param {string} key
+ * @returns {ProxyConfig | undefined}
+ */
+export function selectProxyForKey(proxies, key) {
+  if (!Array.isArray(proxies) || proxies.length === 0) return undefined;
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i += 1) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return proxies[(hash >>> 0) % proxies.length];
+}
 
 /**
  * Builds a headless-safe User-Agent matching the launched browser's actual version
@@ -33,7 +77,7 @@ function buildHeadlessUserAgent(browserVersion) {
 function buildContextOptions({ headless, browserVersion }) {
   return {
     viewport: { width: 1440, height: 900 },
-    ...(headless && browserVersion ? { userAgent: buildHeadlessUserAgent(browserVersion) } : {}),
+    ...(headless ? { userAgent: buildHeadlessUserAgent(browserVersion) } : {}),
     locale: 'en-US',
     permissions: [],
   };
@@ -90,6 +134,53 @@ function stealthInitScript() {
   if (!navigator.languages || navigator.languages.length === 0) {
     Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en'] });
   }
+
+  // 5. Align outerWidth/outerHeight with innerWidth/innerHeight in headless
+  if (window.outerWidth === 0) {
+    Object.defineProperty(window, 'outerWidth', { get: () => window.innerWidth || 1440 });
+  }
+  if (window.outerHeight === 0) {
+    Object.defineProperty(window, 'outerHeight', { get: () => window.innerHeight || 900 });
+  }
+
+  // 6. Ensure realistic hardwareConcurrency / deviceMemory floors
+  if (!navigator.hardwareConcurrency || navigator.hardwareConcurrency < 4) {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
+  }
+  if (!('deviceMemory' in navigator) || /** @type {any} */ (navigator).deviceMemory < 4) {
+    Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });
+  }
+
+  // 7. Normalize permissions.query for notifications in headless
+  if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+    const origQuery = navigator.permissions.query.bind(navigator.permissions);
+    navigator.permissions.query = (/** @type {any} */ params) => {
+      if (params && params.name === 'notifications') {
+        return Promise.resolve(/** @type {any} */ ({ state: 'default', onchange: null }));
+      }
+      return origQuery(params);
+    };
+  }
+
+  // 8. Mask SwiftShader software WebGL renderer strings
+  const isMac = /Mac/i.test(navigator.platform);
+  const maskedVendor = isMac ? 'Google Inc. (Apple)' : 'Google Inc. (Intel)';
+  const maskedRenderer = isMac
+    ? 'ANGLE (Apple, Apple M1, OpenGL 4.1)'
+    : 'ANGLE (Intel, Mesa Intel(R) UHD Graphics 630, OpenGL 4.6)';
+  /** @param {any} proto */
+  const patchWebGL = (proto) => {
+    if (!proto || typeof proto.getParameter !== 'function') return;
+    const origGetParam = proto.getParameter;
+    proto.getParameter = function getParameter(/** @type {number} */ param) {
+      const val = origGetParam.call(this, param);
+      if (param === 37445 && typeof val === 'string' && /Google Inc/i.test(val)) return maskedVendor;
+      if (param === 37446 && typeof val === 'string' && /SwiftShader/i.test(val)) return maskedRenderer;
+      return val;
+    };
+  };
+  patchWebGL(win.WebGLRenderingContext?.prototype);
+  patchWebGL(win.WebGL2RenderingContext?.prototype);
 }
 
 /**
@@ -97,6 +188,8 @@ function stealthInitScript() {
  * @param {{
  *   persistent?: boolean,
  *   profileDir?: string,
+ *   storageStatePath?: string,
+ *   proxy?: ProxyConfig,
  *   headless?: boolean,
  *   extraArgs?: string[],
  * }} [options]
@@ -111,6 +204,8 @@ export async function createStealthContext(options = {}) {
   const {
     persistent = false,
     profileDir = join(process.cwd(), '.diagnostics', 'profiles', 'oracle-profile'),
+    storageStatePath,
+    proxy,
     headless = true,
     extraArgs = [],
   } = options;
@@ -118,6 +213,7 @@ export async function createStealthContext(options = {}) {
   const args = [
     '--disable-blink-features=AutomationControlled',
     '--no-sandbox',
+    '--disable-dev-shm-usage',
     '--disable-infobars',
     '--deny-permission-prompts',
     ...extraArgs,
@@ -132,12 +228,14 @@ export async function createStealthContext(options = {}) {
         channel: 'chrome',
         headless,
         args,
+        ...(proxy ? { proxy } : {}),
         ...contextOptions,
       });
     } catch {
       context = await chromium.launchPersistentContext(profileDir, {
         headless,
         args,
+        ...(proxy ? { proxy } : {}),
         ...contextOptions,
       });
     }
@@ -151,22 +249,37 @@ export async function createStealthContext(options = {}) {
     };
   }
 
-  // Ephemeral context
+  // Ephemeral context (optionally backed by lightweight per-client storageState JSON)
   let browser;
   try {
     browser = await chromium.launch({
       channel: 'chrome',
       headless,
       args,
+      ...(proxy ? { proxy } : {}),
     });
   } catch {
     browser = await chromium.launch({
       headless,
       args,
+      ...(proxy ? { proxy } : {}),
     });
   }
 
-  const contextOptions = buildContextOptions({ headless, browserVersion: browser.version() });
+  let hasValidStorageState = false;
+  if (storageStatePath) {
+    try {
+      JSON.parse(await readFile(storageStatePath, 'utf8'));
+      hasValidStorageState = true;
+    } catch {
+      hasValidStorageState = false;
+    }
+  }
+
+  const contextOptions = {
+    ...buildContextOptions({ headless, browserVersion: browser.version() }),
+    ...(hasValidStorageState ? { storageState: storageStatePath } : {}),
+  };
   const context = await browser.newContext(contextOptions);
   await context.addInitScript(stealthInitScript);
   const page = await context.newPage();
@@ -176,6 +289,10 @@ export async function createStealthContext(options = {}) {
     context,
     page,
     close: async () => {
+      if (storageStatePath) {
+        await mkdir(dirname(storageStatePath), { recursive: true });
+        await context.storageState({ path: storageStatePath }).catch(() => {});
+      }
       await context.close();
       await browser.close();
     },

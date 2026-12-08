@@ -41,7 +41,7 @@ Status: DRAFT
 - Updates: `createStealthContext(options?: { persistent?: boolean, profileDir?: string, storageStatePath?: string, proxy?: { server: string, username?: string, password?: string }, headless?: boolean, extraArgs?: string[] })`
 
 - [ ] **Step 1: Write failing tests in `test/browser-stealth.test.ts`**
-  - Test `parseProxyUrls('http://user:pass@1.2.3.4:8080, http://5.6.7.8:3128')` returns structured Playwright proxy objects without throwing on empty strings.
+  - Test `parseProxyUrls` with authenticated and unauthenticated proxy URLs returns structured Playwright proxy objects without throwing on empty strings.
   - Test `createStealthContext({ storageStatePath })` loads existing state when present and writes updated cookies/`localStorage` JSON on `close()`, while tolerating a missing initial file.
   - Test `stealthInitScript` sets non-zero `window.outerWidth`/`outerHeight`, `navigator.hardwareConcurrency >= 4`, and masks `SwiftShader` WebGL renderer strings.
 
@@ -135,4 +135,4 @@ Status: DRAFT
    corepack pnpm fill:dry-run --client <applywizz_id> --job-key <job_key>
    # Add --headed only when you want to watch a live browser locally
    ```
-4. **Optional Railway proxies:** Set `PROXY_URLS=http://user:pass@host:port,...` in `.env` or Railway environment variables (leave empty locally).
+4. **Optional Railway proxies:** Set `PROXY_URLS=http://<proxy-host>:<port>,...` in `.env` or Railway environment variables (leave empty locally).

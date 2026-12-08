@@ -6,7 +6,7 @@ import { startPipelineRun, appendPipelineEvent, finishPipelineRun, failPipelineR
 import { join } from 'node:path';
 import { URL } from 'node:url';
 import { createRequire } from 'node:module';
-import { createStealthContext } from '../src/oracle/browser-factory.mjs';
+import { createStealthContext, parseProxyUrls, selectProxyForKey } from '../src/oracle/browser-factory.mjs';
 import { loginPhase } from '../src/oracle/login-phase.mjs';
 import { scanFullApplication } from '../src/oracle/scan-phase.mjs';
 import {
@@ -90,6 +90,17 @@ export function parseScanCliArgs(argv) {
     dryRun: argv.includes('--dry-run'),
     resolve: argv.includes('--resolve'),
   };
+}
+
+/**
+ * Returns the isolated persistent Chromium profile directory for a scan worker.
+ * @param {number} workerIndex
+ * @param {string} [rootDir]
+ * @returns {string}
+ */
+export function scanProfileDirForWorker(workerIndex, rootDir = process.cwd()) {
+  const slot = Number.isInteger(workerIndex) && workerIndex >= 0 ? workerIndex + 1 : 1;
+  return join(rootDir, '.diagnostics', 'profiles', `scan-${slot}`);
 }
 
 /**
@@ -243,8 +254,12 @@ async function scanSingleJob(job, account, ctx) {
 
   console.log(`${workerTag} Starting scan for ${label}`);
 
+  const proxies = parseProxyUrls(process.env.PROXY_URLS);
+  const proxy = selectProxyForKey(proxies, account.email || `scan-${account.index + 1}`);
   const session = await createStealthContext({
-    persistent: false,
+    persistent: true,
+    profileDir: scanProfileDirForWorker(account.index),
+    ...(proxy ? { proxy } : {}),
     headless: !ctx.headed,
   });
   const { page } = session;

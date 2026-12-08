@@ -1,7 +1,7 @@
 // Status: DRAFT
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
-import { runDryRunOnPage, resolveFillIdentity, parseFillCliArgs, prepareFileAnswers } from '../scripts/oracle-fill-cli.mjs';
+import { runDryRunOnPage, resolveFillIdentity, parseFillCliArgs, prepareFileAnswers, clientStorageStatePath } from '../scripts/oracle-fill-cli.mjs';
 import { createTestAnswerStore } from '../src/oracle/test-answer-store.mjs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -313,5 +313,10 @@ describe('terminal dry-run traversal', () => {
       if (originalDryFill === undefined) delete process.env.DRY_FILL;
       else process.env.DRY_FILL = originalDryFill;
     }
+  });
+
+  it('maps each client ID to a sanitized per-client storageState JSON path', () => {
+    expect(clientStorageStatePath('AW-101', '/repo')).toBe(join('/repo', '.diagnostics', 'profiles', 'clients', 'AW-101.json'));
+    expect(clientStorageStatePath('../evil/id', '/repo')).toBe(join('/repo', '.diagnostics', 'profiles', 'clients', '___evil_id.json'));
   });
 });
