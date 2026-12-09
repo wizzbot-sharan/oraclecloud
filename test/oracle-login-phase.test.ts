@@ -63,6 +63,12 @@ describe('OTP message selection', () => {
     const message = { ...base, messageId: 'otp-subject', from: 'hr@custom-domain.test', subject: 'Your Verification Code', receivedTime: String(requestedAt + 1000) };
     expect(selectNewOtpMessage([message], new Set(), requestedAt, mailbox, '', jobUrl)?.messageId).toBe('otp-subject');
   });
+
+  it('matches custom employer domain with Action Needed application subject', () => {
+    const jobUrl = 'https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions/preview/4586';
+    const message = { ...base, messageId: 'otp-akamai', from: 'hr-akamaijobs@akamai.com', subject: 'Action Needed Regarding Your Akamai Application', receivedTime: String(requestedAt + 1000) };
+    expect(selectNewOtpMessage([message], new Set(), requestedAt, mailbox, '', jobUrl)?.messageId).toBe('otp-akamai');
+  });
 });
 
 it('extracts one code from HTML and rejects ambiguity', () => {
@@ -538,6 +544,131 @@ describe('email field locator', () => {
     await loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, now, sleep });
     expect(page.url()).toContain('/apply/section/1');
     expect(pollIdx).toBe(4);
+    await page.close();
+  }, 15000);
+
+  it('falls back to body-verified OTP when sender and subject are custom, ignoring unrelated mail', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://custom-otp.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/13';
+    await page.route('https://custom-otp.example.test/**', async route => {
+      const reqUrl = route.request().url();
+      if (reqUrl.endsWith('/apply/section/1')) {
+        await route.fulfill({ contentType: 'text/html', body: '<main><div class="apply-flow-section"><h2>Personal Info</h2></div></main>' });
+      } else if (reqUrl.endsWith('/apply/email')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `
+            <main>
+              <label for="primary-email-0">Email Address</label>
+              <input id="primary-email-0" name="primary-email" type="email">
+              <button type="button" onclick="
+                document.querySelector('main').innerHTML = \`
+                  <h1>Confirm Your Identity</h1>
+                  <input aria-label='Enter verification code digit 1 of six.'>
+                  <input aria-label='Enter verification code digit 2 of six.'>
+                  <input aria-label='Enter verification code digit 3 of six.'>
+                  <input aria-label='Enter verification code digit 4 of six.'>
+                  <input aria-label='Enter verification code digit 5 of six.'>
+                  <input aria-label='Enter verification code digit 6 of six.'>
+                  <button type='button' onclick='location.href=&quot;${baseUrl}/apply/section/1&quot;'>Verify</button>
+                \`;
+              ">Next</button>
+            </main>
+          `,
+        });
+      } else {
+        await route.fulfill({ contentType: 'text/html', body: `<main><button type="button" onclick="location.href='${baseUrl}/apply/email'">Apply</button></main>` });
+      }
+    });
+
+    let clockMs = 1_800_000_000_000;
+    const now = () => clockMs;
+    const sleep = async (ms: number) => { clockMs += ms; };
+    let pollIdx = 0;
+    const fetchedIds: string[] = [];
+
+    const mockFetch = async (input: string | URL) => {
+      const urlStr = String(input);
+      if (urlStr.includes('/inbox')) {
+        pollIdx += 1;
+        if (pollIdx === 1) return new Response(JSON.stringify({ accountId: 'a', messages: [] }), { status: 200 });
+        const messages = [
+          { accountId: 'a', folderId: 'f', messageId: 'm-news', from: 'news@newsletter.test', to: '<test@example.test>', subject: 'Weekly Digest', receivedTime: String(clockMs) },
+        ];
+        if (pollIdx >= 3) {
+          messages.push({ accountId: 'a', folderId: 'f', messageId: 'm-custom-otp', from: 'hr-jobs@employer-custom.test', to: '<test@example.test>', subject: 'Important Update', receivedTime: String(clockMs) });
+        }
+        return new Response(JSON.stringify({ accountId: 'a', messages }), { status: 200 });
+      }
+      const msgId = new URL(urlStr).searchParams.get('messageId') || '';
+      fetchedIds.push(msgId);
+      if (msgId === 'm-news') {
+        return new Response(JSON.stringify({ message: { textContent: 'Thanks for subscribing. Order 123456.' } }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ message: { textContent: 'You must confirm your identity using the one-time passcode: 852652' } }), { status: 200 });
+    };
+
+    await loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, now, sleep });
+    expect(page.url()).toContain('/apply/section/1');
+    expect(fetchedIds).toEqual(['m-news', 'm-custom-otp']);
+    await page.close();
+  }, 15000);
+
+  it('throws ambiguous_mail when body-verified fallback finds multiple valid OTP emails', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://ambiguous-otp.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/14';
+    await page.route('https://ambiguous-otp.example.test/**', async route => {
+      const reqUrl = route.request().url();
+      if (reqUrl.endsWith('/apply/email')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `
+            <main>
+              <label for="primary-email-0">Email Address</label>
+              <input id="primary-email-0" name="primary-email" type="email">
+              <button type="button" onclick="
+                document.querySelector('main').innerHTML = \`
+                  <h1>Confirm Your Identity</h1>
+                  <input aria-label='Enter verification code digit 1 of six.'>
+                  <input aria-label='Enter verification code digit 2 of six.'>
+                  <input aria-label='Enter verification code digit 3 of six.'>
+                  <input aria-label='Enter verification code digit 4 of six.'>
+                  <input aria-label='Enter verification code digit 5 of six.'>
+                  <input aria-label='Enter verification code digit 6 of six.'>
+                \`;
+              ">Next</button>
+            </main>
+          `,
+        });
+      } else {
+        await route.fulfill({ contentType: 'text/html', body: `<main><button type="button" onclick="location.href='${baseUrl}/apply/email'">Apply</button></main>` });
+      }
+    });
+
+    let clockMs = 1_800_000_000_000;
+    const now = () => clockMs;
+    const sleep = async (ms: number) => { clockMs += ms; };
+
+    let inboxIdx = 0;
+    const mockFetch = async (input: string | URL) => {
+      const urlStr = String(input);
+      if (urlStr.includes('/inbox')) {
+        inboxIdx += 1;
+        if (inboxIdx === 1) return new Response(JSON.stringify({ accountId: 'a', messages: [] }), { status: 200 });
+        return new Response(JSON.stringify({
+          accountId: 'a',
+          messages: [
+            { accountId: 'a', folderId: 'f', messageId: 'm-1', from: 'hr@employer-a.test', to: '<test@example.test>', subject: 'Important Update', receivedTime: String(clockMs) },
+            { accountId: 'a', folderId: 'f', messageId: 'm-2', from: 'hr@employer-b.test', to: '<test@example.test>', subject: 'Follow Up', receivedTime: String(clockMs) },
+          ],
+        }), { status: 200 });
+      }
+      const msgId = new URL(urlStr).searchParams.get('messageId') || '';
+      const code = msgId === 'm-1' ? '111222' : '333444';
+      return new Response(JSON.stringify({ message: { textContent: `Your one-time passcode is ${code}` } }), { status: 200 });
+    };
+
+    await expect(loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, now, sleep })).rejects.toThrow('ambiguous_mail');
     await page.close();
   }, 15000);
 });

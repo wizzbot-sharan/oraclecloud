@@ -259,6 +259,7 @@ async function scanSingleJob(job, account, ctx) {
   const session = await createStealthContext({
     persistent: true,
     profileDir: scanProfileDirForWorker(account.index),
+    fingerprintKey: `scan-${account.index + 1}`,
     ...(proxy ? { proxy } : {}),
     headless: !ctx.headed,
   });

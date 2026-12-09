@@ -27,6 +27,7 @@ export async function main(args = []) {
     const session = await createStealthContext({
       persistent: true,
       profileDir,
+      fingerprintKey: `scan-${i + 1}`,
       ...(proxy ? { proxy } : {}),
       headless: !headed,
     });

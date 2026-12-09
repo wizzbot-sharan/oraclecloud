@@ -1,2 +1,3 @@
-2026/12/08-16:32:50.800 91276 Creating DB /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/Site Characteristics Database since it was missing.
-2026/12/08-16:32:50.802 91276 Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/Site Characteristics Database/MANIFEST-000001
+2026/12/09-14:41:12.163 fe49e Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/Site Characteristics Database/MANIFEST-000001
+2026/12/09-14:41:12.164 fe49e Recovering log #3
+2026/12/09-14:41:12.164 fe49e Reusing old log /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/Site Characteristics Database/000003.log 

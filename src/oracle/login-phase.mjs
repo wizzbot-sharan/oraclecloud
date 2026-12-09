@@ -42,6 +42,18 @@ export function otpLayout(singleCount, digitCount) {
   throw new Error('unknown_otp_layout');
 }
 
+/** @param {string|undefined} to */
+function normalizeRecipient(to) {
+  return (to || '').replace(/&(?:lt|gt);/gi, '').replace(/[<>\s]/g, '').toLowerCase();
+}
+
+/** @param {MailMessage} message @param {Set<string>} baselineIds @param {number} requestedAt @param {string} email */
+function isNewMessageForRecipient(message, baselineIds, requestedAt, email) {
+  if (baselineIds.has(message.messageId)) return false;
+  if (Number(message.receivedTime) < requestedAt) return false;
+  return normalizeRecipient(message.to) === email.toLowerCase();
+}
+
 /** @param {MailMessage[]} messages @param {Set<string>} baselineIds @param {number} requestedAt @param {string} email @param {string} [senderDomain] @param {string} [jobUrl] */
 export function selectNewOtpMessage(messages, baselineIds, requestedAt, email, senderDomain, jobUrl) {
   if (!senderDomain && !jobUrl) throw new Error('unknown_sender');
@@ -54,17 +66,13 @@ export function selectNewOtpMessage(messages, baselineIds, requestedAt, email, s
     }
   }
   const matches = messages.filter(message => {
-    const recipient = (message.to || '').replace(/&(?:lt|gt);/gi, '').replace(/[<>\s]/g, '').toLowerCase();
+    if (!isNewMessageForRecipient(message, baselineIds, requestedAt, email)) return false;
     const sender = (message.from || '').match(/@([\w.-]+)/)?.[1]?.toLowerCase() || '';
     const subject = message.subject || '';
 
-    if (baselineIds.has(message.messageId)) return false;
-    if (Number(message.receivedTime) < requestedAt) return false;
-    if (recipient !== email.toLowerCase()) return false;
-
     if (senderDomain && sender === senderDomain.toLowerCase()) return true;
     if (host && (sender === host || host.endsWith(`.${sender}`) || sender.endsWith('.oraclecloud.com'))) return true;
-    if (!senderDomain && /verification|verify|code|one-time|identity/i.test(subject)) return true;
+    if (!senderDomain && /verification|verify|code|one-time|identity|action needed|passcode|otp|application/i.test(subject)) return true;
 
     return false;
   });
@@ -96,19 +104,24 @@ async function inbox(email, fetchImpl) {
   return /** @type {Promise<Inbox>} */ (mailboxJson('inbox', email, { limit: 10, start: 1 }, fetchImpl));
 }
 
+const OTP_BODY_CONTEXT = /one-time|passcode|verification|verify|confirm your identity|security code/i;
+
 /** @param {string} email @param {string} senderDomain @param {Set<string>} baselineIds @param {number} requestedAt @param {typeof fetch} fetchImpl @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {string} [jobUrl] @param {()=>Promise<void>} [onResend] */
 async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, jobUrl, onResend) {
   const pollStart = now();
   const deadline = pollStart + MAIL_LIMIT_MS;
   let resent = false;
   let anyInboxSuccess = false;
+  /** @type {Set<string>} */
+  const ignoredIds = new Set();
   /** @type {unknown} */
   let lastPollError = null;
   while (now() <= deadline) {
     try {
       const current = await inbox(email, fetchImpl);
       anyInboxSuccess = true;
-      const match = selectNewOtpMessage(current.messages || [], baselineIds, requestedAt, email, senderDomain, jobUrl);
+      const messages = current.messages || [];
+      const match = selectNewOtpMessage(messages, baselineIds, requestedAt, email, senderDomain, jobUrl);
       if (match) {
         const full = /** @type {{message?:{textContent?:string,htmlContent?:string}}} */ (await mailboxJson('message', email, {
           accountId: current.accountId,
@@ -116,6 +129,33 @@ async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl
           messageId: match.messageId,
         }, fetchImpl));
         return extractSixDigitCode(full.message?.textContent, full.message?.htmlContent);
+      }
+      if (!senderDomain) {
+        const fallbackCandidates = messages.filter(message => !ignoredIds.has(message.messageId) && isNewMessageForRecipient(message, baselineIds, requestedAt, email));
+        /** @type {string[]} */
+        const matchedCodes = [];
+        for (const candidate of fallbackCandidates) {
+          const full = /** @type {{message?:{textContent?:string,htmlContent?:string}}} */ (await mailboxJson('message', email, {
+            accountId: current.accountId,
+            folderId: candidate.folderId,
+            messageId: candidate.messageId,
+          }, fetchImpl));
+          const text = full.message?.textContent || '';
+          const html = full.message?.htmlContent || '';
+          let code = '';
+          try {
+            code = extractSixDigitCode(text, html);
+          } catch {
+            code = '';
+          }
+          if (code && OTP_BODY_CONTEXT.test(`${text} ${html}`)) {
+            matchedCodes.push(code);
+          } else {
+            ignoredIds.add(candidate.messageId);
+          }
+        }
+        if (matchedCodes.length > 1) throw new Error('ambiguous_mail');
+        if (matchedCodes.length === 1 && matchedCodes[0]) return matchedCodes[0];
       }
     } catch (err) {
       if (err instanceof Error && ['ambiguous_mail', 'ambiguous_code', 'missing_code', 'unknown_sender'].includes(err.message)) {
@@ -364,7 +404,7 @@ async function fillOtp(page, code) {
   const namedDigits = page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i });
   if (await namedDigits.count() === 6) {
     for (let digit = 0; digit < 6; digit++) {
-      await namedDigits.nth(digit).fill(code[digit] || '', { timeout: STEP_MS });
+      await humanType(namedDigits.nth(digit), code[digit] || '', { minDelay: 80, maxDelay: 180 });
     }
     return;
   }
@@ -378,13 +418,13 @@ async function fillOtp(page, code) {
   const singleCount = visibleBoxes.length === 1 ? 1 : 0;
   const digitCount = visibleBoxes.length === 6 ? 6 : (visibleBoxes.length !== 1 ? visibleBoxes.length : 0);
   const layout = otpLayout(singleCount, digitCount);
-  if (layout === 'single') {
-    await visibleBoxes[0]?.fill(code, { timeout: STEP_MS });
+  if (layout === 'single' && visibleBoxes[0]) {
+    await humanType(visibleBoxes[0], code, { minDelay: 80, maxDelay: 180 });
   } else {
     for (let digit = 0; digit < 6; digit++) {
       const input = visibleBoxes[digit];
       if (!input) throw new Error('unknown_otp_layout');
-      await input.fill(code[digit] || '', { timeout: STEP_MS });
+      await humanType(input, code[digit] || '', { minDelay: 80, maxDelay: 180 });
     }
   }
 }
@@ -476,7 +516,7 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
         await fillOtp(page, code);
         currentStep = 'otp_verified'; log(`[LOGIN] ${currentStep}`);
         await sleep(500);
-        await page.getByRole('button', { name: /verify|confirm/i }).click({ timeout: STEP_MS });
+        await humanClick(page, page.getByRole('button', { name: /verify|confirm/i }), { timeout: STEP_MS });
         await sleep(500);
         await page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i }).first()
           .or(page.getByRole('button', { name: /send new code|resend code/i }).first())
@@ -489,10 +529,12 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
       if (state === 'last_name' && !usedSurname && surname) {
         usedSurname = true;
         currentStep = 'last_name_submitting'; log(`[LOGIN] ${currentStep}`);
-        await page.getByRole('textbox', { name: /Last Name/i }).fill(surname, { timeout: STEP_MS });
+        const lastNameField = page.getByRole('textbox', { name: /Last Name/i });
+        await humanType(lastNameField, surname);
+        if (await lastNameField.inputValue() !== surname) await lastNameField.fill(surname, { timeout: STEP_MS });
         await sleep(500);
         const submitBtn = page.getByRole('button', { name: /next|verify/i }).first();
-        if (await submitBtn.isVisible().catch(() => false)) await submitBtn.click({ timeout: STEP_MS });
+        if (await submitBtn.isVisible().catch(() => false)) await humanClick(page, submitBtn, { timeout: STEP_MS });
         else await clickNext(page);
         await sleep(500);
         await page.getByRole('textbox', { name: /Last Name/i }).waitFor({ state: 'hidden', timeout: STEP_MS }).catch(() => { throw new Error('surname_rejected'); });

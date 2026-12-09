@@ -318,6 +318,7 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
   const session = await createStealthContext({
     persistent: false,
     storageStatePath: clientStorageStatePath(item.applywizzId),
+    fingerprintKey: item.applywizzId,
     ...(proxy ? { proxy } : {}),
     headless: !ctx.headed,
   });
@@ -456,6 +457,7 @@ async function main(args) {
     const session = await createStealthContext({
       persistent: false,
       storageStatePath: clientStorageStatePath(clientKey),
+      fingerprintKey: clientKey,
       ...(proxy ? { proxy } : {}),
       headless: !opts.headed,
     });

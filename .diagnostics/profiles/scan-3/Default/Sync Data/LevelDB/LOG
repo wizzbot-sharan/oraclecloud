@@ -1,2 +1,3 @@
-2026/12/08-16:33:00.285 915ef Creating DB /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-3/Default/Sync Data/LevelDB since it was missing.
-2026/12/08-16:33:00.291 915ef Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-3/Default/Sync Data/LevelDB/MANIFEST-000001
+2026/12/09-09:53:12.851 be6b6 Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-3/Default/Sync Data/LevelDB/MANIFEST-000001
+2026/12/09-09:53:12.851 be6b6 Recovering log #3
+2026/12/09-09:53:12.851 be6b6 Reusing old log /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-3/Default/Sync Data/LevelDB/000003.log 

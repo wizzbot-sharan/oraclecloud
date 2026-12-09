@@ -53,6 +53,56 @@ export function selectProxyForKey(proxies, key) {
   return proxies[(hash >>> 0) % proxies.length];
 }
 
+/** @typedef {{ viewport: { width: number, height: number }, hardwareConcurrency: number, deviceMemory: number }} FingerprintPreset */
+
+/** @type {FingerprintPreset[]} */
+const FINGERPRINT_PRESETS = [
+  { viewport: { width: 1440, height: 900 }, hardwareConcurrency: 8, deviceMemory: 8 },
+  { viewport: { width: 1536, height: 864 }, hardwareConcurrency: 12, deviceMemory: 8 },
+  { viewport: { width: 1366, height: 768 }, hardwareConcurrency: 4, deviceMemory: 8 },
+  { viewport: { width: 1280, height: 800 }, hardwareConcurrency: 8, deviceMemory: 8 },
+];
+
+/**
+ * Deterministically selects a realistic desktop fingerprint preset for a worker or client key.
+ * @param {string} [key]
+ * @returns {FingerprintPreset}
+ */
+export function selectFingerprintPreset(key) {
+  if (!key) return /** @type {FingerprintPreset} */ (FINGERPRINT_PRESETS[0]);
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i += 1) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return /** @type {FingerprintPreset} */ (FINGERPRINT_PRESETS[(hash >>> 0) % FINGERPRINT_PRESETS.length]);
+}
+
+/** @type {string | null} */
+let cachedBrowserVersion = null;
+
+/**
+ * Detects and caches the launched Chrome/Chromium version once per process
+ * so persistent headless contexts match local Chrome or Railway Chromium.
+ * @param {string[]} args
+ * @returns {Promise<string | undefined>}
+ */
+async function detectBrowserVersion(args) {
+  if (cachedBrowserVersion) return cachedBrowserVersion;
+  let probe;
+  try {
+    probe = await chromium.launch({ channel: 'chrome', headless: true, args });
+  } catch {
+    probe = await chromium.launch({ headless: true, args });
+  }
+  try {
+    cachedBrowserVersion = probe.version();
+    return cachedBrowserVersion;
+  } finally {
+    await probe.close().catch(() => {});
+  }
+}
+
 /**
  * Builds a headless-safe User-Agent matching the launched browser's actual version
  * so `User-Agent`, Client Hints, and TLS/JS versions stay consistent.
@@ -71,12 +121,14 @@ function buildHeadlessUserAgent(browserVersion) {
 
 /**
  * Builds browser context options without forcing stale Chrome version headers or mismatched timezones.
- * @param {{ headless: boolean, browserVersion?: string }} opts
+ * @param {{ headless: boolean, browserVersion?: string, preset?: FingerprintPreset }} opts
  * @returns {import('playwright').BrowserContextOptions}
  */
-function buildContextOptions({ headless, browserVersion }) {
+function buildContextOptions({ headless, browserVersion, preset }) {
+  const viewport = preset?.viewport || { width: 1440, height: 900 };
   return {
-    viewport: { width: 1440, height: 900 },
+    viewport,
+    screen: viewport,
     ...(headless ? { userAgent: buildHeadlessUserAgent(browserVersion) } : {}),
     locale: 'en-US',
     permissions: [],
@@ -85,8 +137,9 @@ function buildContextOptions({ headless, browserVersion }) {
 
 /**
  * Script injected into page contexts to eliminate common bot-detection tells.
+ * @param {FingerprintPreset} [preset]
  */
-function stealthInitScript() {
+function stealthInitScript(preset) {
   // 1. Hide navigator.webdriver if still exposed
   if (navigator.webdriver) {
     Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
@@ -136,20 +189,20 @@ function stealthInitScript() {
   }
 
   // 5. Align outerWidth/outerHeight with innerWidth/innerHeight in headless
+  const targetWidth = preset?.viewport?.width || 1440;
+  const targetHeight = preset?.viewport?.height || 900;
   if (window.outerWidth === 0) {
-    Object.defineProperty(window, 'outerWidth', { get: () => window.innerWidth || 1440 });
+    Object.defineProperty(window, 'outerWidth', { get: () => window.innerWidth || targetWidth });
   }
   if (window.outerHeight === 0) {
-    Object.defineProperty(window, 'outerHeight', { get: () => window.innerHeight || 900 });
+    Object.defineProperty(window, 'outerHeight', { get: () => window.innerHeight || targetHeight });
   }
 
-  // 6. Ensure realistic hardwareConcurrency / deviceMemory floors
-  if (!navigator.hardwareConcurrency || navigator.hardwareConcurrency < 4) {
-    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
-  }
-  if (!('deviceMemory' in navigator) || /** @type {any} */ (navigator).deviceMemory < 4) {
-    Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });
-  }
+  // 6. Apply realistic deterministic hardwareConcurrency / deviceMemory
+  const targetCores = preset?.hardwareConcurrency || 8;
+  const targetMemory = preset?.deviceMemory || 8;
+  Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => targetCores });
+  Object.defineProperty(navigator, 'deviceMemory', { get: () => targetMemory });
 
   // 7. Normalize permissions.query for notifications in headless
   if (navigator.permissions && typeof navigator.permissions.query === 'function') {
@@ -189,6 +242,7 @@ function stealthInitScript() {
  *   persistent?: boolean,
  *   profileDir?: string,
  *   storageStatePath?: string,
+ *   fingerprintKey?: string,
  *   proxy?: ProxyConfig,
  *   headless?: boolean,
  *   extraArgs?: string[],
@@ -205,10 +259,12 @@ export async function createStealthContext(options = {}) {
     persistent = false,
     profileDir = join(process.cwd(), '.diagnostics', 'profiles', 'oracle-profile'),
     storageStatePath,
+    fingerprintKey,
     proxy,
     headless = true,
     extraArgs = [],
   } = options;
+  const preset = selectFingerprintPreset(fingerprintKey);
 
   const args = [
     '--disable-blink-features=AutomationControlled',
@@ -221,7 +277,8 @@ export async function createStealthContext(options = {}) {
 
   if (persistent) {
     await mkdir(profileDir, { recursive: true });
-    const contextOptions = buildContextOptions({ headless });
+    const browserVersion = headless ? await detectBrowserVersion(args) : undefined;
+    const contextOptions = buildContextOptions({ headless, browserVersion, preset });
     let context;
     try {
       context = await chromium.launchPersistentContext(profileDir, {
@@ -240,8 +297,10 @@ export async function createStealthContext(options = {}) {
       });
     }
 
-    await context.addInitScript(stealthInitScript);
-    const page = context.pages()[0] || await context.newPage();
+    await context.addInitScript(stealthInitScript, preset);
+    const initialPage = context.pages()[0];
+    const page = await context.newPage();
+    if (initialPage && initialPage !== page) await initialPage.close().catch(() => {});
     return {
       context,
       page,
@@ -265,6 +324,7 @@ export async function createStealthContext(options = {}) {
       ...(proxy ? { proxy } : {}),
     });
   }
+  cachedBrowserVersion = browser.version();
 
   let hasValidStorageState = false;
   if (storageStatePath) {
@@ -277,11 +337,11 @@ export async function createStealthContext(options = {}) {
   }
 
   const contextOptions = {
-    ...buildContextOptions({ headless, browserVersion: browser.version() }),
+    ...buildContextOptions({ headless, browserVersion: browser.version(), preset }),
     ...(hasValidStorageState ? { storageState: storageStatePath } : {}),
   };
   const context = await browser.newContext(contextOptions);
-  await context.addInitScript(stealthInitScript);
+  await context.addInitScript(stealthInitScript, preset);
   const page = await context.newPage();
 
   return {
@@ -333,13 +393,13 @@ export async function centerInViewport(locator) {
 }
 
 /**
- * Types text with human-mimicking inter-keystroke jitter (60-140ms variance).
+ * Types text with human-mimicking inter-keystroke jitter (60-200ms variance).
  * @param {Locator} locator
  * @param {string} text
  * @param {{ minDelay?: number, maxDelay?: number }} [options]
  */
 export async function humanType(locator, text, options = {}) {
-  const { minDelay = 60, maxDelay = 140 } = options;
+  const { minDelay = 60, maxDelay = 200 } = options;
   await centerInViewport(locator);
   await locator.click().catch(() => locator.focus());
   await new Promise(r => globalThis.setTimeout(r, Math.floor(Math.random() * 80) + 100));

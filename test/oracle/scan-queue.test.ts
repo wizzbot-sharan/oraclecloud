@@ -333,4 +333,69 @@ describe('scan-queue', () => {
     expect(summary.succeededCount).toBe(3);
     expect(starts.find(s => s.jobKey === 'a2')?.at).toBe(60_000);
   });
+
+  it('prevents a worker from taking the same tenant consecutively when another worker can take it', async () => {
+    const clock = createVirtualClock();
+    const starts: Array<{ jobKey: string | null | undefined; workerIndex: number }> = [];
+    const accounts = [
+      { index: 0, email: 'w1@example.test' },
+      { index: 1, email: 'w2@example.test' },
+    ];
+    const jobs = [
+      { jobKey: 'a1', jobUrl: 'https://a.example/1', tenantHost: 'a.example' },
+      { jobKey: 'b1', jobUrl: 'https://b.example/1', tenantHost: 'b.example' },
+      { jobKey: 'a2', jobUrl: 'https://a.example/2', tenantHost: 'a.example' },
+    ];
+
+    const summary = await runScanQueue({
+      jobs,
+      accounts,
+      scanJobFn: async (job, _account, workerIndex) => {
+        starts.push({ jobKey: job.jobKey, workerIndex });
+        // W0 finishes a1 quickly (100ms), while W1 takes 5000ms on b1.
+        // W0 becomes free first, yet must wait for W1 to take a2.
+        await clock.sleep(workerIndex === 0 ? 100 : 5_000);
+        return { ok: true };
+      },
+      options: {
+        staggerMs: 0,
+        tenantBufferMs: 0,
+        accountCooldownMs: 0,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+
+    expect(summary.succeededCount).toBe(3);
+    expect(starts.find(s => s.jobKey === 'a2')?.workerIndex).toBe(1);
+  });
+
+  it('does not deadlock when all workers share the same last tenant or only 1 worker runs', async () => {
+    const clock = createVirtualClock();
+    const summaryMulti = await runScanQueue({
+      jobs: [
+        { jobKey: 'a1', jobUrl: 'https://a.example/1', tenantHost: 'a.example' },
+        { jobKey: 'a2', jobUrl: 'https://a.example/2', tenantHost: 'a.example' },
+        { jobKey: 'a3', jobUrl: 'https://a.example/3', tenantHost: 'a.example' },
+      ],
+      accounts: [
+        { index: 0, email: 'w1@example.test' },
+        { index: 1, email: 'w2@example.test' },
+      ],
+      scanJobFn: async () => ({ ok: true }),
+      options: { staggerMs: 0, tenantBufferMs: 1_000, accountCooldownMs: 1_000, now: clock.now, sleep: clock.sleep },
+    });
+    expect(summaryMulti.succeededCount).toBe(3);
+
+    const summarySingle = await runScanQueue({
+      jobs: [
+        { jobKey: 'a1', jobUrl: 'https://a.example/1', tenantHost: 'a.example' },
+        { jobKey: 'a2', jobUrl: 'https://a.example/2', tenantHost: 'a.example' },
+      ],
+      accounts: [{ index: 0, email: 'w1@example.test' }],
+      scanJobFn: async () => ({ ok: true }),
+      options: { staggerMs: 0, tenantBufferMs: 1_000, accountCooldownMs: 1_000, now: clock.now, sleep: clock.sleep },
+    });
+    expect(summarySingle.succeededCount).toBe(2);
+  });
 });

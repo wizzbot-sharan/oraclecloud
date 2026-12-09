@@ -154,6 +154,8 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
   const consecutiveBlocks = new Map();
   /** @type {Set<string>} */
   const pausedTenants = new Set();
+  /** @type {Array<string | null>} */
+  const lastTenantByWorker = accounts.map(() => null);
   /** @type {ScanItemResult[]} */
   const results = [];
   let globalPauseUntil = 0;
@@ -219,13 +221,26 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
   };
 
   /**
-   * Finds the first eligible job whose tenant is neither active, paused, nor in buffer.
+   * Returns true if another worker in the pool can take `host` without repeating its last tenant.
+   * @param {number} workerIndex
+   * @param {string} host
+   */
+  const hasAlternateWorkerForTenant = (workerIndex, host) => accounts.length > 1
+    && lastTenantByWorker.some((lastHost, idx) => idx !== workerIndex && lastHost !== host);
+
+  /**
+   * Finds the first eligible job whose tenant is neither active, paused, nor in buffer,
+   * preferring a tenant different from `lastTenantByWorker[workerIndex]` whenever another worker can take it.
    * @param {number} nowMs
+   * @param {number} workerIndex
    * @returns {{ job?: ScanQueueJob, nextWaitMs: number }}
    */
-  const claimEligibleJob = (nowMs) => {
+  const claimEligibleJob = (nowMs, workerIndex) => {
     if (nowMs < globalPauseUntil) return { nextWaitMs: globalPauseUntil - nowMs };
     let earliestWaitMs = Infinity;
+    const workerLastHost = lastTenantByWorker[workerIndex] ?? null;
+    let fallbackIdx = -1;
+
     for (let i = 0; i < pending.length; i += 1) {
       const job = pending[i];
       if (!job) continue;
@@ -245,9 +260,25 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
         earliestWaitMs = Math.min(earliestWaitMs, readyAt - nowMs);
         continue;
       }
+      if (workerLastHost === host) {
+        if (hasAlternateWorkerForTenant(workerIndex, host)) {
+          earliestWaitMs = Math.min(earliestWaitMs, 500);
+        } else if (fallbackIdx === -1) {
+          fallbackIdx = i;
+        }
+        continue;
+      }
       pending.splice(i, 1);
       activeTenants.add(host);
       return { job, nextWaitMs: 0 };
+    }
+
+    if (fallbackIdx !== -1) {
+      const [job] = pending.splice(fallbackIdx, 1);
+      if (job) {
+        activeTenants.add((job.tenantHost || 'unknown').toLowerCase());
+        return { job, nextWaitMs: 0 };
+      }
     }
     return { nextWaitMs: Number.isFinite(earliestWaitMs) ? earliestWaitMs : 500 };
   };
@@ -271,7 +302,7 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
         continue;
       }
 
-      const { job, nextWaitMs } = claimEligibleJob(now());
+      const { job, nextWaitMs } = claimEligibleJob(now(), workerIndex);
       if (!job) {
         if (pending.length === 0 || abortSignal?.aborted) break;
         await waitForNextTick(nextWaitMs);
@@ -344,6 +375,7 @@ export async function runScanQueue({ jobs, accounts, scanJobFn, options = {} }) 
       } finally {
         timeoutAc.abort();
         const doneMs = now();
+        lastTenantByWorker[workerIndex] = host;
         activeTenants.delete(host);
         tenantReadyAt.set(host, doneMs + tenantBufferMs);
         accountReadyAt = doneMs + accountCooldownMs;

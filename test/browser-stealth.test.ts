@@ -3,7 +3,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createStealthContext, humanType, humanClick, parseProxyUrls, selectProxyForKey } from '../src/oracle/browser-factory.mjs';
+import { createStealthContext, humanType, humanClick, parseProxyUrls, selectProxyForKey, selectFingerprintPreset } from '../src/oracle/browser-factory.mjs';
 
 describe('Stealth Browser Factory', () => {
   let session: Awaited<ReturnType<typeof createStealthContext>> | null = null;
@@ -157,6 +157,45 @@ describe('Stealth Browser Factory', () => {
       await writeFile(statePath, '{corrupt', 'utf8');
       const third = await createStealthContext({ persistent: false, headless: true, storageStatePath: statePath });
       await third.close();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('selects deterministic distinct presets per key and matches browser version in persistent headless mode', async () => {
+    const p1 = selectFingerprintPreset('scan-1');
+    const p2 = selectFingerprintPreset('scan-2');
+    const p3 = selectFingerprintPreset('scan-3');
+    expect(p1).toEqual(selectFingerprintPreset('scan-1'));
+    expect(new Set([p1.viewport.width, p2.viewport.width, p3.viewport.width]).size).toBeGreaterThanOrEqual(2);
+
+    const dir = await mkdtemp(join(tmpdir(), 'stealth-persist-'));
+    try {
+      const eph = await createStealthContext({ persistent: false, headless: true });
+      const actualMajor = eph.browser?.version().split('.')[0];
+      await eph.close();
+
+      const pers = await createStealthContext({
+        persistent: true,
+        profileDir: join(dir, 'scan-2'),
+        headless: true,
+        fingerprintKey: 'scan-2',
+      });
+      try {
+        await pers.page.setContent('<html><body>ok</body></html>');
+        const fp = await pers.page.evaluate(() => ({
+          ua: navigator.userAgent,
+          width: window.innerWidth,
+          screenWidth: window.screen.width,
+          cores: navigator.hardwareConcurrency,
+        }));
+        if (actualMajor) expect(fp.ua).toContain(`Chrome/${actualMajor}.0.0.0`);
+        expect(fp.width).toBe(p2.viewport.width);
+        expect(fp.screenWidth).toBe(p2.viewport.width);
+        expect(fp.cores).toBe(p2.hardwareConcurrency);
+      } finally {
+        await pers.close();
+      }
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -161,6 +161,8 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
   const consecutiveBlocks = new Map();
   /** @type {Set<string>} */
   const pausedTenants = new Set();
+  /** @type {Array<string | null>} */
+  const lastTenantByWorker = Array.from({ length: effectiveWorkers }, () => null);
   /** @type {FillItemResult[]} */
   const results = [];
 
@@ -231,11 +233,23 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
   };
 
   /**
+   * Returns true if another worker in the pool can take `host` without repeating its last tenant.
+   * @param {number} workerIndex
+   * @param {string} host
+   */
+  const hasAlternateWorkerForTenant = (workerIndex, host) => effectiveWorkers > 1
+    && lastTenantByWorker.some((lastHost, idx) => idx !== workerIndex && lastHost !== host);
+
+  /**
    * @param {number} nowMs
+   * @param {number} workerIndex
    * @returns {{ item?: FillQueueItem, nextWaitMs: number }}
    */
-  const claimEligibleItem = (nowMs) => {
+  const claimEligibleItem = (nowMs, workerIndex) => {
     let earliestWaitMs = Infinity;
+    const workerLastHost = lastTenantByWorker[workerIndex] ?? null;
+    let fallbackIdx = -1;
+
     for (let i = 0; i < pending.length; i += 1) {
       const item = pending[i];
       if (!item) continue;
@@ -261,11 +275,28 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
         earliestWaitMs = Math.min(earliestWaitMs, tReady - nowMs);
         continue;
       }
+      if (workerLastHost === host) {
+        if (hasAlternateWorkerForTenant(workerIndex, host)) {
+          earliestWaitMs = Math.min(earliestWaitMs, 500);
+        } else if (fallbackIdx === -1) {
+          fallbackIdx = i;
+        }
+        continue;
+      }
 
       pending.splice(i, 1);
       activeClients.add(clientKey);
       activeTenants.add(host);
       return { item, nextWaitMs: 0 };
+    }
+
+    if (fallbackIdx !== -1) {
+      const [item] = pending.splice(fallbackIdx, 1);
+      if (item) {
+        activeClients.add((item.applywizzId || '').toLowerCase());
+        activeTenants.add((item.tenantHost || 'unknown').toLowerCase());
+        return { item, nextWaitMs: 0 };
+      }
     }
     return { nextWaitMs: Number.isFinite(earliestWaitMs) ? earliestWaitMs : 500 };
   };
@@ -286,7 +317,7 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
         continue;
       }
 
-      const { item, nextWaitMs } = claimEligibleItem(now());
+      const { item, nextWaitMs } = claimEligibleItem(now(), workerIndex);
       if (!item) {
         if (pending.length === 0 || abortSignal?.aborted) break;
         await waitForNextTick(nextWaitMs);
@@ -381,6 +412,7 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
       } finally {
         timeoutAc.abort();
         const doneMs = now();
+        lastTenantByWorker[workerIndex] = host;
         activeClients.delete(clientKey);
         activeTenants.delete(host);
         clientReadyAt.set(clientKey, doneMs + clientCooldownMs);

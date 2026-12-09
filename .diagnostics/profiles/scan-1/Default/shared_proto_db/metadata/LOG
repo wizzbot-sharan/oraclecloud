@@ -1,2 +1,3 @@
-2026/12/08-16:32:50.942 9126c Creating DB /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/shared_proto_db/metadata since it was missing.
-2026/12/08-16:32:50.944 9126c Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/shared_proto_db/metadata/MANIFEST-000001
+2026/12/09-14:41:12.253 fe49b Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/shared_proto_db/metadata/MANIFEST-000001
+2026/12/09-14:41:12.254 fe49b Recovering log #3
+2026/12/09-14:41:12.254 fe49b Reusing old log /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/shared_proto_db/metadata/000003.log 

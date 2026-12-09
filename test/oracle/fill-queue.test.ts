@@ -269,4 +269,57 @@ describe('fill-queue', () => {
       { key: 'job_2', at: 60_000 },
     ]);
   });
+
+  it('prevents a fill worker from taking the same tenant consecutively when another worker can take it', async () => {
+    const clock = createVirtualClock();
+    const starts: Array<{ key: string; workerIndex: number }> = [];
+    const items = [
+      makeItem('job_1', 'AWL-A', 'a.example'),
+      makeItem('job_2', 'AWL-B', 'b.example'),
+      makeItem('job_3', 'AWL-C', 'a.example'),
+    ];
+
+    const summary = await runFillQueue({
+      items,
+      workersCount: 2,
+      fillItemFn: async (item, workerIndex) => {
+        starts.push({ key: item.jobKey, workerIndex });
+        await clock.sleep(workerIndex === 0 ? 100 : 5_000);
+        return { status: 'submit_visible', filledCount: 1, prefilledCount: 0, skippedCount: 0, unmappedCount: 0 };
+      },
+      options: {
+        staggerMs: 0,
+        workerCooldownMs: 0,
+        clientCooldownMs: 0,
+        tenantBufferMs: 0,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+
+    expect(summary.succeededCount).toBe(3);
+    expect(starts.find(s => s.key === 'job_3')?.workerIndex).toBe(1);
+  });
+
+  it('does not deadlock fill queue when all workers share the same last tenant', async () => {
+    const clock = createVirtualClock();
+    const summary = await runFillQueue({
+      items: [
+        makeItem('job_1', 'AWL-A', 'a.example'),
+        makeItem('job_2', 'AWL-B', 'a.example'),
+        makeItem('job_3', 'AWL-C', 'a.example'),
+      ],
+      workersCount: 2,
+      fillItemFn: async () => ({ status: 'submit_visible', filledCount: 1, prefilledCount: 0, skippedCount: 0, unmappedCount: 0 }),
+      options: {
+        staggerMs: 0,
+        workerCooldownMs: 0,
+        clientCooldownMs: 0,
+        tenantBufferMs: 1_000,
+        now: clock.now,
+        sleep: clock.sleep,
+      },
+    });
+    expect(summary.succeededCount).toBe(3);
+  });
 });
