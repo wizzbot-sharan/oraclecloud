@@ -10,4 +10,11 @@ export default tseslint.config(
     files: ['**/*.mjs'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
   },
+  {
+    files: [
+      '.agents/skills/verify-oraclecloud/scripts/app.mjs',
+      '.agents/skills/verify-oraclecloud/scripts/drive-sample.mjs',
+    ],
+    languageOptions: { globals: { URL: 'readonly', fetch: 'readonly' } },
+  },
 );
