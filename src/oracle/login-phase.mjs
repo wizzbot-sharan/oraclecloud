@@ -30,6 +30,11 @@ export function isEasyApplyPage(url) {
 }
 
 /** @param {Page} page */
+export async function checkAlreadyApplied(page) {
+  if (await page.getByText('You already applied for this job.', { exact: true }).first().isVisible().catch(() => false)) throw new Error('already_applied');
+}
+
+/** @param {Page} page */
 export function findEmailField(page) {
   return page.locator('input[type="email"][name="primary-email"], input[id^="primary-email"]').first()
     .or(page.getByRole('textbox', { name: /email/i }).first());
@@ -95,7 +100,7 @@ async function mailboxJson(path, email, params, fetchImpl) {
   url.searchParams.set('email', email);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
   const response = await fetchImpl(url, { signal: globalThis.AbortSignal.timeout(MAIL_TIMEOUT_MS) });
-  if (!response.ok) throw new Error('mail_api_error');
+  if (!response.ok) throw Object.assign(new Error('mail_api_error'), { httpStatus: response.status, mailOperation: path });
   return response.json();
 }
 
@@ -107,22 +112,22 @@ async function inbox(email, fetchImpl) {
 const OTP_BODY_CONTEXT = /one-time|passcode|verification|verify|confirm your identity|security code/i;
 
 /** @param {string} email @param {string} senderDomain @param {Set<string>} baselineIds @param {number} requestedAt @param {typeof fetch} fetchImpl @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {string} [jobUrl] @param {()=>Promise<void>} [onResend] */
-async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, jobUrl, onResend) {
+export async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl, now, sleep, jobUrl, onResend) {
   const pollStart = now();
   const deadline = pollStart + MAIL_LIMIT_MS;
   let resent = false;
-  let anyInboxSuccess = false;
   /** @type {Set<string>} */
   const ignoredIds = new Set();
   /** @type {unknown} */
   let lastPollError = null;
   while (now() <= deadline) {
+    let mailSite = 'login.mail_poll_inbox';
     try {
       const current = await inbox(email, fetchImpl);
-      anyInboxSuccess = true;
       const messages = current.messages || [];
       const match = selectNewOtpMessage(messages, baselineIds, requestedAt, email, senderDomain, jobUrl);
       if (match) {
+        mailSite = 'login.mail_poll_message';
         const full = /** @type {{message?:{textContent?:string,htmlContent?:string}}} */ (await mailboxJson('message', email, {
           accountId: current.accountId,
           folderId: match.folderId,
@@ -135,6 +140,7 @@ async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl
         /** @type {string[]} */
         const matchedCodes = [];
         for (const candidate of fallbackCandidates) {
+          mailSite = 'login.mail_poll_message';
           const full = /** @type {{message?:{textContent?:string,htmlContent?:string}}} */ (await mailboxJson('message', email, {
             accountId: current.accountId,
             folderId: candidate.folderId,
@@ -157,11 +163,12 @@ async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl
         if (matchedCodes.length > 1) throw new Error('ambiguous_mail');
         if (matchedCodes.length === 1 && matchedCodes[0]) return matchedCodes[0];
       }
+      lastPollError = null;
     } catch (err) {
       if (err instanceof Error && ['ambiguous_mail', 'ambiguous_code', 'missing_code', 'unknown_sender'].includes(err.message)) {
         throw err;
       }
-      lastPollError = err;
+      lastPollError = Object.assign(new Error('mail_api_error'), { failureSite: mailSite, httpStatus: /** @type {any} */ (err)?.httpStatus });
     }
     if (!resent && onResend && now() - pollStart >= RESEND_AFTER_MS) {
       resent = true;
@@ -170,7 +177,7 @@ async function pollCode(email, senderDomain, baselineIds, requestedAt, fetchImpl
     if (now() + POLL_MS > deadline) break;
     await sleep(POLL_MS);
   }
-  if (!anyInboxSuccess && lastPollError) throw lastPollError;
+  if (lastPollError) throw lastPollError;
   throw new Error('otp_timeout');
 }
 
@@ -203,21 +210,24 @@ export async function checkUnavailableOrRedirect(page) {
 }
 
 /** @param {Page} page @param {()=>number} now @param {(ms:number)=>Promise<void>} sleep @param {Array<{status:number,url:string}>} [failedResponses] @param {number} [timeoutMs] @param {()=>boolean} [hasServiceError] */
-async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = TRANSITION_MS, hasServiceError = () => false) {
+async function waitForState(page, now, sleep, failedResponses = [], timeoutMs = TRANSITION_MS, hasServiceError = () => false, allowOtp = true) {
   const deadline = now() + timeoutMs;
   while (now() <= deadline) {
     await checkBlockedOrCaptcha(page);
     if (hasServiceError()) throw new Error('oracle_service_error');
+    await checkAlreadyApplied(page);
     if (isApplicationSection(page.url())) return 'section';
     const hasFormSection = await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().isVisible().catch(() => false);
     if (hasFormSection && !isEmailPage(page.url()) && !isEasyApplyPage(page.url())) return 'section';
 
     // Check Last Name before generic "Confirm Your Identity" heading, which Oracle reuses on both gates.
     if (await visible(page, 'textbox', /Last Name/i) && !page.url().endsWith('/section/1')) return 'last_name';
-    if (await page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i }).first().isVisible().catch(() => false)) return 'otp';
-    if (await page.getByRole('button', { name: /send new code|resend code/i }).first().isVisible().catch(() => false)) return 'otp';
-    if (await visible(page, 'heading', /confirm your identity|verify your identity|verify it'?s you|enter (your )?verification code|verify your email/i)) {
-      if (!await page.getByText(/verify your last name/i).first().isVisible().catch(() => false)) return 'otp';
+    if (allowOtp) {
+      if (await page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i }).first().isVisible().catch(() => false)) return 'otp';
+      if (await page.getByRole('button', { name: /send new code|resend code/i }).first().isVisible().catch(() => false)) return 'otp';
+      if (await visible(page, 'heading', /confirm your identity|verify your identity|verify it'?s you|enter (your )?verification code|verify your email/i)) {
+        if (!await page.getByText(/verify your last name/i).first().isVisible().catch(() => false)) return 'otp';
+      }
     }
     if (await page.locator('a.quick-apply-flow__manually--link').first().isVisible().catch(() => false)) return 'easy_apply';
     if (await page.getByText(/Enter Email Address in the format/i).isVisible().catch(() => false)) throw new Error('email_validation');
@@ -488,7 +498,9 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
       await sleep(500);
     }
 
-    const baseline = await inbox(email, fetchImpl);
+    let baseline;
+    try { baseline = await inbox(email, fetchImpl); }
+    catch (error) { throw Object.assign(new Error('mail_api_error'), { failureSite: 'login.mail_baseline_inbox', httpStatus: /** @type {any} */ (error)?.httpStatus }); }
     const baselineIds = new Set((baseline.messages || []).map(message => message.messageId));
     const requestedAt = now();
     await sleep(600);
@@ -500,7 +512,7 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
     let usedSurname = false;
     let usedEasyApply = false;
     for (let step = 0; step < 4; step++) {
-      const state = await waitForState(page, now, sleep, failedResponses, TRANSITION_MS, () => serviceError);
+      const state = await waitForState(page, now, sleep, failedResponses, TRANSITION_MS, () => serviceError, !usedOtp);
       currentStep = `state_detected=${state}`; log(`[LOGIN] ${currentStep}`);
       if (state === 'section') return page;
       if (state === 'otp' && !usedOtp) {
@@ -516,11 +528,16 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
         await fillOtp(page, code);
         currentStep = 'otp_verified'; log(`[LOGIN] ${currentStep}`);
         await sleep(500);
-        await humanClick(page, page.getByRole('button', { name: /verify|confirm/i }), { timeout: STEP_MS });
+        const verifyBtn = page.getByRole('button', { name: /verify|confirm/i }).first();
+        await verifyBtn.waitFor({ state: 'visible', timeout: STEP_MS });
+        const enableDeadline = now() + STEP_MS;
+        while (now() <= enableDeadline && !await verifyBtn.isEnabled().catch(() => true)) {
+          await sleep(100);
+        }
+        await humanClick(page, verifyBtn, { timeout: STEP_MS });
         await sleep(500);
         await page.getByRole('textbox', { name: /digit [1-6] of six|verification code digit/i }).first()
           .or(page.getByRole('button', { name: /send new code|resend code/i }).first())
-          .or(page.getByRole('heading', { name: /verify it'?s you|enter (your )?verification code|verify your email/i }))
           .first()
           .waitFor({ state: 'hidden', timeout: TRANSITION_MS })
           .catch(() => { throw new Error('otp_rejected'); });
@@ -552,7 +569,8 @@ export async function loginPhase({ page, url, email, senderDomain = '', surname,
     }
     throw new Error('unexpected_state');
   } catch (error) {
-    const reason = error instanceof Error ? error.message.split(/[:\s]/)[0] : 'login_failed';
+    const token = error instanceof Error ? error.message.split(/[:\s]/)[0] : '';
+    const reason = /^[a-z_]+$/.test(token || '') ? token : 'login_failed';
     log(`[LOGIN] failed step=${currentStep} reason=${reason} url=${safeUrlTag(page.url())}`);
     throw error;
   } finally {

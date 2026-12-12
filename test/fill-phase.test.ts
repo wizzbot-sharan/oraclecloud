@@ -79,7 +79,9 @@ describe('synthetic dry-run fill', () => {
       <div id="license-form" role="dialog" hidden><div class="profile-item-content"><div class="input-row"><label for="cert">License or Certificate</label><input id="cert" name="cert" type="text" required></div></div><button class="cancel-btn" onclick="this.parentElement.hidden=true;document.getElementById('cert').outerHTML='<select id=cert name=cert required></select>'">Cancel</button><button class="save-btn">Add</button></div>
       <button>Submit Application</button></main>`);
     const licenseGroup = { key: 's1:r1', entityName: 'License', triggerButtonText: 'Add License/Certificate', containerType: 'profile-item-form', context: { sectionTitle: 'Application', heading: 'Licenses' }, subFields: [{ ...reviewedField('s1:r1:f1', 'License or Certificate', '', 'oldCert'), context: { sectionTitle: 'Application', heading: '', parentKey: 's1:r1' } }] };
-    await expect(dryRunFillCurrentSection(page, section([reviewedField('s1:f1', 'First Name', 'Application', 'oldFirst')], [licenseGroup]), [{ questionKey: 's1:f1', value: 'Test' }, { questionKey: 's1:r1:f1', entryKey: 'one', value: 'Synthetic credential' }])).rejects.toThrow('fill_repeater_changed');
+    let capturedOpen = false;
+    await expect(dryRunFillCurrentSection(page, section([reviewedField('s1:f1', 'First Name', 'Application', 'oldFirst')], [licenseGroup]), [{ questionKey: 's1:f1', value: 'Test' }, { questionKey: 's1:r1:f1', entryKey: 'one', value: 'Synthetic credential' }], { captureFailure: async () => { capturedOpen = await page.locator('#license-form').isVisible(); return '00000000-0000-4000-8000-000000000000.png'; } })).rejects.toThrow('fill_repeater_changed');
+    expect(capturedOpen).toBe(true);
     expect(await page.locator('#first').inputValue()).toBe('');
   });
 

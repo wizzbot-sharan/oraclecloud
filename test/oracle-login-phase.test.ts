@@ -1,7 +1,7 @@
 // Status: DRAFT
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser } from 'playwright';
-import { clickManualApply, clickNext, dismissCookieBanner, extractSixDigitCode, findEmailField, isApplicationSection, isEasyApplyPage, loginPhase, selectNewOtpMessage, otpLayout, isEmailPage } from '../src/oracle/login-phase.mjs';
+import { checkAlreadyApplied, clickManualApply, clickNext, dismissCookieBanner, extractSixDigitCode, findEmailField, isApplicationSection, isEasyApplyPage, loginPhase, pollCode, selectNewOtpMessage, otpLayout, isEmailPage } from '../src/oracle/login-phase.mjs';
 
 const requestedAt = 1_800_000_000_000;
 const mailbox = 'scanner@example.test';
@@ -23,6 +23,18 @@ describe('login service errors', () => {
 });
 
 describe('OTP message selection', () => {
+  it.each(['inbox', 'message'])('tags an HTTP failure while polling %s', async failingOperation => {
+    let clock = 1000;
+    const fetchImpl = async (input: string | URL) => {
+      if (failingOperation === 'inbox' || String(input).includes('/message')) return new Response('private body', { status: 502 });
+      return new Response(JSON.stringify({ accountId: 'a', messages: [{ ...base, messageId: 'new', from: 'jobs@employer.test', receivedTime: '2000' }] }), { status: 200 });
+    };
+    let caught: unknown;
+    try { await pollCode(mailbox, 'employer.test', new Set(), 1000, fetchImpl as typeof fetch, () => clock, async ms => { clock += ms; }); }
+    catch (error) { caught = error; }
+    expect(caught).toMatchObject({ message: 'mail_api_error', failureSite: `login.mail_poll_${failingOperation}`, httpStatus: 502 });
+    expect(JSON.stringify(caught)).not.toContain('private body');
+  });
   it('ignores unrelated mail that arrives between polls', () => {
     const messages = [
       { ...base, messageId: 'unrelated', from: 'news@elsewhere.test', receivedTime: String(requestedAt + 1000) },
@@ -107,6 +119,27 @@ describe('email field locator', () => {
 
   beforeAll(async () => {
     browser = await chromium.launch();
+  });
+
+  it.each(['/apply/section/1', '/apply/unknown'])('classifies the visible already applied page at %s', async pathname => {
+    const page = await browser.newPage();
+    await page.route('https://already.example.test/**', route => route.fulfill({ contentType: 'text/html', body: '<main>You already applied for this job.</main>' }));
+    await page.goto(`https://already.example.test${pathname}`);
+    await expect(checkAlreadyApplied(page)).rejects.toThrow('already_applied');
+    await page.close();
+  });
+
+  it('tags a baseline mailbox HTTP failure without storing the mailbox response', async () => {
+    const page = await browser.newPage();
+    const url = 'https://mail-failure.example.test/job/1/apply/email';
+    await page.route('https://mail-failure.example.test/**', route => route.fulfill({ contentType: 'text/html', body: '<main><label for="primary-email-0">Email Address</label><input id="primary-email-0" name="primary-email" type="email"><button>Next</button></main>' }));
+    const fetchImpl = async () => new Response('private response body', { status: 503 });
+    let caught: unknown;
+    try { await loginPhase({ page, url, email: 'synthetic@example.test', fetchImpl: fetchImpl as typeof fetch, sleep: async () => {}, log: () => {} }); }
+    catch (error) { caught = error; }
+    expect(caught).toMatchObject({ message: 'mail_api_error', failureSite: 'login.mail_baseline_inbox', httpStatus: 503 });
+    expect(JSON.stringify(caught)).not.toContain('private response body');
+    await page.close();
   });
 
   afterAll(async () => {
@@ -669,6 +702,71 @@ describe('email field locator', () => {
     };
 
     await expect(loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, now, sleep })).rejects.toThrow('ambiguous_mail');
+    await page.close();
+  }, 15000);
+
+  it('waits through post-Verify loading state even when "Confirm Your Identity" heading stays visible', async () => {
+    const page = await browser.newPage();
+    const baseUrl = 'https://slow-verify.example.test/hcmUI/CandidateExperience/en/sites/CX_1/job/15';
+    await page.route('https://slow-verify.example.test/**', async route => {
+      const reqUrl = route.request().url();
+      if (reqUrl.endsWith('/apply/section/1')) {
+        await route.fulfill({ contentType: 'text/html', body: '<main><div class="apply-flow-section"><h2>Personal Info</h2></div></main>' });
+      } else if (reqUrl.endsWith('/apply/email')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `
+            <main>
+              <label for="primary-email-0">Email Address</label>
+              <input id="primary-email-0" name="primary-email" type="email">
+              <button type="button" onclick="
+                document.querySelector('main').innerHTML = \`
+                  <h1>Confirm Your Identity</h1>
+                  <input aria-label='Enter verification code digit 1 of six.'>
+                  <input aria-label='Enter verification code digit 2 of six.'>
+                  <input aria-label='Enter verification code digit 3 of six.'>
+                  <input aria-label='Enter verification code digit 4 of six.'>
+                  <input aria-label='Enter verification code digit 5 of six.'>
+                  <input aria-label='Enter verification code digit 6 of six.'>
+                  <button type='button' id='verify-btn'>Verify</button>
+                \`;
+                document.getElementById('verify-btn').addEventListener('click', () => {
+                  document.querySelector('main').innerHTML = '<h1>Confirm Your Identity</h1><div role=progressbar></div>';
+                  setTimeout(() => { location.href = '${baseUrl}/apply/section/1'; }, 700);
+                });
+              ">Next</button>
+            </main>
+          `,
+        });
+      } else {
+        await route.fulfill({ contentType: 'text/html', body: `<main><button type="button" onclick="location.href='${baseUrl}/apply/email'">Apply</button></main>` });
+      }
+    });
+
+    let clockMs = 1_800_000_000_000;
+    const now = () => clockMs;
+    const sleep = async (ms: number) => {
+      clockMs += ms;
+      await new Promise(resolve => setTimeout(resolve, Math.min(ms, 50)));
+    };
+    let pollIdx = 0;
+    const mockFetch = async (input: string | URL) => {
+      const urlStr = String(input);
+      if (urlStr.includes('/inbox')) {
+        pollIdx += 1;
+        if (pollIdx === 1) return new Response(JSON.stringify({ accountId: 'a', messages: [] }), { status: 200 });
+        return new Response(JSON.stringify({
+          accountId: 'a',
+          messages: [
+            { accountId: 'a', folderId: 'f', messageId: 'm-slow', from: 'noreply@oracle.com', to: '<test@example.test>', subject: 'Verification Code', receivedTime: String(clockMs) },
+          ],
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ message: { textContent: 'Your verification code is 654321' } }), { status: 200 });
+    };
+
+    await loginPhase({ page, url: baseUrl, email: 'test@example.test', fetchImpl: mockFetch as typeof fetch, now, sleep });
+    expect(page.url()).toContain('/apply/section/1');
     await page.close();
   }, 15000);
 });

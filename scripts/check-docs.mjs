@@ -26,7 +26,7 @@ export function documentErrors(path) {
   if (name === 'STATE.md') {
     if (first !== 'New chat? Read this file, then docs/INTERVIEW_LOG.md, then resume the current stage. Do not re-ask confirmed decisions.' || lines[1] !== 'Status: DRAFT') errors.push('STATE.md pointer/status missing');
     if (lines.length > 60) errors.push('STATE.md exceeds 60 lines');
-  } else if (name.startsWith('skills/')) {
+  } else if (name.startsWith('skills/') || /^\.agents\/skills\/[^/]+\/SKILL\.md$/.test(name)) {
     if (first !== '---' || lines[1] !== 'Status: DRAFT') errors.push('skill frontmatter/status missing');
     if (lines.length > 80) errors.push('skill exceeds 80 lines');
   } else if (first !== 'Status: DRAFT') {

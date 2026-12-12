@@ -139,6 +139,10 @@ describe('fill-db', () => {
     expect(items.map(i => i.jobKey)).toEqual(['job_410', 'job_412']);
     const [sql] = mockDb.query.mock.calls[0] as [string];
     expect(sql).toContain("ra.status IN ('ready', 'filled', 'blocked')");
+    expect(sql).toContain('LEFT JOIN LATERAL');
+    expect(sql).toContain('LOWER(fri.applywizz_id) = LOWER(ra.applywizz_id)');
+    expect(sql).toContain('ORDER BY fri.finished_at DESC NULLS LAST, fri.id DESC LIMIT 1');
+    expect(sql).toContain("latest_fill.error_code IS DISTINCT FROM 'already_applied'");
   });
 
   it('updates resolved_answers status and records fill_runs / fill_run_items', async () => {

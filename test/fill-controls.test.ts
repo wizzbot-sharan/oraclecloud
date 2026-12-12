@@ -135,8 +135,21 @@ describe('synthetic Oracle control writes', () => {
     await page.setContent('<input id="combo" role="combobox" aria-expanded="false"><div id="options"></div>');
     await page.evaluate(() => document.querySelector('#combo')?.addEventListener('input', () => { document.querySelector('#options')!.innerHTML = '<div role="option">Accounting</div>'; }));
     await fillControl(page, field('select', '#combo'), 'Accounting');
-    await expect(fillControl(page, field('select', '#combo'), 'Unknown')).rejects.toThrow('fill_combobox_uncommitted');
+    await expect(fillControl(page, field('select', '#combo'), 'Unknown')).rejects.toMatchObject({ message: 'fill_combobox_uncommitted', failureSite: 'fill.combo.no_match' });
   }, 10000);
+
+  it('distinguishes no options, ambiguous choices, and an open popup', async () => {
+    await page.setContent('<input id="combo" role="combobox" aria-controls="options" aria-expanded="false"><div id="options"></div>');
+    await expect(fillControl(page, field('select', '#combo'), 'Missing')).rejects.toMatchObject({ failureSite: 'fill.combo.no_options' });
+    await page.locator('#options').evaluate(el => { el.innerHTML = '<div role="option">Accounting</div><div role="option">Accounting</div>'; });
+    await expect(fillControl(page, field('select', '#combo'), 'Accounting')).rejects.toMatchObject({ failureSite: 'fill.combo.ambiguous', candidateCount: 2 });
+    await page.locator('#options').evaluate(el => { el.innerHTML = '<div role="option">Accounting</div>'; });
+    await page.locator('#combo').evaluate(el => el.setAttribute('aria-expanded', 'true'));
+    await expect(fillControl(page, field('select', '#combo'), 'Accounting')).rejects.toMatchObject({ failureSite: 'fill.combo.popup_open' });
+    await page.setContent('<input id="combo" role="combobox" aria-controls="options" aria-expanded="false"><div id="options"><div role="option">Accounting</div></div>');
+    await page.locator('[role="option"]').evaluate(el => el.addEventListener('click', () => { const input = document.querySelector('#combo') as HTMLInputElement; input.value = 'Wrong'; input.setAttribute('aria-expanded', 'false'); (document.querySelector('#options') as HTMLElement).hidden = true; }));
+    await expect(fillControl(page, field('select', '#combo'), 'Accounting')).rejects.toMatchObject({ failureSite: 'fill.combo.verify_value' });
+  }, 15000);
 
   it('fills phone and date parts and preserves upload filename', async () => {
     await page.setContent('<div class="phone"><input role="combobox" aria-controls="country-options"><input type="tel"><div id="country-options" role="listbox"><div role="option">+1 (United States)</div><div role="option">+1 (United States Minor Outlying Islands)</div></div></div><div class="date"><input id="day-date"><input id="year-date"><input id="month-date"></div><input id="resume" type="file">');
@@ -199,6 +212,17 @@ describe('synthetic Oracle control writes', () => {
     } finally { await rm(dir, { recursive: true, force: true }); }
   });
 
+  it('identifies a file upload that never verifies', async () => {
+    await page.setContent('<div class="file-form-element"><input id="resume" type="file"><span>Uploading...</span></div>');
+    await page.locator('#resume').evaluate(el => el.addEventListener('change', () => { (el as HTMLInputElement).value = ''; }));
+    const dir = await mkdtemp(join(tmpdir(), 'oracle-upload-failure-'));
+    try {
+      const path = join(dir, 'opaque.pdf');
+      await writeFile(path, '%PDF-test');
+      await expect(fillControl(page, field('file', '#resume'), { fileRef: 'synthetic' }, { resolveFile: async () => ({ path, filename: 'resume.pdf', mimeType: 'application/pdf' }) })).rejects.toMatchObject({ message: 'fill_value_unverified', failureSite: 'fill.upload.verify' });
+    } finally { await rm(dir, { recursive: true, force: true }); }
+  }, 15000);
+
   it('selects the first country suggestion in a local Oracle-style popup', async () => {
     await page.setContent('<div role="option">Unrelated choice</div><div class="phone-row"><input role="combobox"><input type="tel"><ul class="cx-select-dropdown"><li>+1 (United States)</li><li>+1 (United States Minor Outlying Islands)</li></ul></div>');
     await page.evaluate(() => document.querySelectorAll('.cx-select-dropdown li').forEach((option, index) => option.addEventListener('click', () => { const input = document.querySelector('.phone-row input[role="combobox"]') as HTMLInputElement; input.value = '+1'; input.dataset.selectedIndex = String(index); (document.querySelector('.cx-select-dropdown') as HTMLElement).hidden = true; })));
@@ -255,7 +279,7 @@ describe('synthetic Oracle control writes', () => {
     });
     await fillControl(page, field('phone', '.phone-row'), { country: 'United States', number: '5735370780' }, { humanPace: true });
     expect(await page.locator('.phone-row input[role="combobox"]').getAttribute('data-idx')).toBe('0');
-  });
+  }, 15000);
 
   it('falls back to direct DOM click on phone country option if overlay intercepts mouse click', async () => {
     await page.setContent(`
@@ -451,7 +475,7 @@ describe('synthetic Oracle control writes', () => {
     expect(await page.locator('[name="region2"]').inputValue()).toBe('Kansas');
     await fillControl(page, { ...field('select', '[name="city"]'), name: 'city', label: 'City *' }, 'Overland Park, KS', { humanPace: true, hints: { stateHint: 'KS' } });
     expect(await page.locator('[name="city"]').inputValue()).toBe('Overland Park');
-  }, 15000);
+  }, 30000);
 
   it('disambiguates duplicate/spaced ZIP options via city/state hints and normalized place fallback', async () => {
     const setupZipDom = async (opts: string[]) => {

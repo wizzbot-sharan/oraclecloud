@@ -139,7 +139,13 @@ export async function getFillJobsByRange(dbClient, rangeStr) {
     JOIN public.form_templates ft ON ft.job_key = ra.job_key
     JOIN public.jobs j ON j.job_key = ra.job_key
     JOIN public.client_onboarding_details cod ON LOWER(cod.applywizz_id) = LOWER(ra.applywizz_id)
+    LEFT JOIN LATERAL (
+      SELECT fri.error_code FROM public.fill_run_items fri
+      WHERE fri.job_key = ra.job_key AND LOWER(fri.applywizz_id) = LOWER(ra.applywizz_id)
+      ORDER BY fri.finished_at DESC NULLS LAST, fri.id DESC LIMIT 1
+    ) latest_fill ON true
     WHERE ra.status IN ('ready', 'filled', 'blocked')
+      AND latest_fill.error_code IS DISTINCT FROM 'already_applied'
       AND jsonb_array_length(COALESCE(ra.unresolved_questions, '[]'::jsonb)) = 0
       AND ra.job_key ~ '^job_[0-9]+$'
       AND substring(ra.job_key FROM 5)::INTEGER BETWEEN $1 AND $2

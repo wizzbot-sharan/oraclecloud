@@ -1,0 +1,28 @@
+{
+  "_status": "DRAFT",
+  "schemaVersion": 2,
+  "url": "https://example.test/job/verification-001/apply",
+  "pageTitle": "Synthetic verification form",
+  "scannedAt": "2026-12-10T00:00:00.000Z",
+  "topology": "single-page",
+  "sections": [
+    {
+      "key": "verification-section",
+      "sectionTitle": "Profile",
+      "fields": [
+        {
+          "key": "verify:first-name",
+          "label": "First Name",
+          "type": "text",
+          "required": true,
+          "context": {
+            "sectionTitle": "Profile",
+            "heading": "Identity"
+          }
+        }
+      ],
+      "conditionalBranches": [],
+      "repeatableGroups": []
+    }
+  ]
+}

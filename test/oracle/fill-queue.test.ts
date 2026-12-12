@@ -197,8 +197,9 @@ describe('fill-queue', () => {
     const summary = await runFillQueue({
       items,
       workersCount: 1,
-      fillItemFn: async (item, _workerIdx, signal) => {
+      fillItemFn: async (item, _workerIdx, signal, recordCheckpoint) => {
         if (item.jobKey === 'job_1') {
+          recordCheckpoint?.({ failureSite: 'fill.repeater.write', sectionKey: 's1', questionKey: 's1:f1' });
           signal?.addEventListener('abort', () => { hungAborted = true; }, { once: true });
           await new Promise(() => {});
         }
@@ -219,8 +220,39 @@ describe('fill-queue', () => {
 
     expect(hungAborted).toBe(true);
     expect(summary.timedOutCount).toBe(1);
+    expect(summary.results.find(result => result.jobKey === 'job_1')?.diagnostic).toMatchObject({ failureSite: 'queue.item_timeout', lastActionSite: 'fill.repeater.write', sectionKey: 's1', questionKey: 's1:f1', captureStatus: 'unavailable' });
     expect(summary.succeededCount).toBe(1);
     expect(summary.cancelledCount).toBe(1);
+  });
+
+  it('keeps timeout checkpoints separate across workers', async () => {
+    const clock = createVirtualClock();
+    const summary = await runFillQueue({
+      items: [makeItem('job_1', 'AWL-A', 't1.example'), makeItem('job_2', 'AWL-B', 't2.example')],
+      workersCount: 2,
+      fillItemFn: async (item, _worker, _signal, recordCheckpoint) => {
+        recordCheckpoint?.({ failureSite: 'fill.repeater.write', questionKey: item.jobKey === 'job_1' ? 's1:f1' : 's2:f2', captureRef: item.jobKey === 'job_1' ? '00000000-0000-4000-8000-000000000000.png' : null });
+        await new Promise(() => {});
+        return { status: 'blocked' };
+      },
+      options: { staggerMs: 0, workerCooldownMs: 0, clientCooldownMs: 0, tenantBufferMs: 0, jobTimeoutMs: 1000, now: clock.now, sleep: clock.sleep },
+    });
+    expect(summary.timedOutCount).toBe(2);
+    expect(summary.results.map(result => result.diagnostic?.questionKey).sort()).toEqual(['s1:f1', 's2:f2']);
+    expect(summary.results.find(result => result.jobKey === 'job_1')?.diagnostic).toMatchObject({ captureStatus: 'last_completed', captureRef: '00000000-0000-4000-8000-000000000000.png' });
+    expect(summary.results.find(result => result.jobKey === 'job_2')?.diagnostic).toMatchObject({ captureStatus: 'unavailable' });
+    expect(summary.results.find(result => result.jobKey === 'job_2')?.diagnostic).not.toHaveProperty('captureRef');
+  });
+
+  it('does not expose raw browser errors in persisted queue results', async () => {
+    const summary = await runFillQueue({
+      items: [makeItem('job_1', 'AWL-A', 't1.example')],
+      workersCount: 1,
+      fillItemFn: async () => { throw new Error('locator.fill: Private answer person@example.test'); },
+      options: { staggerMs: 0, workerCooldownMs: 0, clientCooldownMs: 0, tenantBufferMs: 0, jobTimeoutMs: 1000, sleep: async () => { await new Promise(() => {}); } },
+    });
+    expect(summary.results[0]).toMatchObject({ errorCode: 'fill_failed', errorMessage: 'fill_failed', diagnostic: { failureSite: 'fill.unknown' } });
+    expect(JSON.stringify(summary.results[0])).not.toMatch(/Private answer|person@example.test|locator\.fill/);
   });
 
   it('aborts the active fill signal when the queue receives Ctrl-C', async () => {

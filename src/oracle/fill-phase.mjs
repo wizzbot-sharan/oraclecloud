@@ -289,7 +289,7 @@ function addressCascadeRank(field) {
  * @param {import('playwright').Page} page
  * @param {any} reviewedSection
  * @param {{questionKey:string,value:any,entryKey?:string}[]} approvedAnswers
- * @param {{resolveFile?:(ref:string)=>Promise<any>,cascadeWaitMs?:number,humanPace?:boolean}} [options]
+ * @param {{resolveFile?:(ref:string)=>Promise<any>,cascadeWaitMs?:number,humanPace?:boolean,captureFailure?:()=>Promise<string>,recordCheckpoint?:(value:any)=>void}} [options]
  */
 export async function dryRunFillCurrentSection(page, reviewedSection, approvedAnswers, options = {}) {
   const humanPace = Boolean(options.humanPace);
@@ -327,12 +327,13 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
   if (blockers.length) {
     const firstBlocker = blockers[0];
     const missingField = baseReviewed.find((/** @type {any} */ f) => f.key === firstBlocker?.reviewedKey);
-    console.error(`[MATCH BLOCKED] Code: ${firstBlocker?.code}, Key: ${firstBlocker?.reviewedKey}, Field: "${missingField?.label}" (${missingField?.type})`);
+    console.error(`[MATCH BLOCKED] Code: ${firstBlocker?.code}, Key: ${firstBlocker?.reviewedKey}, Type: ${missingField?.type}`);
     const err = /** @type {any} */ (new Error(`fill_match_${firstBlocker?.code}`));
     err.failure = {
       questionKey: firstBlocker?.reviewedKey || reviewedSection.key,
       controlType: missingField?.type || 'section',
       stage: 'match',
+      failureSite: 'fill.match.saved_to_live',
       completedKeys: []
     };
     throw err;
@@ -443,14 +444,21 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
   }
   /** @param {unknown} error @param {{questionKey:string}} answer @param {string} controlType */
   const safeWriteError = (error, answer, controlType) => {
-    if (error && typeof error === 'object' && 'failure' in error) return error;
+    if (error && typeof error === 'object' && 'failure' in error) {
+      const existing = /** @type {any} */ (error);
+      if (existing.captureRef) existing.failure.captureRef = existing.captureRef;
+      if (existing.failureSite) existing.failure.failureSite = existing.failureSite;
+      return error;
+    }
     const raw = error instanceof Error ? error.message : '';
     const code = /TimeoutError|Timeout \d+ms exceeded/.test(raw) ? 'fill_actionability' : /^[a-z_]+$/.test(raw) ? raw : 'fill_failed';
     const stage = /locator|ambiguous|missing/.test(code) ? 'locate' : code === 'fill_value_unverified' ? 'verify' : 'write';
-    return Object.assign(new Error(code), { failure: { questionKey: answer.questionKey, controlType, stage, completedKeys: [...filledKeys] } });
+    const detail = /** @type {any} */ (error);
+    return Object.assign(new Error(code), { failure: { questionKey: answer.questionKey, controlType, stage, completedKeys: [...filledKeys], failureSite: detail?.failureSite || (controlType === 'repeater' ? 'fill.repeater.write' : 'fill.unknown'), captureRef: detail?.captureRef || null, optionCount: detail?.optionCount, candidateCount: detail?.candidateCount, popupExpanded: detail?.popupExpanded } });
   };
   /** @param {any} field @param {{questionKey:string,value:any}} answer @param {{resolveFile?:(ref:string)=>Promise<any>,scope?:import('playwright').Locator,humanPace?:boolean,hints?:{cityHint?:string,stateHint?:string}}} writeOptions */
   const writeAnswer = async (field, answer, writeOptions = options) => {
+    options.recordCheckpoint?.({ failureSite: 'fill.unknown', sectionKey: reviewedSection.key, questionKey: answer.questionKey });
     try { await fillControl(page, field, answer.value, { ...writeOptions, humanPace }); }
     catch (error) { throw safeWriteError(error, answer, field.type); }
     filledKeys.push(answer.questionKey);
@@ -491,8 +499,9 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
         await opened.scope.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
         if (humanPace) await page.waitForTimeout(500);
       } catch (error) {
+        const captureRef = await options.captureFailure?.().catch(() => null);
         await page.locator('button.cancel-btn:visible').first().click().catch(() => {});
-        throw safeWriteError(error, { questionKey: entry.group.key }, 'repeater');
+        throw safeWriteError(Object.assign(error instanceof Error ? error : new Error('fill_failed'), { captureRef, failureSite: 'fill.repeater.inspect' }), { questionKey: entry.group.key }, 'repeater');
       }
     }
   }
@@ -599,8 +608,9 @@ export async function dryRunFillCurrentSection(page, reviewedSection, approvedAn
       await opened.scope.waitFor({ state: 'hidden', timeout: 15000 });
       await page.waitForTimeout(humanPace ? 500 : 250);
     } catch (error) {
+      const captureRef = await options.captureFailure?.().catch(() => null);
       await page.locator('button.cancel-btn:visible').first().click().catch(() => {});
-      throw safeWriteError(error, { questionKey: entry.group.key }, 'repeater');
+      throw safeWriteError(Object.assign(error instanceof Error ? error : new Error('fill_failed'), { captureRef, failureSite: 'fill.repeater.write' }), { questionKey: entry.group.key }, 'repeater');
     }
   }
   await removeInvalidRepeaterPlaceholders(page);

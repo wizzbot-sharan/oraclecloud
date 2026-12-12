@@ -2,6 +2,7 @@
 /* global setTimeout, clearTimeout, AbortController, AbortSignal */
 import { isTenantBlockError } from './scan-queue.mjs';
 import { safeSubmissionUrl } from './fill-db.mjs';
+import { safeFillDiagnostic } from './fill-diagnostics.mjs';
 
 /**
  * @typedef {import('./fill-db.mjs').FillQueueItem} FillQueueItem
@@ -30,6 +31,7 @@ import { safeSubmissionUrl } from './fill-db.mjs';
  *   submissionUrl?: string | null,
  *   submissionReason?: string | null,
  *   sections?: any[],
+ *   diagnostic?: any,
  *   durationMs: number,
  *   startedAt: Date,
  *   finishedAt: Date,
@@ -93,7 +95,7 @@ function toErrorCode(err) {
  * @param {{
  *   items: FillQueueItem[],
  *   workersCount: number,
- *   fillItemFn: (item: FillQueueItem, workerIndex: number, signal?: AbortSignal) => Promise<{
+ *   fillItemFn: (item: FillQueueItem, workerIndex: number, signal?: AbortSignal, recordCheckpoint?:(value:any)=>void) => Promise<{
  *     status: string,
  *     filledCount?: number,
  *     prefilledCount?: number,
@@ -109,6 +111,7 @@ function toErrorCode(err) {
  *     submissionUrl?: string | null,
  *     submissionReason?: string | null,
  *     sections?: any[],
+ *     diagnostic?: any,
  *   }>,
  *   options?: {
  *     staggerMs?: number,
@@ -329,11 +332,15 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
       const startedMs = now();
       const startedAt = new Date(startedMs);
       let timedOut = false;
+      /** @type {any} */
+      let checkpoint = null;
+      /** @param {any} value */
+      const recordCheckpoint = value => { checkpoint = safeFillDiagnostic({ ...value, code: 'fill_failed' }); };
       const timeoutAc = new AbortController();
 
       try {
         const outcome = await Promise.race([
-          fillItemFn(item, workerIndex, abortSignal ? AbortSignal.any([timeoutAc.signal, abortSignal]) : timeoutAc.signal),
+          fillItemFn(item, workerIndex, abortSignal ? AbortSignal.any([timeoutAc.signal, abortSignal]) : timeoutAc.signal, recordCheckpoint),
           sleep(jobTimeoutMs, timeoutAc.signal).then(() => {
             if (timeoutAc.signal.aborted) return null;
             timedOut = true;
@@ -364,7 +371,8 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
           failingQuestionKey: outcome?.failingQuestionKey ?? null,
           failingStage: outcome?.failingStage ?? null,
           errorCode: outcome?.status === 'cancelled' ? 'aborted' : isSuccess ? null : (outcome?.errorCode ?? outcome?.submissionReason ?? 'fill_blocked'),
-          errorMessage: outcome?.status === 'cancelled' ? 'Fill cancelled' : isSuccess ? null : (outcome?.errorMessage ?? outcome?.submissionReason ?? null),
+          errorMessage: outcome?.status === 'cancelled' ? 'aborted' : isSuccess ? null : (/^[a-z_]+$/.test(outcome?.errorCode || '') ? outcome?.errorCode : 'fill_blocked'),
+          diagnostic: outcome?.diagnostic ? safeFillDiagnostic(outcome.diagnostic) : null,
           reportPath: outcome?.reportPath ?? null,
           capturesDir: outcome?.capturesDir ?? null,
           sections: outcome?.sections ?? [],
@@ -374,10 +382,12 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
         });
       } catch (err) {
         const finishedMs = now();
-        const errMsg = err instanceof Error ? err.message : String(err);
         const cancelled = Boolean(abortSignal?.aborted && !timedOut);
         const status = timedOut ? 'timed_out' : cancelled ? 'cancelled' : 'blocked';
-        const errorCode = timedOut ? 'fill_timeout' : cancelled ? 'aborted' : toErrorCode(err);
+        const rawCode = timedOut ? 'fill_timeout' : cancelled ? 'aborted' : toErrorCode(err);
+        const errorCode = /^[a-z_]+$/.test(rawCode) ? rawCode : 'fill_failed';
+        const last = /** @type {any} */ (checkpoint);
+        const diagnostic = safeFillDiagnostic({ code: errorCode, failureSite: timedOut ? 'queue.item_timeout' : 'fill.unknown', lastActionSite: last?.failureSite, sectionKey: last?.sectionKey, questionKey: last?.questionKey, captureRef: last?.captureRef, captureStatus: last?.captureRef ? 'last_completed' : 'unavailable' });
 
         await recordResult({
           resolvedAnswerId: item.resolvedAnswerId ?? null,
@@ -392,7 +402,8 @@ export async function runFillQueue({ items, workersCount, fillItemFn, options = 
           skippedCount: 0,
           unmappedCount: 0,
           errorCode,
-          errorMessage: cancelled ? 'Fill cancelled' : errMsg.slice(0, 500),
+          errorMessage: errorCode,
+          diagnostic,
           durationMs: finishedMs - startedMs,
           startedAt,
           finishedAt: new Date(finishedMs),

@@ -1,7 +1,7 @@
 // Status: DRAFT
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
-import { runDryRunOnPage, resolveFillIdentity, parseFillCliArgs, prepareFileAnswers, clientStorageStatePath } from '../scripts/oracle-fill-cli.mjs';
+import { runDryRunOnPage, sectionActivityDetails, resolveFillIdentity, parseFillCliArgs, prepareFileAnswers, clientStorageStatePath } from '../scripts/oracle-fill-cli.mjs';
 import { createTestAnswerStore } from '../src/oracle/test-answer-store.mjs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -53,11 +53,23 @@ describe('terminal dry-run traversal', () => {
   it('identifies the failing field without exposing its value or raw browser error', async () => {
     await page.setContent('<main><h2>Identity</h2><label for="first">First Name</label><input id="first" name="first" type="text" required readonly><button>Next</button></main>');
     page.setDefaultTimeout(500);
-    const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => 'capture.png' };
+    const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => '00000000-0000-4000-8000-000000000000.png' };
     const report = await runDryRunOnPage(page, scanMap, { answerSetId: 'dummy', postingKey: 'test|1', answers: [{ questionKey: 's1:f1', value: 'Private answer' }] }, store);
     expect(report).toMatchObject({ status: 'blocked', error: 'fill_actionability', sections: [{ status: 'blocked', failure: { questionKey: 's1:f1', stage: 'write', controlType: 'text' } }] });
     expect(JSON.stringify(report)).not.toContain('Private answer');
     expect(JSON.stringify(report)).not.toContain('locator.fill');
+    expect(report.sections[0]?.diagnostic).toMatchObject({ failureSite: 'fill.unknown', questionKey: 's1:f1', captureRef: '00000000-0000-4000-8000-000000000000.png', captureStatus: 'last_completed' });
+    expect(sectionActivityDetails(report.sections[0])).toMatchObject({ diagnostic: report.sections[0]?.diagnostic, capture: report.sections[0]?.capture });
+  });
+
+  it('blocks an already applied page before writing or starting submission', async () => {
+    await page.setContent('<main><h2>Identity</h2><p>You already applied for this job.</p><input id="first" name="first" type="text"><button>Submit Application</button></main>');
+    const store = { resolveFile: async () => { throw new Error('unused'); }, saveCapture: async () => '00000000-0000-4000-8000-000000000000.png' };
+    let started = false;
+    const report = await runDryRunOnPage(page, scanMap, { answerSetId: 'dummy', postingKey: 'test|1', answers: [{ questionKey: 's1:f1', value: 'Synthetic' }] }, store, { submit: true, onSubmissionStarted: async () => { started = true; return 'attempt'; } });
+    expect(report).toMatchObject({ status: 'blocked', error: 'already_applied', sections: [{ diagnostic: { failureSite: 'login.already_applied', captureStatus: 'at_failure' } }] });
+    expect(started).toBe(false);
+    expect(await page.locator('#first').inputValue()).toBe('');
   });
 
   it('records a safe link-entry failure after a partial write', async () => {

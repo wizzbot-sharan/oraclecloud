@@ -4,7 +4,7 @@ Status: DRAFT
 # Project state
 
 - **Phase/current stage:** Milestone 2 (Multi-client dry-run pipeline), local dashboard, and activity logging on `feat/owner-dashboard-workspace`. Direct `unresolved = 0` eligibility, retry unlock, block-scoped repeatables, Last Name gate fix, 75s OTP resend, 60s queue cooldowns, and dynamic stealth UA/timezone fixes are implemented locally. Blocked on Oracle outbound OTP throttling/suppression for `@applywizard.ai`. Railway is deferred.
-- **Date:** 2026-12-07 (Asia/Kolkata).
+- **Date:** 2026-12-10 (Asia/Kolkata).
 
 ## Done
 
@@ -19,7 +19,7 @@ Status: DRAFT
 - Stage 7 written: [session-handoff](skills/session-handoff/SKILL.md), [plan-before-code](skills/plan-before-code/SKILL.md), ADR-055/056. `project-rules` deferred: [ADR-057](docs/decisions/ADR-057-defer-project-rules-skill.md).
 - Stage 8 local tooling and enforcement written: [tooling](docs/TOOLING.md), [enforcement](docs/ENFORCEMENT.md), [ADR-058](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md). `corepack pnpm verify` passed; 10 negative proofs passed; frozen install passed.
 - Stage 9 builder/reviewer prompts written: [roles](docs/AGENT_ROLES.md), [ADR-059](docs/decisions/ADR-059-parallel-chats-and-review-ownership.md). Parallel builders use separate worktrees after Git setup; the integrator owns shared state.
-- Stage 10 consistency audit written: [foundation audit](docs/FOUNDATION_AUDIT.md). Stale pointers corrected; five remaining gaps recorded. No application code.
+- Stage 10 consistency audit written: [foundation audit](docs/FOUNDATION_AUDIT.md). Stale pointers corrected; five remaining gaps recorded. No application code. [Task 009](tasks/009-verification-skill.md) adds and proves an isolated synthetic saved-form and dummy-answer browser flow; no database or Oracle actions. Evidence remains in the system temporary directory after cleanup.
 - Deep interactive exploration completed across Carrier and American Express: proved active conditional branching (up to 9 revealed fields on "Yes"), ODA work summary dialogs on repeatables, and visibility-scoping traversal.
 - [Security issue register](docs/SECURITY_ISSUES.md) tracks findings; all project documents remain DRAFT, not APPROVED.
 

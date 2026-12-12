@@ -1,3 +1,3 @@
-2026/12/09-14:46:00.744 ff8d7 Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-2/Default/Sync Data/LevelDB/MANIFEST-000001
-2026/12/09-14:46:00.745 ff8d7 Recovering log #3
-2026/12/09-14:46:00.745 ff8d7 Reusing old log /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-2/Default/Sync Data/LevelDB/000003.log 
+2026/12/09-22:12:24.564 137bdb Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-2/Default/Sync Data/LevelDB/MANIFEST-000001
+2026/12/09-22:12:24.564 137bdb Recovering log #3
+2026/12/09-22:12:24.564 137bdb Reusing old log /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-2/Default/Sync Data/LevelDB/000003.log 

@@ -2,6 +2,8 @@ Status: DRAFT
 
 # Task 008: Dashboard workspace and pipeline activity
 
+The owner approved the 2026-12-10 [fill failure diagnostics plan](../docs/superpowers/plans/2026-12-10-fill-failure-diagnostics.md). Local implementation now carries a safe diagnostic into section and target activity events, with the same diagnostic in the private report. Seven focused synthetic suites passed (148 tests) on 2026-12-11. Owner review and unrelated full-project gate failures remain open, as recorded in Task 004.
+
 Owner approved implementation in chat on 2026-12-04. Scope: local dashboard layout with top command buttons and date selection, searchable client sidebar, job tabs, selected scanned form, resolved/unresolved indicators, Save Answers, and per-pair Apply. Apply runs dry fill while `DRY_FILL=true`; with `DRY_FILL=false`, a confirmation launches the existing one-pair submission flow. Add durable, safe stage and failure records for Scan, Resolve, and Fill from dashboard and batch CLI. Railway is deferred.
 
 ## Handoff — 2026-12-04

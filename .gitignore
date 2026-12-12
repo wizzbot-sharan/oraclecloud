@@ -11,4 +11,4 @@ traces/
 videos/
 .DS_Store
 *.csv
-.diagnostics/
+.diagnostics

@@ -326,6 +326,8 @@ async function clickComboOption(page, inputLocator, optionLocator, humanPace) {
 /** Commit a visible combobox choice; text alone is not a selection. */
 /** @param {import('playwright').Page} page @param {import('playwright').Locator} locator @param {string} value @param {boolean} [firstCountrySuggestion] @param {boolean} [humanPace] @param {{cityHint?:string,countyHint?:string,stateHint?:string}} [hints] @param {any} [field] */
 async function commitCombo(page, locator, value, firstCountrySuggestion = false, humanPace = false, hints = {}, field = null) {
+  /** @param {string} site @param {Record<string, number|boolean>} [observations] */
+  const comboError = (site, observations = {}) => Object.assign(new Error('fill_combobox_uncommitted'), { failureSite: site, ...observations });
   const firstToken = (value.split(',')[0] || '').trim();
   const queries = firstCountrySuggestion ? [value] : buildComboQueries(field, value);
   const acceptedLower = new Set(queries.map(q => q.toLowerCase()));
@@ -335,10 +337,12 @@ async function commitCombo(page, locator, value, firstCountrySuggestion = false,
     const popupId = await locator.getAttribute('aria-controls');
     const popup = popupId ? page.locator(`[id=${JSON.stringify(popupId)}]`) : locator.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " phone-row ")][1]');
     const suggestions = popup.locator(COMBO_OPTION_SELECTOR).filter({ visible: true });
-    try { await suggestions.first().waitFor({ state: 'visible', timeout: 5000 }); } catch { throw new Error('fill_combobox_uncommitted'); }
+    try { await suggestions.first().waitFor({ state: 'visible', timeout: 5000 }); } catch { throw comboError('fill.combo.no_options', { optionCount: 0 }); }
     await clickComboOption(page, locator, suggestions.first(), humanPace);
   } else {
     let committed = false;
+    let sawOptions = false;
+    let maxCandidates = 0;
     for (const query of queries) {
       await writeText(locator, query, humanPace);
       const popupId = await locator.getAttribute('aria-controls');
@@ -357,6 +361,7 @@ async function commitCombo(page, locator, value, firstCountrySuggestion = false,
 
       const count = await allOptions.count();
       if (count === 0) continue;
+      sawOptions = true;
 
       const exactMatches = [];
       const candidates = [];
@@ -370,6 +375,7 @@ async function commitCombo(page, locator, value, firstCountrySuggestion = false,
           candidates.push({ opt, lower });
         }
       }
+      maxCandidates = Math.max(maxCandidates, exactMatches.length, candidates.length);
       if (exactMatches.length === 1 && exactMatches[0]) {
         await clickComboOption(page, locator, exactMatches[0], humanPace);
         committed = true;
@@ -384,7 +390,7 @@ async function commitCombo(page, locator, value, firstCountrySuggestion = false,
         }
       }
     }
-    if (!committed) throw new Error('fill_combobox_uncommitted');
+    if (!committed) throw comboError(!sawOptions ? 'fill.combo.no_options' : maxCandidates > 1 ? 'fill.combo.ambiguous' : 'fill.combo.no_match', { candidateCount: maxCandidates });
   }
   const observed = await locator.inputValue();
   const observedLower = observed.trim().toLowerCase();
@@ -392,9 +398,9 @@ async function commitCombo(page, locator, value, firstCountrySuggestion = false,
   const validObserved = firstCountrySuggestion
     ? Boolean(observed)
     : acceptedLower.has(observedLower) || (Boolean(firstToken) && (observedLower === tokenLower || observedLower.startsWith(`${tokenLower},`)));
-  if (!validObserved) throw new Error('fill_combobox_uncommitted');
+  if (!validObserved) throw comboError('fill.combo.verify_value');
   const expanded = await locator.getAttribute('aria-expanded');
-  if (expanded === 'true') throw new Error('fill_combobox_uncommitted');
+  if (expanded === 'true') throw comboError('fill.combo.popup_open', { popupExpanded: true });
 }
 
 /** Click a visible label for a styled zero-size input, then verify its native state.
@@ -821,10 +827,10 @@ export async function fillControl(page, field, value, options = {}) {
           },
           { el: containerHandle, name: file.filename },
           { timeout: 10000 }
-        ).catch(() => { throw new Error('fill_value_unverified'); });
+        ).catch(() => { throw Object.assign(new Error('fill_value_unverified'), { failureSite: 'fill.upload.verify' }); });
         return;
       }
-      throw new Error('fill_value_unverified');
+      throw Object.assign(new Error('fill_value_unverified'), { failureSite: 'fill.upload.verify' });
     }
     default: throw new Error('fill_unsupported_control');
   }

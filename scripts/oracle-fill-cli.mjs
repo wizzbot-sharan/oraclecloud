@@ -7,8 +7,9 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline/promises';
 import { createStealthContext, humanClick, parseProxyUrls, selectProxyForKey } from '../src/oracle/browser-factory.mjs';
-import { loginPhase } from '../src/oracle/login-phase.mjs';
+import { loginPhase, checkAlreadyApplied } from '../src/oracle/login-phase.mjs';
 import { dryRunFillCurrentSection } from '../src/oracle/fill-phase.mjs';
+import { safeFillDiagnostic } from '../src/oracle/fill-diagnostics.mjs';
 import { extractVisibleFields } from '../src/oracle/scan-phase.mjs';
 import { createTestAnswerStore, postingKeyFromUrl } from '../src/oracle/test-answer-store.mjs';
 import { downloadTestFile } from '../src/oracle/test-file-download.mjs';
@@ -102,7 +103,7 @@ export function parseFillCliArgs(args) {
  * @param {any} scanMap
  * @param {any} answerSet
  * @param {{resolveFile:(ref:string)=>Promise<any>,saveCapture:(page:import('playwright').Page)=>Promise<string>}} store
- * @param {{sectionWaitMs?:number,humanPace?:boolean,submit?:boolean,wait?:(ms:number)=>Promise<void>,shouldAbort?:()=>boolean,onSubmissionStarted?:(event:{captureRef:string|null})=>Promise<string>,onSubmissionClicked?:(event:{resultUrl:string},attemptId:string)=>Promise<void>,onSubmissionFinished?:(event:{outcome:'success'|'failed'|'unknown',resultUrl:string,reasonCode:string|null,captureRef:string|null},attemptId:string)=>Promise<void>}} [options]
+ * @param {{sectionWaitMs?:number,humanPace?:boolean,submit?:boolean,wait?:(ms:number)=>Promise<void>,shouldAbort?:()=>boolean,recordCheckpoint?:(value:any)=>void,onSubmissionStarted?:(event:{captureRef:string|null})=>Promise<string>,onSubmissionClicked?:(event:{resultUrl:string},attemptId:string)=>Promise<void>,onSubmissionFinished?:(event:{outcome:'success'|'failed'|'unknown',resultUrl:string,reasonCode:string|null,captureRef:string|null},attemptId:string)=>Promise<void>}} [options]
  */
 export async function runDryRunOnPage(page, scanMap, answerSet, store, options = {}) {
   const sectionWaitMs = options.sectionWaitMs ?? 800;
@@ -110,21 +111,25 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
   /** @type {{answerSetId:string, postingKey:string, status:string, sections:any[], error:string|null, submission?:{outcome:string,clickedAt:string|null,resultUrl:string,reasonCode:string|null,capture:string|null}}} */
   const report = { answerSetId: answerSet.answerSetId, postingKey: answerSet.postingKey, status: 'started', sections: [], error: null };
   for (const [index, section] of scanMap.sections.entries()) {
-    /** @type {{key:string, filledKeys:string[], prefilledKeys:string[], skippedKeys:string[], unmappedLive:string[], capture:string|null, status:string, failure?:{questionKey:string,controlType:string,stage:string,completedKeys:string[]}}} */
+    options.recordCheckpoint?.({ failureSite: 'fill.unknown', sectionKey: section.key });
+    /** @type {{key:string, filledKeys:string[], prefilledKeys:string[], skippedKeys:string[], unmappedLive:string[], capture:string|null, status:string, diagnostic?:any, failure?:{questionKey:string,controlType:string,stage:string,completedKeys:string[]}}} */
     const sectionReport = { key: section.key, filledKeys: [], prefilledKeys: [], skippedKeys: [], unmappedLive: [], capture: null, status: 'started' };
     report.sections.push(sectionReport);
     try {
+      await checkAlreadyApplied(page);
       const answers = answerSet.answers.filter((/** @type {any} */ answer) => [
         ...(section.fields || []),
         ...(section.conditionalBranches || []).flatMap((/** @type {any} */ branch) => branch.revealedFields || []),
         ...(section.repeatableGroups || []).flatMap((/** @type {any} */ group) => group.subFields || []),
       ].some((/** @type {any} */ field) => field.key === answer.questionKey));
-      const result = await dryRunFillCurrentSection(page, section, answers, { resolveFile: ref => store.resolveFile(ref), humanPace });
+      options.recordCheckpoint?.({ failureSite: 'fill.match.saved_to_live', sectionKey: section.key });
+      const result = await dryRunFillCurrentSection(page, section, answers, { resolveFile: ref => store.resolveFile(ref), humanPace, captureFailure: () => store.saveCapture(page), recordCheckpoint: options.recordCheckpoint });
       sectionReport.filledKeys = result.filledKeys;
       sectionReport.prefilledKeys = result.prefilledKeys || [];
       sectionReport.skippedKeys = result.skippedKeys;
       sectionReport.unmappedLive = result.unmappedLive;
       sectionReport.capture = await store.saveCapture(page);
+      options.recordCheckpoint?.({ failureSite: 'fill.unknown', sectionKey: section.key, captureRef: sectionReport.capture });
       const submit = page.getByRole('button', { name: /^submit( application)?$/i }).filter({ visible: true });
       if (await submit.count()) {
         const onSubmissionStarted = options.onSubmissionStarted;
@@ -216,13 +221,15 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
       sectionReport.status = 'blocked';
       if (!sectionReport.capture) sectionReport.capture = await store.saveCapture(page).catch(() => null);
       const code = error instanceof Error ? error.message : 'fill_failed';
-      console.error(`[DRY-RUN BLOCKED] ${section.key}: ${error instanceof Error ? error.message.split('\n')[0] : code}`);
+      console.error(`[DRY-RUN BLOCKED] ${section.key}: ${/^[a-z_]+$/.test(code) ? code : 'fill_failed'}`);
       report.error = /^[a-z_]+$/.test(code) ? code : 'fill_failed';
+      if (report.error === 'already_applied') sectionReport.diagnostic = safeFillDiagnostic({ code: report.error, phase: 'login', failureSite: 'login.already_applied', sectionKey: section.key, captureRef: sectionReport.capture });
       if (error && typeof error === 'object' && 'failure' in error) {
         const failure = error.failure;
         if (failure && typeof failure === 'object' && 'questionKey' in failure && 'controlType' in failure && 'stage' in failure && 'completedKeys' in failure) {
           sectionReport.failure = /** @type {any} */ (failure);
           sectionReport.filledKeys = /** @type {any} */ (failure).completedKeys;
+          sectionReport.diagnostic = safeFillDiagnostic({ code: report.error, phase: 'fill', failureSite: /** @type {any} */ (failure).failureSite || 'fill.unknown', sectionKey: section.key, questionKey: /** @type {any} */ (failure).questionKey, controlType: /** @type {any} */ (failure).controlType, optionCount: /** @type {any} */ (failure).optionCount, candidateCount: /** @type {any} */ (failure).candidateCount, popupExpanded: /** @type {any} */ (failure).popupExpanded, captureRef: /** @type {any} */ (failure).captureRef || sectionReport.capture, captureStatus: /** @type {any} */ (failure).captureRef ? 'at_failure' : 'last_completed' });
         }
       }
       report.status = 'blocked';
@@ -230,6 +237,11 @@ export async function runDryRunOnPage(page, scanMap, answerSet, store, options =
     }
   }
   return report;
+}
+
+/** @param {any} section */
+export function sectionActivityDetails(section) {
+  return { filled: section.filledKeys.length, skipped: section.skippedKeys.length, capture: section.capture, diagnostic: section.diagnostic || null };
 }
 
 /**
@@ -309,7 +321,7 @@ export async function prepareFileAnswers(answers, storeDirectory, fetchImpl) {
  * @param {AbortSignal | undefined} signal
  * @param {{ headed: boolean, store: ReturnType<typeof createTestAnswerStore>, pool: any, runId:string, submit?: boolean, submissionAttemptId?:string }} ctx
  */
-async function fillDbItem(item, workerIndex, signal, ctx) {
+async function fillDbItem(item, workerIndex, signal, ctx, recordCheckpoint = /** @type {(value:any)=>void} */ (() => {})) {
   const tag = `[W${workerIndex + 1}][${item.jobKey}/${item.applywizzId}]`;
   console.log(`${tag} Starting dry-run fill...`);
 
@@ -327,12 +339,14 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
   signal?.addEventListener('abort', onAbort, { once: true });
 
   try {
+    recordCheckpoint({ failureSite: 'login.unknown' });
     await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: 'login', status: 'started' });
     await loginPhase({ page, url: item.jobUrl, email: item.email, surname: item.surname });
     await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: 'login', status: 'completed' });
     await page.waitForURL(/\/apply\/(section\/\d+|email)/, { timeout: 30000 }).catch(() => {});
     await page.locator('.apply-flow-section, form-builder, [data-scroll-spy="apply-flow-blocks"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(20000);
+    await checkAlreadyApplied(page);
 
     const preparedAnswers = await prepareFileAnswers(item.answers, ctx.store.directory);
     const report = await runDryRunOnPage(
@@ -347,6 +361,7 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
       {
         sectionWaitMs: 5000,
         humanPace: true,
+        recordCheckpoint,
         submit: Boolean(ctx.submit),
         shouldAbort: () => Boolean(signal?.aborted),
         onSubmissionStarted: async ({ captureRef }) => {
@@ -370,7 +385,7 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
         },
       }
     );
-    for (const section of report.sections) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: `section:${section.key}`, status: section.status, errorCode: section.failure?.stage, details: { filled: section.filledKeys.length, skipped: section.skippedKeys.length, capture: section.capture } });
+    for (const section of report.sections) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: `section:${section.key}`, status: section.status, errorCode: section.failure?.stage, details: sectionActivityDetails(section) });
     if (report.submission) await appendPipelineEvent(ctx.pool, { runId: ctx.runId, jobKey: item.jobKey, applywizzId: item.applywizzId, stage: 'submission', status: report.status, errorCode: report.submission.reasonCode || undefined, details: { capture: report.submission.capture } });
 
     const reportFile = await ctx.store.saveReport({ ...report, jobKey: item.jobKey, applywizzId: item.applywizzId });
@@ -397,6 +412,7 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
       unmappedCount,
       failingQuestionKey: failedSection?.failure?.questionKey ?? null,
       failingStage: failedSection?.failure?.stage ?? null,
+      diagnostic: failedSection?.diagnostic ?? null,
       errorCode: report.error ?? null,
       errorMessage: report.error ?? null,
       submissionUrl: report.submission?.resultUrl ?? null,
@@ -408,7 +424,9 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
     };
   } catch (err) {
     const capture = await ctx.store.saveCapture(page).catch(() => null);
-    const code = err instanceof Error ? err.message : 'fill_failed';
+    const code = err instanceof Error && /^[a-z_]+$/.test(err.message) ? err.message : 'fill_failed';
+    const failure = /** @type {any} */ (err);
+    const diagnostic = safeFillDiagnostic({ code, phase: 'login', failureSite: code === 'already_applied' ? 'login.already_applied' : failure?.failureSite || 'login.unknown', httpStatus: failure?.httpStatus, captureRef: capture });
     const reportFile = await ctx.store.saveReport({
       answerSetId: item.resolvedAnswerId,
       jobKey: item.jobKey,
@@ -416,6 +434,7 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
       status: 'blocked',
       error: code,
       capture,
+      diagnostic,
     }).catch(() => null);
 
     console.error(`${tag} [FAILED] ${code}${capture ? ` (capture: ${capture})` : ''}`);
@@ -431,6 +450,7 @@ async function fillDbItem(item, workerIndex, signal, ctx) {
       unmappedCount: 0,
       errorCode: cancelled ? 'aborted' : /^[a-z_]+$/.test(code) ? code : 'fill_failed',
       errorMessage: cancelled ? 'Fill cancelled' : code.slice(0, 500),
+      diagnostic,
       reportPath: reportFile ? join(ctx.store.directory, 'reports', reportFile) : null,
       capturesDir: join(ctx.store.directory, 'captures'),
       sections: [],
@@ -554,7 +574,7 @@ async function main(args) {
     const summary = await runFillQueue({
       items: interleaved,
       workersCount: opts.workers,
-      fillItemFn: (item, workerIdx, signal) => fillDbItem(item, workerIdx, signal, { headed: opts.headed, store, pool, runId, submit: opts.submit }),
+      fillItemFn: (item, workerIdx, signal, recordCheckpoint) => fillDbItem(item, workerIdx, signal, { headed: opts.headed, store, pool, runId, submit: opts.submit }, recordCheckpoint),
       options: {
         staggerMs: 10_000,
         workerCooldownMs: 30_000,
@@ -567,7 +587,11 @@ async function main(args) {
           console.warn(`[TENANT PAUSED] ${tenantHost}: ${reason} (${pausedJobsCount} queued items skipped)`);
         },
         onItemComplete: async (result) => {
-          await appendPipelineEvent(pool, { runId, jobKey: result.jobKey, applywizzId: result.applywizzId, stage: 'target', status: result.status, errorCode: result.errorCode || undefined, details: { durationMs: result.durationMs } });
+          if (result.status === 'timed_out' && !result.reportPath) {
+            const reportFile = await store.saveReport({ jobKey: result.jobKey, applywizzId: result.applywizzId, status: result.status, error: result.errorCode, diagnostic: result.diagnostic }).catch(() => null);
+            if (reportFile) result.reportPath = join(store.directory, 'reports', reportFile);
+          }
+          await appendPipelineEvent(pool, { runId, jobKey: result.jobKey, applywizzId: result.applywizzId, stage: 'target', status: result.status, errorCode: result.errorCode || undefined, details: { durationMs: result.durationMs, diagnostic: result.diagnostic || null } });
           if (fillRunsDbEnabled) {
             await recordFillRunItem(pool, {
               runId,
@@ -585,7 +609,7 @@ async function main(args) {
               failingQuestionKey: result.failingQuestionKey ?? null,
               failingStage: result.failingStage ?? null,
               errorCode: result.errorCode ?? null,
-              errorMessage: result.errorMessage ?? null,
+              errorMessage: result.errorCode ?? null,
               reportPath: result.reportPath ?? null,
               capturesDir: result.capturesDir ?? null,
               submissionOutcome: result.submissionOutcome ?? null,
