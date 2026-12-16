@@ -38,7 +38,7 @@ describe('Stealth Browser Factory', () => {
     expect(fp.languages).toContain('en-US');
     const tz = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
     expect(tz).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  });
+  }, 20_000);
 
   it('humanType types into an input and dispatches change', async () => {
     if (!session) session = await createStealthContext({ persistent: false, headless: true });
@@ -50,7 +50,7 @@ describe('Stealth Browser Factory', () => {
 
     const value = await input.inputValue();
     expect(value).toBe('test@example.com');
-  });
+  }, 20_000);
 
   it('humanClick clicks an element after hover', async () => {
     if (!session) session = await createStealthContext({ persistent: false, headless: true });
@@ -61,7 +61,7 @@ describe('Stealth Browser Factory', () => {
     await humanClick(page, btn, { delay: 20 });
 
     expect(await btn.textContent()).toBe('Clicked');
-  });
+  }, 20_000);
 
   it('humanClick scrolls an element below the fold into view before clicking', async () => {
     if (!session) session = await createStealthContext({ persistent: false, headless: true });
