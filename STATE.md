@@ -3,8 +3,8 @@ Status: DRAFT
 
 # Project state
 
-- **Phase/current stage:** Milestone 2 (Multi-client dry-run pipeline), local dashboard, and activity logging on `feat/owner-dashboard-workspace`. Direct `unresolved = 0` eligibility, retry unlock, block-scoped repeatables, Last Name gate fix, 75s OTP resend, 60s queue cooldowns, and dynamic stealth UA/timezone fixes are implemented locally. Blocked on Oracle outbound OTP throttling/suppression for `@applywizard.ai`. Railway is deferred.
-- **Date:** 2026-12-10 (Asia/Kolkata).
+- **Phase/current stage:** Milestone 2 (Multi-client dry-run pipeline), local dashboard, and activity logging on `main`. Viewer command feedback and database health checks are repaired locally. Blocked on Oracle outbound OTP throttling/suppression for `@applywizard.ai`. Railway is deferred pending the next approved stage.
+- **Date:** 2026-12-16 (Asia/Kolkata).
 
 ## Done
 
@@ -13,8 +13,7 @@ Status: DRAFT
 - Stage 3 answer resolution confirmed: [answer policy](docs/ANSWER_RESOLUTION.md), ADR-025–033.
 - Stage 4 security/compliance confirmed: [security](docs/SECURITY.md), [compliance](docs/COMPLIANCE.md), ADR-034–042.
 - Stage 5 workflow confirmed: [workflow](docs/WORKFLOW.md), [testing](docs/TESTING.md), [environments](docs/ENVIRONMENTS.md), [deployment](docs/DEPLOYMENT.md), [runbook](docs/RUNBOOK.md), [roadmap](docs/ROADMAP.md), ADR-043–052.
-- Plan amendment recorded: [ADR-024](docs/decisions/ADR-024-enforcement-design-and-state-handoff.md), [enforcement candidates](docs/ENFORCEMENT.md), [interview log](docs/INTERVIEW_LOG.md).
-- Compressed plan amendment recorded: [ADR-053](docs/decisions/ADR-053-compress-foundation-stages-for-walking-skeleton.md); deferred skills in [backlog](docs/BACKLOG.md).
+- Plan amendments recorded: [ADR-024](docs/decisions/ADR-024-enforcement-design-and-state-handoff.md) ([enforcement candidates](docs/ENFORCEMENT.md), [interview log](docs/INTERVIEW_LOG.md)) and [ADR-053](docs/decisions/ADR-053-compress-foundation-stages-for-walking-skeleton.md) (deferred skills in [backlog](docs/BACKLOG.md)).
 - Stage 6 agent protocol confirmed: [AGENTS.md](AGENTS.md), [task template](tasks/_TEMPLATE.md), [PR template](.github/PULL_REQUEST_TEMPLATE.md), [ADR-054](docs/decisions/ADR-054-agent-approval-and-session-protocol.md). `CLAUDE.md` was removed at the owner's request.
 - Stage 7 written: [session-handoff](skills/session-handoff/SKILL.md), [plan-before-code](skills/plan-before-code/SKILL.md), ADR-055/056. `project-rules` deferred: [ADR-057](docs/decisions/ADR-057-defer-project-rules-skill.md).
 - Stage 8 local tooling and enforcement written: [tooling](docs/TOOLING.md), [enforcement](docs/ENFORCEMENT.md), [ADR-058](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md). `corepack pnpm verify` passed; 10 negative proofs passed; frozen install passed.
@@ -22,6 +21,7 @@ Status: DRAFT
 - Stage 10 consistency audit written: [foundation audit](docs/FOUNDATION_AUDIT.md). Stale pointers corrected; five remaining gaps recorded. No application code. [Task 009](tasks/009-verification-skill.md) adds and proves an isolated synthetic saved-form and dummy-answer browser flow; no database or Oracle actions. Evidence remains in the system temporary directory after cleanup.
 - Deep interactive exploration completed across Carrier and American Express: proved active conditional branching (up to 9 revealed fields on "Yes"), ODA work summary dialogs on repeatables, and visibility-scoping traversal.
 - [Security issue register](docs/SECURITY_ISSUES.md) tracks findings; all project documents remain DRAFT, not APPROVED.
+- [Task 008 viewer command follow-up](tasks/008-dashboard-activity.md): Safe CLI failure codes, real database health, and refreshed expanded run output implemented. All seven buttons produced previews in an isolated local browser, and an eligible-pair dry-fill preview responded with `DRY_FILL=true`; no command run was started. Focused tests passed `43/43`; full suite passed `346/346` with the model key disabled.
 
 ## In progress
 
@@ -35,7 +35,7 @@ Status: DRAFT
 
 ## Next step
 
-- **Primary external blocker (2026-12-07):** Oracle Recruiting Cloud returns `POST 201 recruitingCEVerificationTokens` (`ChallengeFlag: true`) without a bot block, yet zero Oracle OTPs have reached `@applywizard.ai` (Inbox, Spam, or Zoho Admin Quarantine) since `12:33:35Z` across Playwright and Normal Chrome Incognito. All 31 `unresolved = 0` pairs use `@applywizard.ai`. Next: wait out cooldown / add non-client Zoho domain (`docs/BACKLOG.md` anti-throttling items) and test `job_436` + viewer review (`DRY_FILL=true`). Railway remains deferred.
+- **Next action:** Owner reviews the updated local viewer with `DRY_FILL=true`, then approves an exact Railway preparation stage covering dashboard access, browser runtime, durable command execution, and private captures. The Oracle `@applywizard.ai` OTP delivery blocker remains open for live dry fills. Railway CLI access is unauthenticated in this workspace.
 
 ## Open questions and blockers
 
@@ -46,8 +46,7 @@ Status: DRAFT
 ## Recent decisions
 
 - [ADR-044](docs/decisions/ADR-044-one-database-and-test-schema.md); [ADR-045](docs/decisions/ADR-045-manual-phase-triggers-and-apply-queue.md); [ADR-046](docs/decisions/ADR-046-focused-tests-plus-live-oracle-review.md); [ADR-047](docs/decisions/ADR-047-owner-applied-versioned-sql.md); [ADR-058](docs/decisions/ADR-058-minimal-tooling-and-mcp-boundaries.md); [ADR-060](docs/decisions/ADR-060-oracle-login-phase-state-and-pacing.md); [ADR-062](docs/decisions/ADR-062-local-manual-test-fill.md).
-- [ADR-063](docs/decisions/ADR-063-manual-correction-override.md) records manual correction precedence; [ADR-064](docs/decisions/ADR-064-aws-postgres-runtime.md) records AWS PostgreSQL as the current local database provider, with Railway deferred.
-- [ADR-065](docs/decisions/ADR-065-env-gated-single-pair-submission.md) records the environment gate, single-pair approval, and database-backed outcome lifecycle.
+- [ADR-063](docs/decisions/ADR-063-manual-correction-override.md) (manual correction precedence), [ADR-064](docs/decisions/ADR-064-aws-postgres-runtime.md) (AWS PostgreSQL local provider; Railway deferred), and [ADR-065](docs/decisions/ADR-065-env-gated-single-pair-submission.md) (env gate, single-pair approval, outcome lifecycle).
 ## Gotchas
 
 - Never copy real client examples from chat into repo files; use redacted/synthetic examples.

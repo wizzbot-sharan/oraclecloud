@@ -729,4 +729,91 @@ describe('Deterministic Fact Mapper (Tier 1)', () => {
     };
     expect(hasSsnRequirement(scanWithSsn)).toBe(true);
   });
+
+  it('skips unknown/null parent non-exception repeatables, handles multiple entries and choice mismatches, and preserves Experience/Education/Links exceptions', () => {
+    const candidateMulti = aggregateCandidate({
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        certifications: ['AWS Solutions Architect', 'CompTIA Security+'],
+        skills: [
+          { name: 'TypeScript', years: '4' },
+          { name: 'PostgreSQL', years: '5' },
+        ],
+      },
+      clientOnboarding: {
+        ...mockSyntheticCandidateData.clientProfile,
+        ...mockSyntheticCandidateData.clientAdditionalInfo,
+        linkedin_url: 'https://linkedin.com/in/example-candidate',
+      },
+    });
+
+    const scanMap = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [],
+        conditionalBranches: [],
+        repeatableGroups: [
+          {
+            key: 's1:r1', entityName: 'Skill', triggerButtonText: 'Add Skill', parentRequired: null,
+            subFields: [{ key: 's1:r1:f1', label: 'Skill Name *', type: 'text', required: true }],
+          },
+          {
+            key: 's1:r2', entityName: 'Skill', triggerButtonText: 'Add Skill',
+            subFields: [{ key: 's1:r2:f1', label: 'Skill Name *', type: 'text', required: true }],
+          },
+          {
+            key: 's1:r3', entityName: 'Skill', triggerButtonText: 'Add Skill', parentRequired: true,
+            subFields: [
+              { key: 's1:r3:f1', label: 'Skill Name *', type: 'text', required: true },
+              { key: 's1:r3:f2', label: 'Years of Experience *', type: 'text', required: true },
+            ],
+          },
+          {
+            key: 's1:r4', entityName: 'License', triggerButtonText: 'Add License', parentRequired: true,
+            subFields: [
+              { key: 's1:r4:f1', label: 'License or Certificate *', type: 'select', required: true, options: ['AWS Solutions Architect', 'PMP'] },
+            ],
+          },
+          {
+            key: 's1:r5', entityName: 'Experience', triggerButtonText: 'Add Experience', parentRequired: false,
+            subFields: [{ key: 's1:r5:f1', label: 'Employer *', type: 'text', required: true }],
+          },
+          {
+            key: 's1:r6', entityName: 'Education', triggerButtonText: 'Add Education', parentRequired: null,
+            subFields: [{ key: 's1:r6:f1', label: 'School *', type: 'text', required: true }],
+          },
+          {
+            key: 's1:r7', entityName: 'Links', triggerButtonText: 'Add Link', containerType: 'inline-links', parentRequired: null,
+            subFields: [{ key: 's1:r7:f1', label: 'Link URL', type: 'url', required: false }],
+          },
+        ],
+      }],
+    };
+
+    const out = mapDeterministicFacts(scanMap, candidateMulti, location);
+    // Unknown (null) and missing (undefined) parentRequired non-exception groups do not enter resolution
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r1:f1' || a.questionKey === 's1:r2:f1')).toBe(false);
+    expect(out.unresolvedQuestions.some(q => q.key === 's1:r1:f1' || q.key === 's1:r2:f1')).toBe(false);
+    // Required Skill parent creates distinct entries for each explicit skill
+    expect(out.resolvedAnswers.filter(a => a.questionKey === 's1:r3:f1')).toEqual([
+      expect.objectContaining({ entryKey: 'skill-1', entryContext: 'TypeScript', value: 'TypeScript' }),
+      expect.objectContaining({ entryKey: 'skill-2', entryContext: 'PostgreSQL', value: 'PostgreSQL' }),
+    ]);
+    expect(out.resolvedAnswers.filter(a => a.questionKey === 's1:r3:f2')).toEqual([
+      expect.objectContaining({ entryKey: 'skill-1', value: '4' }),
+      expect.objectContaining({ entryKey: 'skill-2', value: '5' }),
+    ]);
+    // Required License parent resolves matching choice (lic-1) and surfaces choice mismatch (lic-2) for review
+    expect(out.resolvedAnswers.filter(a => a.questionKey === 's1:r4:f1')).toEqual([
+      expect.objectContaining({ entryKey: 'lic-1', entryContext: 'AWS Solutions Architect', value: 'AWS Solutions Architect' }),
+    ]);
+    expect(out.unresolvedQuestions).toContainEqual(
+      expect.objectContaining({ key: 's1:r4:f1', entryKey: 'lic-2', entryContext: 'CompTIA Security+' }),
+    );
+    // Experience, Education, and Links exceptions still populate when parentRequired is false or null
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r5:f1')).toBe(true);
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r6:f1')).toBe(true);
+    expect(out.resolvedAnswers.some(a => a.questionKey === 's1:r7:f1')).toBe(true);
+  });
 });

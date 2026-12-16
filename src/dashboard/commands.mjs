@@ -148,7 +148,7 @@ export async function startDashboardRun(db, preview, options = {}) {
   }
   let finished = false;
   const extractSafeErrorCode = () => {
-    const match = stderrTail.match(/\bError:\s*([a-z][a-z0-9_]{2,48})\b/);
+    const match = stderrTail.match(/\b(?:Error|error|failed):[ \t]*(?=[a-z0-9_]*_)([a-z][a-z0-9_]{2,48})[ \t]*(?:\r?\n|$)/);
     return match?.[1] || 'command_failed';
   };
   const complete = (/** @type {boolean} */ ok) => { if (!finished) { finished = true; void finishRun(db, id, preview, ok, ok ? null : extractSafeErrorCode()); } };
@@ -285,4 +285,24 @@ export async function recoverInterruptedDashboardRuns(db) {
     FROM public.fill_runs fr JOIN public.submission_attempts sa ON sa.fill_run_id=fr.run_id
     WHERE fr.dashboard_run_id=dri.run_id AND dri.job_key=sa.job_key AND LOWER(dri.applywizz_id)=LOWER(sa.applywizz_id)
       AND EXISTS (SELECT 1 FROM public.dashboard_runs dr WHERE dr.id=dri.run_id AND dr.status='interrupted')`);
+}
+
+/** Mark orphaned `running` dashboard runs and queued/running items as failed on server startup. @param {any} db */
+export async function recoverStaleDashboardRuns(db) {
+  const runsResult = await db.query(
+    `UPDATE public.dashboard_runs
+     SET status='failed', error_code='server_restarted', finished_at=now()
+     WHERE status='running'
+     RETURNING id`,
+  );
+  const runIds = (runsResult?.rows || []).map((/** @type {any} */ row) => row.id).filter(Boolean);
+  if (runIds.length > 0) {
+    await db.query(
+      `UPDATE public.dashboard_run_items
+       SET status='failed', error_code='server_restarted', finished_at=COALESCE(finished_at, now())
+       WHERE run_id = ANY($1::uuid[]) AND status IN ('queued', 'running')`,
+      [runIds],
+    );
+  }
+  return runIds.length;
 }

@@ -288,4 +288,34 @@ describe('Claude AI Resolver (Tier 3)', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('includes structured certifications in candidateSummary and preserves entryKey and entryContext on resolved answers', async () => {
+    const certCandidate = { ...candidate, certifications: ['AWS Solutions Architect'] };
+    const repeatableQuestion = {
+      key: 's1:r2:f3',
+      label: 'Issuing Authority *',
+      type: 'text',
+      required: true,
+      options: null,
+      entryKey: 'lic-1',
+      entryContext: 'AWS Solutions Architect',
+    };
+    const prompt = buildResolutionPrompt([repeatableQuestion], certCandidate);
+    expect(prompt).toContain('"certifications"');
+    expect(prompt).toContain('AWS Solutions Architect');
+
+    const result = await resolveWithClaude([repeatableQuestion], certCandidate, {
+      mockResponse: {
+        resolutions: [
+          { questionId: 's1:r2:f3', answer: 'Amazon Web Services', confidence: 0.9, evidence: 'Certification AWS Solutions Architect' },
+        ],
+      },
+    });
+    expect(result.resolvedAnswers[0]).toMatchObject({
+      questionKey: 's1:r2:f3',
+      entryKey: 'lic-1',
+      entryContext: 'AWS Solutions Architect',
+      value: 'Amazon Web Services',
+    });
+  });
 });

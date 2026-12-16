@@ -29,6 +29,7 @@
     "resolve": "node scripts/resolve-cli.mjs",
     "fill:dry-run": "node scripts/oracle-fill-cli.mjs",
     "fill:submit": "node scripts/oracle-fill-cli.mjs --submit",
+    "start": "node scripts/serve-viewer.mjs",
     "viewer": "node scripts/serve-viewer.mjs",
     "verify": "eslint . && tsc --noEmit && vitest run && secretlint \"**/*\" && node scripts/check-docs.mjs && node scripts/check-tracked.mjs"
   },

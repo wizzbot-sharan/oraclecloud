@@ -320,6 +320,8 @@ export async function resolveWithClaude(unresolvedQuestions, candidate, options 
 
     resolvedAnswers.push({
       questionKey: question.key,
+      ...(question.entryKey ? { entryKey: question.entryKey } : {}),
+      ...(question.entryContext ? { entryContext: question.entryContext } : {}),
       value: validatedValue,
       source: 'tier3_ai_claude',
       confidence: conf,

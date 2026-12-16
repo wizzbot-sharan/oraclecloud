@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { createViewerServer, loadScanMaps } from '../scripts/serve-viewer.mjs';
+import { createViewerServer, isAllowedHost, isSameOrigin, loadScanMaps, parseAllowedOrigins } from '../scripts/serve-viewer.mjs';
 import { createTestAnswerStore } from '../src/oracle/test-answer-store.mjs';
 
 const directories: string[] = [];
@@ -364,6 +364,31 @@ describe('local scan viewer', () => {
     } finally { await browser.close(); }
   });
 
+  it('updates expanded command output when a run finishes', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      const runId = '00000000-0000-0000-0000-000000000001';
+      let finished = false;
+      await page.route('http://viewer.test/**', route => {
+        const url = route.request().url();
+        const json = (body: unknown) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+        if (url.endsWith('/api/config')) return json({ dryFill: true });
+        if (url.endsWith('/api/pairs') || url.endsWith('/api/scans') || url.includes('/api/resolved-answers?') || url.includes('/api/pipeline-runs')) return json([]);
+        if (url.endsWith(`/api/dashboard-runs/${runId}`)) return json([{ id: 1, applywizz_id: 'CLIENT-1', status: finished ? 'completed' : 'queued', error_code: null }]);
+        if (url.endsWith('/api/dashboard-runs')) return json([{ id: runId, command: 'sync_clients', status: finished ? 'completed' : 'running', total_items: 1 }]);
+        return route.fulfill({ contentType: 'text/html', body: html });
+      });
+      await page.goto('http://viewer.test/');
+      await page.locator(`[data-run="${runId}"]`).click();
+      await expect.poll(() => page.locator('.run-detail').textContent()).toContain('queued');
+      finished = true;
+      await page.evaluate('loadRunHistory()');
+      await expect.poll(() => page.locator('.run-detail').textContent()).toContain('completed');
+    } finally { await browser.close(); }
+  });
+
   it('runs Apply for one reviewed pair in dry mode', async () => {
     const browser = await chromium.launch();
     try {
@@ -472,6 +497,143 @@ describe('local scan viewer', () => {
       expect(await ok.json()).toMatchObject({ totalCsvRows: 1, insertedCount: 1 });
     } finally {
       await new Promise<void>(resolve => server.close(() => resolve()));
+    }
+  });
+
+  it('reports unavailable when the configured database cannot answer a health query', async () => {
+    const server = createViewerServer(process.cwd(), { dbPool: { query: async () => { throw new Error('connection_failed'); } } });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
+    try {
+      const address = server.address();
+      if (!address || typeof address === 'string') throw new Error('unexpected_address');
+      const response = await fetch(`http://127.0.0.1:${address.port}/api/health`);
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ ok: false, db: false });
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
+  });
+
+  it('validates ALLOWED_ORIGIN alongside loopback origins', () => {
+    const allowed = parseAllowedOrigins('https://dash.example.com/, https://other.example.com');
+    expect(allowed).toEqual(['https://dash.example.com', 'https://other.example.com']);
+    expect(isAllowedHost({ headers: { host: 'dash.example.com' } } as never, allowed)).toBe(true);
+    expect(isAllowedHost({ headers: { host: 'evil.example.com' } } as never, allowed)).toBe(false);
+    expect(isSameOrigin({ headers: { host: 'dash.example.com', origin: 'https://dash.example.com', 'content-type': 'application/json' } } as never, allowed)).toBe(true);
+    expect(isSameOrigin({ headers: { host: 'dash.example.com', origin: 'https://evil.example.com', 'content-type': 'application/json' } } as never, allowed)).toBe(false);
+  });
+
+  it('enforces HMAC session auth when DASHBOARD_AUTH_ENABLED is true while keeping /api/health open', async () => {
+    const fakeDb = { query: async () => ({ rows: [] }) };
+    const server = createViewerServer(process.cwd(), {
+      dbPool: fakeDb,
+      authEnabled: true,
+      authSecret: 'test-secret-for-unit-tests',
+      developerEmail: 'dev@example.test',
+      developerPassword: 'correct-horse-battery',
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
+    try {
+      const address = server.address();
+      if (!address || typeof address === 'string') throw new Error('unexpected_address');
+      const base = `http://127.0.0.1:${address.port}`;
+
+      const health = await fetch(`${base}/api/health`);
+      expect(health.status).toBe(200);
+
+      const unauth = await fetch(`${base}/api/dashboard-runs`);
+      expect(unauth.status).toBe(401);
+
+      const badLogin = await fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: base },
+        body: JSON.stringify({ email: 'dev@example.test', password: 'wrong' }),
+      });
+      expect(badLogin.status).toBe(401);
+
+      const goodLogin = await fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: base },
+        body: JSON.stringify({ email: 'dev@example.test', password: 'correct-horse-battery' }),
+      });
+      expect(goodLogin.status).toBe(200);
+      const setCookie = goodLogin.headers.get('set-cookie') || '';
+      expect(setCookie).toContain('HttpOnly');
+      expect(setCookie).toContain('SameSite=Lax');
+      const cookieHeader = setCookie.split(';')[0] || '';
+
+      const authed = await fetch(`${base}/api/dashboard-runs`, { headers: { Cookie: cookieHeader } });
+      expect(authed.status).toBe(200);
+
+      const logout = await fetch(`${base}/api/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: base, Cookie: cookieHeader },
+      });
+      expect(logout.status).toBe(200);
+      expect(logout.headers.get('set-cookie')).toContain('Max-Age=0');
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
+  });
+
+  it('reads captures and reports from ARTIFACT_DIR when configured', async () => {
+    const artifactDir = await mkdtemp(join(tmpdir(), 'oracle-artifacts-'));
+    directories.push(artifactDir);
+    await mkdir(join(artifactDir, 'reports'), { recursive: true });
+    await mkdir(join(artifactDir, 'captures'), { recursive: true });
+    const reportId = '00000000-0000-0000-0000-000000000010.json';
+    const captureId = '00000000-0000-0000-0000-000000000011.png';
+    await writeFile(join(artifactDir, 'reports', reportId), JSON.stringify({ sections: [{ capture: captureId }] }));
+    await writeFile(join(artifactDir, 'captures', captureId), Buffer.from('png-bytes'));
+
+    const fakeDb = {
+      query: async () => ({
+        rows: [{ capture_ref: reportId, submission_pre_capture_ref: null, submission_result_capture_ref: null }],
+      }),
+    };
+    const server = createViewerServer(process.cwd(), { dbPool: fakeDb, artifactDir });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
+    try {
+      const address = server.address();
+      if (!address || typeof address === 'string') throw new Error('unexpected_address');
+      const base = `http://127.0.0.1:${address.port}`;
+      const listRes = await fetch(`${base}/api/captures/1`);
+      expect(listRes.status).toBe(200);
+      expect(await listRes.json()).toEqual([{ name: captureId, label: 'Page 1' }]);
+
+      const imgRes = await fetch(`${base}/api/captures/1/${captureId}`);
+      expect(imgRes.status).toBe(200);
+      expect(Buffer.from(await imgRes.arrayBuffer()).toString()).toBe('png-bytes');
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
+  });
+
+  it('shows sign-in overlay on 401 and reloads dashboard after login', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const html = await readFile(join(process.cwd(), 'tools/form-viewer/index.html'), 'utf8');
+      let authenticated = false;
+      await page.route('http://viewer.test/**', route => {
+        const url = route.request().url();
+        const json = (status: number, body: unknown) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+        if (url.endsWith('/api/auth/session')) return json(authenticated ? 200 : 401, { authenticated });
+        if (url.endsWith('/api/auth/login')) { authenticated = true; return json(200, { ok: true }); }
+        if (url.endsWith('/api/config')) return json(authenticated ? 200 : 401, { dryFill: true });
+        if (url.endsWith('/api/scans') || url.endsWith('/api/pairs') || url.includes('/api/resolved-answers') || url.includes('/api/dashboard-runs') || url.includes('/api/pipeline-runs')) {
+          return json(authenticated ? 200 : 401, []);
+        }
+        return route.fulfill({ contentType: 'text/html', body: html });
+      });
+      await page.goto('http://viewer.test/');
+      await expect.poll(() => page.locator('#authOverlay').getAttribute('class')).toContain('open');
+      await page.locator('#authEmail').fill('dev@example.test');
+      await page.locator('#authPassword').fill('secret');
+      await page.locator('#authSubmit').click();
+      await expect.poll(() => page.locator('#authOverlay').getAttribute('class')).not.toContain('open');
+    } finally {
+      await browser.close();
     }
   });
 });

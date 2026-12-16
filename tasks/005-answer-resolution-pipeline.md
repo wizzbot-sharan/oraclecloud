@@ -130,12 +130,12 @@ Run `corepack pnpm resolve --range ...` to populate `resolved_answers` with the 
 - **Checks:** Synthetic resolver and batch-event tests cover abstention, invalid output, HTTP failure, and content exclusion. Typecheck and focused lint pass. No live client resolution or database migration was run.
 - **Next action:** After owner review, rerun one `--job-key` batch scope with `--force` and compare the new model events; it includes every linked client for that job and invalidates prior answer reviews for those pairs.
 
-### Required repeatable parent gate — plan updated 2026-12-06
+### Required repeatable parent gate — implemented & verified (2026-12-06 / 2026-12-16)
 
-- **Plan:** [required repeatable parent gate](../docs/superpowers/plans/2026-12-06-required-repeatable-parent-gate.md). The owner requested that required License/Certificate, Skill, Language, and other nonexception repeatables enter resolution when their parent group is required; only their required inner fields qualify. Experience, Education, and Links retain their existing exception.
-- **Evidence:** Live job 44869 marks Work/Education required and License/Language optional via the heading class. The saved scan lacks parent requiredness. All three linked client pairs still have 4, 3, and 2 unresolved base questions respectively; none is a License/Language repeatable child.
-- **Status:** Plan only; implementation approval pending. No scanner, resolver, database, or Oracle application content was changed for this plan.
-- **Next action:** Owner reviews the plan's exact change set and checks, then approves implementation if acceptable.
+- **Plan:** [required repeatable parent gate](../docs/superpowers/plans/2026-12-06-required-repeatable-parent-gate.md). Required License/Certificate, Skill, Language, and other nonexception repeatables enter resolution only when `parentRequired === true` on the scanned `RepeatableGroup`, and only for `subField.required === true`. Experience, Education, and Links retain their existing exception.
+- **Implementation:** `src/oracle/scan-phase.mjs` captures `parentRequired: true | false | null` on repeatable groups (including inline Links); `src/oracle/form-match.mjs` flags changed `parentRequired` as a structural mismatch; `src/resolution/deterministic-mapper.mjs` gates non-exception repeatables on `parentRequired === true` and maps explicit `certifications`, `skills`, and `languages` (surfacing required empty groups for review without fabricating entries); `src/resolution/ai-resolver.mjs` passes structured `certifications`, `options`, and `entryContext` and preserves `entryKey`/`entryContext` on resolved answers.
+- **Checks:** Synthetic unit and pipeline tests added in `test/oracle-scan-phase.test.ts`, `test/form-match.test.ts`, `test/resolution/deterministic-mapper.test.ts`, `test/resolution/ai-resolver.test.ts`, and `test/resolution/resolve-pipeline.test.ts`. No live Oracle rescan or fill was run in this step.
+- **Next action:** Owner reviews PR and runs live verification on job 44869 when ready.
 
 ### Combined resolver rulebook, conditional re-check, and repeatable parent gate — approved 2026-12-07
 

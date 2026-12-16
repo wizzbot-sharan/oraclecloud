@@ -43,7 +43,7 @@ function validQuestionKeys(scanMap) {
  * @param {{directory?:string,scanDirectory:string,fetchImpl?:typeof fetch}} options
  */
 export function createTestAnswerStore(options) {
-  const directory = resolve(options.directory || defaultTestStoreDirectory);
+  const directory = resolve(options.directory || process.env.ARTIFACT_DIR || defaultTestStoreDirectory);
   const scanDirectory = resolve(options.scanDirectory);
   const rel = relative(process.cwd(), directory);
   if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) throw new Error('test_store_inside_repo');

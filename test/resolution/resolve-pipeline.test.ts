@@ -227,4 +227,113 @@ describe('Resolution Pipeline Orchestrator', () => {
     expect(pipeline.answers).toContainEqual(expect.objectContaining({ questionKey: 's1:c1:f1', value: 'Career Fair' }));
     expect(pipeline.unresolvedQuestions).toEqual(expect.arrayContaining([expect.objectContaining({ key: 's1:c2:f1' })]));
   });
+
+  it('routes required non-exception repeatable subfields through bank -> Haiku -> Sonnet with options and entry context while skipping optional groups', async () => {
+    const scanMap = {
+      schemaVersion: 2,
+      sections: [{
+        key: 's1',
+        fields: [],
+        conditionalBranches: [],
+        repeatableGroups: [
+          {
+            key: 's1:r1',
+            entityName: 'License',
+            triggerButtonText: 'Add License',
+            containerType: 'profile-item-form',
+            parentRequired: false,
+            subFields: [
+              { key: 's1:r1:f1', label: 'License Type *', type: 'select', required: true, options: ['PMP', 'Other'] },
+            ],
+          },
+          {
+            key: 's1:r2',
+            entityName: 'License',
+            triggerButtonText: 'Add License',
+            containerType: 'profile-item-form',
+            parentRequired: true,
+            subFields: [
+              { key: 's1:r2:f1', label: 'License or Certificate *', type: 'select', required: true, options: ['AWS Solutions Architect', 'PMP'] },
+              { key: 's1:r2:f2', label: 'Issuing Authority *', type: 'select', required: true, options: ['Amazon Web Services', 'PMI'] },
+              { key: 's1:r2:f3', label: 'Credential Status *', type: 'select', required: true, options: ['Active', 'Expired'] },
+            ],
+          },
+        ],
+      }],
+    };
+    const candidateData = {
+      ...mockSyntheticCandidateData,
+      resumeParsed: {
+        ...mockSyntheticCandidateData.resumeParsed,
+        certifications: ['AWS Solutions Architect'],
+      },
+    };
+    const bankRows = [
+      {
+        id: 'qb-lic-auth',
+        question_label: 'AWS Solutions Architect :: Issuing Authority *',
+        field_type: 'select',
+        value: 'Amazon Web Services',
+        source: 'manual',
+        confidence: 1.0,
+      },
+    ];
+
+    const haikuSeen: string[] = [];
+    const sonnetSeen: string[] = [];
+    const pipeline = await resolveApplicationPipeline({
+      scanMap,
+      rawCandidateData: candidateData,
+      candidateBankRows: bankRows,
+      locationMetadata: {},
+      aiOptions: {
+        client: {
+          messages: {
+            create: async (req: { model?: string; messages?: Array<{ content?: string }> }) => {
+              const isSonnet = req.model === 'claude-sonnet-5-5';
+              const userText = String(req.messages?.[0]?.content || '');
+              if (isSonnet) {
+                sonnetSeen.push(userText);
+                return {
+                  content: [{
+                    type: 'text',
+                    text: JSON.stringify({
+                      resolutions: [{
+                        questionId: 's1:r2:f3',
+                        answer: 'Active',
+                        confidence: 0.91,
+                        evidence: 'Certification AWS Solutions Architect is current.',
+                      }],
+                    }),
+                  }],
+                };
+              }
+              haikuSeen.push(userText);
+              return { content: [{ type: 'text', text: '{"resolutions":[]}' }] };
+            },
+          },
+        },
+        fallbackModel: 'claude-sonnet-5-5',
+      },
+    });
+
+    // Optional parent (s1:r1) is excluded from all tiers and unresolvedQuestions
+    expect(pipeline.answers.some(a => a.questionKey.startsWith('s1:r1'))).toBe(false);
+    expect(pipeline.unresolvedQuestions.some((q: { key?: string }) => String(q.key).startsWith('s1:r1'))).toBe(false);
+    expect(haikuSeen[0]).not.toContain('License Type *');
+    expect(sonnetSeen[0]).not.toContain('License Type *');
+
+    // Required parent (s1:r2) resolves f1 via Tier 1, f2 via Tier 2 bank, and f3 via Haiku -> Sonnet with options and entryContext
+    expect(pipeline.answers).toContainEqual(expect.objectContaining({ questionKey: 's1:r2:f1', entryKey: 'lic-1', value: 'AWS Solutions Architect' }));
+    expect(pipeline.answers).toContainEqual(expect.objectContaining({ questionKey: 's1:r2:f2', entryKey: 'lic-1', value: 'Amazon Web Services' }));
+    expect(pipeline.answers).toContainEqual(expect.objectContaining({ questionKey: 's1:r2:f3', entryKey: 'lic-1', value: 'Active' }));
+    expect(haikuSeen[0]).toContain('Credential Status *');
+    expect(haikuSeen[0]).toContain('AWS Solutions Architect');
+    expect(haikuSeen[0]).toContain('Active');
+    expect(sonnetSeen[0]).toContain('Credential Status *');
+    expect(sonnetSeen[0]).toContain('AWS Solutions Architect');
+    expect(sonnetSeen[0]).toContain('Active');
+    expect(pipeline.breakdown.sonnetCount).toBe(1);
+    expect(pipeline.breakdown.unresolvedCount).toBe(0);
+  });
 });

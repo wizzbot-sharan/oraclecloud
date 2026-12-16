@@ -964,6 +964,24 @@
 </dialog>
 
 <!-- Repeatable Sub-Form Modal -->
+<div id="authOverlay" class="modal-backdrop" style="z-index:200">
+  <div class="modal-dialog" style="max-width:400px">
+    <div class="modal-header">
+      <h3 style="font-weight:700;">Sign in to Dashboard</h3>
+    </div>
+    <form id="authForm" class="modal-body">
+      <label class="form-label" for="authEmail">Developer email</label>
+      <input id="authEmail" class="form-control" type="email" autocomplete="username" required style="margin-bottom:12px">
+      <label class="form-label" for="authPassword">Password</label>
+      <input id="authPassword" class="form-control" type="password" autocomplete="current-password" required style="margin-bottom:12px">
+      <p id="authError" role="alert" style="color:var(--status-block);font-size:0.84rem;min-height:20px;margin-bottom:8px"></p>
+      <div style="display:flex;justify-content:flex-end">
+        <button id="authSubmit" class="btn-save" type="submit">Sign in</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="repeatableModal" class="modal-backdrop">
   <div class="modal-dialog">
     <div class="modal-header">
@@ -997,6 +1015,8 @@ let dirty = false;
 let activeCommand = null;
 let currentPreview = null;
 let hadRunningDashboardRun = false;
+let expandedDashboardRunId = null;
+let lastDashboardRunList = '';
 
 const commandModes = {
   sync_clients: ['all', 'limit'], parse_resumes: ['client', 'unparsed', 'all'], sync_jobs: ['all', 'limit'],
@@ -1313,6 +1333,7 @@ async function loadResolvedList() {
   const filter = document.getElementById('resolvedStatusFilter').value;
   try {
     const response = await fetch(`/api/resolved-answers?status=${encodeURIComponent(filter)}`, { cache: 'no-store' });
+    if (checkUnauthorized(response)) return;
     if (!response.ok) return;
     const rows = await response.json();
     select.innerHTML = rows.length
@@ -1356,6 +1377,7 @@ document.getElementById('loadResolvedSet').onclick = () => openResolvedSet(docum
 async function loadPairs() {
   try {
     const response = await fetch('/api/pairs', { cache: 'no-store' });
+    if (checkUnauthorized(response)) return;
     if (!response.ok) return;
     pairs = await response.json();
     document.body.classList.toggle('has-pairs', pairs.length > 0);
@@ -1477,6 +1499,7 @@ function renderCommandButtons() {
 async function loadFillMode() {
   try {
     const response = await fetch('/api/config', { cache:'no-store' });
+    if (checkUnauthorized(response)) return;
     if (!response.ok) throw new Error('mode_unavailable');
     dryFill = (await response.json()).dryFill !== false;
   } catch {
@@ -1537,6 +1560,7 @@ function selectedCommandScope() {
 
 async function commandRequest(path, body) {
   const response = await fetch(path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+  if (checkUnauthorized(response)) throw new Error('unauthorized');
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'command_unavailable');
   return result;
@@ -1598,6 +1622,7 @@ async function loadRunHistory() {
   try {
     const selectedDate = document.getElementById('historyDate').value;
     const response = await fetch(`/api/dashboard-runs${selectedDate ? `?date=${selectedDate}` : ''}`, { cache:'no-store' });
+    if (checkUnauthorized(response)) return;
     const runs = await response.json();
     const isRunning = Array.isArray(runs) && runs.some(run => run.status === 'running');
     document.getElementById('liveRunPulse').style.display = isRunning ? 'inline-block' : 'none';
@@ -1606,8 +1631,25 @@ async function loadRunHistory() {
       void loadResolvedList();
     }
     hadRunningDashboardRun = isRunning;
-    document.getElementById('runHistory').innerHTML = runs.length ? runs.map(run => `<button type="button" class="pair-item" data-run="${escapeHtml(run.id)}"><div class="pair-item-top"><strong>${escapeHtml(commandLabels[run.command] || run.command)}</strong><span class="pill-mini ${run.status === 'completed' ? 'ready' : ''}">${escapeHtml(run.status)}</span></div><small>${run.total_items} targets${run.error_code ? ` · ${escapeHtml(run.error_code)}` : ''}</small></button>`).join('') : '<p style="font-size:0.8rem;color:var(--ink-muted)">No dashboard runs for this date.</p>';
-  } catch { document.getElementById('runHistory').textContent = 'Run history unavailable'; }
+    const snapshot = JSON.stringify(runs);
+    if (snapshot !== lastDashboardRunList) {
+      lastDashboardRunList = snapshot;
+      document.getElementById('runHistory').innerHTML = runs.length ? runs.map(run => `<button type="button" class="pair-item" data-run="${escapeHtml(run.id)}"><div class="pair-item-top"><strong>${escapeHtml(commandLabels[run.command] || run.command)}</strong><span class="pill-mini ${run.status === 'completed' ? 'ready' : ''}">${escapeHtml(run.status)}</span></div><small>${run.total_items} targets${run.error_code ? ` · ${escapeHtml(run.error_code)}` : ''}</small></button>`).join('') : '<p style="font-size:0.8rem;color:var(--ink-muted)">No dashboard runs for this date.</p>';
+      if (expandedDashboardRunId) {
+        const button = [...document.querySelectorAll('#runHistory [data-run]')].find(item => item.dataset.run === expandedDashboardRunId);
+        if (button) await showDashboardRunItems(button);
+        else expandedDashboardRunId = null;
+      }
+    }
+  } catch { lastDashboardRunList = ''; document.getElementById('runHistory').textContent = 'Run history unavailable'; }
+}
+
+async function showDashboardRunItems(button) {
+  const response = await fetch(`/api/dashboard-runs/${encodeURIComponent(button.dataset.run)}`, { cache:'no-store' });
+  if (!response.ok) return;
+  const items = await response.json();
+  if (!button.isConnected) return;
+  button.insertAdjacentHTML('afterend', `<div class="run-detail">${items.map(item => `<p><strong>${escapeHtml(item.applywizz_id || '')} ${escapeHtml(item.job_key || item.target_ref || '')}</strong>: ${escapeHtml(item.status)} ${escapeHtml(item.error_code || '')}${item.submission_outcome ? ` · submission ${escapeHtml(item.submission_outcome)}` : ''}${item.submission_url ? ` · ${escapeHtml(item.submission_url)}` : ''}${item.submission_reason ? ` · ${escapeHtml(item.submission_reason)}` : ''} ${item.capture_ref || item.submission_pre_capture_ref || item.submission_result_capture_ref ? `<button type="button" class="btn-cancel" style="padding:3px 8px;font-size:0.74rem;margin-left:4px" data-capture-item="${escapeHtml(item.id)}">View captures</button>` : ''}</p>`).join('')}</div>`);
 }
 
 document.getElementById('runHistory').onclick = async event => {
@@ -1626,11 +1668,11 @@ document.getElementById('runHistory').onclick = async event => {
   const existing = button.nextElementSibling;
   if (existing && existing.classList.contains('run-detail')) {
     existing.remove();
+    expandedDashboardRunId = null;
     return;
   }
-  const response = await fetch(`/api/dashboard-runs/${encodeURIComponent(button.dataset.run)}`, { cache:'no-store' });
-  const items = await response.json();
-  button.insertAdjacentHTML('afterend', `<div class="run-detail">${items.map(item => `<p><strong>${escapeHtml(item.applywizz_id || '')} ${escapeHtml(item.job_key || item.target_ref || '')}</strong>: ${escapeHtml(item.status)} ${escapeHtml(item.error_code || '')}${item.submission_outcome ? ` · submission ${escapeHtml(item.submission_outcome)}` : ''}${item.submission_url ? ` · ${escapeHtml(item.submission_url)}` : ''}${item.submission_reason ? ` · ${escapeHtml(item.submission_reason)}` : ''} ${item.capture_ref || item.submission_pre_capture_ref || item.submission_result_capture_ref ? `<button type="button" class="btn-cancel" style="padding:3px 8px;font-size:0.74rem;margin-left:4px" data-capture-item="${escapeHtml(item.id)}">View captures</button>` : ''}</p>`).join('')}</div>`);
+  expandedDashboardRunId = button.dataset.run;
+  await showDashboardRunItems(button);
 };
 void loadRunHistory();
 setInterval(loadRunHistory, 5000);
@@ -1712,9 +1754,55 @@ document.getElementById('activityToggleBtn').onclick = () => {
   btn.setAttribute('aria-expanded', String(!collapsed));
 };
 
+function showAuthOverlay(message = '') {
+  document.getElementById('authError').textContent = message;
+  document.getElementById('authOverlay').classList.add('open');
+}
+function hideAuthOverlay() {
+  document.getElementById('authError').textContent = '';
+  document.getElementById('authPassword').value = '';
+  document.getElementById('authOverlay').classList.remove('open');
+}
+function checkUnauthorized(response) {
+  if (response.status === 401) {
+    showAuthOverlay('Sign in required.');
+    return true;
+  }
+  return false;
+}
+document.getElementById('authForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const btn = document.getElementById('authSubmit');
+  const errorEl = document.getElementById('authError');
+  btn.disabled = true;
+  errorEl.textContent = '';
+  try {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('authEmail').value,
+        password: document.getElementById('authPassword').value,
+      }),
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      errorEl.textContent = body.error === 'auth_not_configured' ? 'Dashboard auth is not configured.' : 'Invalid email or password.';
+      return;
+    }
+    hideAuthOverlay();
+    await reloadDashboardState();
+  } catch {
+    errorEl.textContent = 'Sign in failed. Please try again.';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 async function loadScans() {
   try {
     const response = await fetch('/api/scans', { cache: 'no-store' });
+    if (checkUnauthorized(response)) return;
     if (!response.ok) throw new Error('scan_request_failed');
     scans = await response.json();
     const select = document.getElementById('postingSelect');
@@ -1728,9 +1816,28 @@ async function loadScans() {
     document.getElementById('statusBadge').textContent = 'Load failed';
   }
 }
-loadScans();
-void loadResolvedList();
-void loadPairs();
+
+async function reloadDashboardState() {
+  await Promise.all([
+    loadScans(),
+    loadResolvedList(),
+    loadPairs(),
+    loadFillMode(),
+    loadRunHistory(),
+    loadPipelineHistory(),
+  ]);
+}
+
+async function initDashboard() {
+  try {
+    const sessionRes = await fetch('/api/auth/session', { cache: 'no-store' });
+    if (checkUnauthorized(sessionRes)) return;
+  } catch { /* ignore network errors during init */ }
+  loadScans();
+  void loadResolvedList();
+  void loadPairs();
+}
+void initDashboard();
 </script>
 </body>
 </html>

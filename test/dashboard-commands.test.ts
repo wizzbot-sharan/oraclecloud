@@ -1,7 +1,7 @@
 // Status: DRAFT
 import { describe, expect, it, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
-import { commandArgs, previewCommand, startDashboardRun, validateCommandScope } from '../src/dashboard/commands.mjs';
+import { commandArgs, previewCommand, recoverStaleDashboardRuns, startDashboardRun, validateCommandScope } from '../src/dashboard/commands.mjs';
 import { computeAnswersDigest, computeScanDigest } from '../src/resolution/resolved-answers-store.mjs';
 
 describe('owner dashboard commands', () => {
@@ -93,6 +93,19 @@ describe('owner dashboard commands', () => {
     expect((itemInsert?.[1] as unknown[])?.[3]).toBe('jobs.example.test/job/1');
   });
 
+  it('shows a safe CLI failure code in dashboard history', async () => {
+    const child = Object.assign(new EventEmitter(), { stderr: new EventEmitter() });
+    const db = { query: vi.fn(async (sql: string) => ({ rows: sql.includes('SELECT id FROM public.dashboard_run_items') ? [{ id: 1 }] : [] })) };
+    const preview = { command: 'sync_clients', scope: { mode: 'limit', limit: 1 }, targets: [{ applywizzId: 'CLIENT-1' }], count: 1 };
+    const run = await startDashboardRun(db, preview, { spawnImpl: () => child });
+    child.stderr.emit('data', 'Sync clients failed: missing_active_clients_api_url');
+    child.emit('exit', 1);
+    await vi.waitFor(() => expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining('UPDATE public.dashboard_runs SET status'),
+      [run.id, 'failed', 'missing_active_clients_api_url'],
+    ));
+  });
+
   it('shows the durable submission outcome and safe capture reference in dashboard history', async () => {
     const previous = process.env.DRY_FILL;
     process.env.DRY_FILL = 'false';
@@ -122,5 +135,18 @@ describe('owner dashboard commands', () => {
     const db = { query: vi.fn().mockResolvedValueOnce({ rows: [] }).mockRejectedValueOnce(Object.assign(new Error('unique'), { code: '23505' })).mockResolvedValueOnce({ rows: [] }) };
     const preview = { command: 'scan', scope: { mode: 'job_key', value: 'job_410' }, targets: [{ jobKey: 'job_410' }], count: 1 };
     await expect(startDashboardRun(db, preview)).rejects.toThrow('run_already_active');
+  });
+
+  it('recovers stale running dashboard runs and queued/running items on startup', async () => {
+    const runId = '00000000-0000-0000-0000-000000000099';
+    const db = {
+      query: vi.fn()
+        .mockResolvedValueOnce({ rows: [{ id: runId }] })
+        .mockResolvedValueOnce({ rows: [] }),
+    };
+    const count = await recoverStaleDashboardRuns(db);
+    expect(count).toBe(1);
+    expect(db.query).toHaveBeenNthCalledWith(1, expect.stringContaining("status='failed', error_code='server_restarted'"));
+    expect(db.query).toHaveBeenNthCalledWith(2, expect.stringContaining("status IN ('queued', 'running')"), [[runId]]);
   });
 });
