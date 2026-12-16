@@ -4,7 +4,7 @@ FROM mcr.microsoft.com/playwright:v1.64.1-noble
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
-RUN corepack enable && corepack pnpm install --frozen-lockfile
+RUN npm install -g pnpm@12.21.0 && pnpm install --frozen-lockfile --ignore-scripts
 
 COPY . .
 
