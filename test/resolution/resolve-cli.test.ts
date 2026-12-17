@@ -1,11 +1,59 @@
-import { describe, it, expect, vi } from 'vitest';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, it, expect, vi } from 'vitest';
 import { main, parseResolveCliArgs } from '../../scripts/resolve-cli.mjs';
 import { resolveTarget } from '../../scripts/oracle-scan-cli.mjs';
 
+const SYNTHETIC_SCAN_MAP = {
+  schemaVersion: 2,
+  url: 'https://ibtcjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/careers/job/44354/apply/section/1',
+  canonicalKey: 'ibtcjb.fa.ocs.oraclecloud.com|44354',
+  sections: [
+    {
+      key: 's1',
+      sectionTitle: 'Contact Information',
+      fields: [
+        { key: 's1:f1', label: 'First Name *', type: 'input', required: true },
+        { key: 's1:f2', label: 'Last Name *', type: 'input', required: true },
+        { key: 's1:f3', label: 'Email Address *', type: 'email', required: true },
+        { key: 's1:f4', label: 'Phone Number *', type: 'phone', required: true },
+        { key: 's1:f5', label: 'Address Line 1 *', type: 'input', required: true },
+        { key: 's1:f6', label: 'City *', type: 'input', required: true },
+        { key: 's1:f7', label: 'Postal Code *', type: 'input', required: true },
+        { key: 's1:f8', label: 'Preferred First Name *', type: 'input', required: true },
+        { key: 's1:f9', label: 'Full Name *', type: 'input', required: true },
+        { key: 's1:f10', label: 'Middle Name *', type: 'input', required: true },
+        { key: 's1:f11', label: 'LinkedIn Profile *', type: 'input', required: true },
+        { key: 's1:f12', label: 'Resume *', type: 'file', required: true },
+        { key: 's1:f13', label: 'State *', type: 'input', required: true },
+        { key: 's1:f14', label: 'Country *', type: 'input', required: true },
+      ],
+      conditionalBranches: [],
+      repeatableGroups: [],
+    },
+  ],
+};
+
 describe('Resolve CLI', () => {
+  let tempRoot = '';
+  let scanDir = '';
+  let answerDirectory = '';
+
+  beforeAll(() => {
+    tempRoot = mkdtempSync(join(tmpdir(), 'oracle-resolve-cli-'));
+    scanDir = join(tempRoot, 'scans');
+    answerDirectory = join(tempRoot, 'answers');
+    mkdirSync(scanDir, { recursive: true });
+    writeFileSync(join(scanDir, 'ibtcjb-44354-form-map.json'), JSON.stringify(SYNTHETIC_SCAN_MAP));
+  });
+
+  afterAll(() => {
+    if (tempRoot) rmSync(tempRoot, { recursive: true, force: true });
+  });
+
   it('runs CLI in offline mode and outputs valid answerSetId', async () => {
-    const url = 'https://ibtcjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/careers/job/44354/apply/section/1';
-    const output = await main(['--client', 'AWL-TEST-001', '--url', url, '--offline']);
+    const output = await main(['--client', 'AWL-TEST-001', '--url', SYNTHETIC_SCAN_MAP.url, '--offline'], { scanDir, answerDirectory });
 
     expect(output.answerSetId).toBeDefined();
     expect(output.answerSetId.length).toBe(36); // UUID
@@ -21,7 +69,7 @@ describe('Resolve CLI', () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     try {
       const url = 'https://ibtcjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/careers/job/44354/apply/section/1';
-      await main(['--client', 'AWL-TEST-001', '--url', url, '--offline']);
+      await main(['--client', 'AWL-TEST-001', '--url', url, '--offline'], { scanDir, answerDirectory });
       const logged = logSpy.mock.calls.map(c => c.join(' ')).join('\n');
       expect(logged).toContain('claude-haiku-5-5');
       expect(logged).not.toContain('claude-3-5-sonnet');
@@ -39,7 +87,7 @@ describe('Resolve CLI', () => {
     delete process.env.DATABASE_URL;
     try {
       const url = 'https://ibtcjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/careers/job/44354/apply/section/1';
-      await expect(main(['--client', 'AWL-30979', '--url', url])).rejects.toThrow('missing_database_url');
+      await expect(main(['--client', 'AWL-30979', '--url', url], { scanDir, answerDirectory })).rejects.toThrow('missing_database_url');
     } finally {
       if (prevDb !== undefined) process.env.DATABASE_URL = prevDb;
     }
@@ -51,6 +99,8 @@ describe('Resolve CLI', () => {
     try {
       const url = 'https://ibtcjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/careers/job/44354/apply/section/1';
       await expect(main(['--client', 'awl-30979', '--url', url], {
+        scanDir,
+        answerDirectory,
         loadDataFromDbFn: async () => ({
           rawCandidateData: {
             resumeParsed: null,

@@ -138,7 +138,7 @@ export function parseResolveCliArgs(args) {
 /**
  * Main resolution CLI entry point
  * @param {string[]} args
- * @param {{ loadDataFromDbFn?: (applywizzId: string) => Promise<any> }} [options]
+ * @param {{ loadDataFromDbFn?: (applywizzId: string) => Promise<any>, scanDir?: string, answerDirectory?: string }} [options]
  * @returns {Promise<any>}
  */
 export async function main(args, options = {}) {
@@ -250,7 +250,7 @@ export async function main(args, options = {}) {
 
   const url = (urlArg || '').trim();
 
-  const scanDir = path.join(process.cwd(), '.diagnostics', 'scans');
+  const scanDir = options.scanDir || path.join(process.cwd(), '.diagnostics', 'scans');
   const scanFile = findScanFileForUrl(scanDir, url);
   const scanMap = JSON.parse(fs.readFileSync(path.join(scanDir, scanFile), 'utf8'));
 
@@ -303,6 +303,7 @@ export async function main(args, options = {}) {
   const offlineFetch = async () => new Response('%PDF-1.4\nsynthetic', { status: 200, headers: { 'content-type': 'application/pdf' } });
   const store = createTestAnswerStore({
     scanDirectory: scanDir,
+    ...(options.answerDirectory ? { directory: options.answerDirectory } : {}),
     ...(isOffline ? { fetchImpl: /** @type {typeof fetch} */ (offlineFetch) } : {})
   });
   const testClientKey = applywizzId.replace(/[^a-zA-Z0-9_-]/g, '_');
