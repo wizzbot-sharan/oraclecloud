@@ -46,7 +46,7 @@ This is the Stage 8 inventory of hard rules from AGENTS.md, SECURITY.md, COMPLIA
 
 ## Immediate proof boundary
 
-Stage 8 built the local controls above. `corepack pnpm verify` passed (9 tests). `corepack pnpm prove:enforcement` produced ten PASS results: lint, typecheck, test, secret scan, missing document status, AGENTS size, skill size, fresh-clone .env hook, CI tracked-path .env guard, and fresh-clone fake-secret hook. `corepack pnpm install --frozen-lockfile` passed. These proofs use synthetic data and disposable Git; the project itself has no Git repository. GitHub CI and branch protection cannot be proven until the owner initializes and pushes the repo. The generated pnpm lockfile needs its parser-required YAML format and has no DRAFT marker.
+Stage 8 built the local controls above. `corepack pnpm verify` and `corepack pnpm prove:enforcement` (ten negative proofs: lint, typecheck, test, secret scan, missing document status, AGENTS size, skill size, fresh-clone .env hook, CI tracked-path .env guard, and fresh-clone fake-secret hook) pass locally. `corepack pnpm install --frozen-lockfile` passed. Git is initialized locally with `origin` on GitHub; hosted branch protection remains an owner setting. The generated pnpm lockfile needs its parser-required YAML format and has no DRAFT marker.
 
 E09 remains VERIFY. No agent pre-edit or pre-command hook was installed, so an `.env` edit attempt or destructive shell command cannot be claimed blocked before execution. The Git hook only acts at commit time. Answer truthfulness (R10) is human review in this phase; a confidence score and Secretlint cannot enforce it. R/S/C controls needing application code or owner infrastructure remain PLANNED.
 

@@ -1,0 +1,26 @@
+# Status: DRAFT
+.git/
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
+.pnpm-store/
+.diagnostics/
+.playwright-mcp/
+.auth/
+artifacts/
+captures/
+screenshots/
+traces/
+videos/
+docs/
+tasks/
+test/
+skills/
+.agents/
+.github/
+.husky/
+*.csv
+*.log
+.DS_Store

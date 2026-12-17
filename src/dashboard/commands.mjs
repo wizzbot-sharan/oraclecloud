@@ -265,28 +265,6 @@ export async function listDashboardRunItems(db, id) {
   return result.rows;
 }
 
-/** Mark an orphaned local child run after the viewer process restarts. @param {any} db */
-export async function recoverInterruptedDashboardRuns(db) {
-  await db.query("UPDATE public.dashboard_runs SET status='interrupted',error_code='viewer_restarted',finished_at=now() WHERE status='running'");
-  await db.query(`UPDATE public.submission_attempts sa SET submission_outcome='unknown',
-    reason_code='submission_interrupted_requires_review',finished_at=now()
-    FROM public.fill_runs fr JOIN public.dashboard_runs dr ON dr.id=fr.dashboard_run_id
-    WHERE sa.fill_run_id=fr.run_id AND sa.submission_outcome IN ('submitting','submitted')
-      AND dr.status='interrupted' AND dr.error_code='viewer_restarted'`);
-  await db.query("UPDATE public.dashboard_run_items SET status='interrupted',error_code='viewer_restarted',finished_at=now() WHERE status='queued' AND run_id IN (SELECT id FROM public.dashboard_runs WHERE status='interrupted' AND error_code='viewer_restarted')");
-  await db.query(`UPDATE public.dashboard_run_items dri SET
-    submission_outcome=sa.submission_outcome, submission_url=sa.result_url,
-    submission_reason=COALESCE(sa.reason_code,'submission_interrupted_requires_review'),
-    submission_pre_capture_ref=sa.pre_submit_capture_ref,
-    submission_result_capture_ref=sa.result_capture_ref,
-    status=CASE sa.submission_outcome WHEN 'success' THEN 'submitted_confirmed' WHEN 'failed' THEN 'submission_failed' ELSE 'submission_unknown' END,
-    error_code=CASE WHEN sa.submission_outcome IN ('success','failed') THEN sa.reason_code ELSE 'submission_interrupted_requires_review' END,
-    finished_at=COALESCE(dri.finished_at,now())
-    FROM public.fill_runs fr JOIN public.submission_attempts sa ON sa.fill_run_id=fr.run_id
-    WHERE fr.dashboard_run_id=dri.run_id AND dri.job_key=sa.job_key AND LOWER(dri.applywizz_id)=LOWER(sa.applywizz_id)
-      AND EXISTS (SELECT 1 FROM public.dashboard_runs dr WHERE dr.id=dri.run_id AND dr.status='interrupted')`);
-}
-
 /** Mark orphaned `running` dashboard runs and queued/running items as failed on server startup. @param {any} db */
 export async function recoverStaleDashboardRuns(db) {
   const runsResult = await db.query(

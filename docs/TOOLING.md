@@ -7,7 +7,7 @@ Status: DRAFT
 - Run `corepack pnpm install --frozen-lockfile`, then `corepack pnpm verify`. `corepack pnpm prove:enforcement` repeats safe negative tests; run it separately from `verify` because it creates short-lived failure fixtures.
 - `verify` runs ESLint, strict TypeScript checking, Vitest, Secretlint, the document-status checker, and the tracked-path guard. CI uses Node 24, the pinned pnpm lockfile, and no live service secrets. The generated `pnpm-lock.yaml` starts with pnpm's YAML document marker; a DRAFT comment made pnpm reject it, so it is the parser-required exception to the file-status convention. Other machine files use their parser's comment or metadata field.
 - Husky's `prepare` script installs the pre-commit hook automatically after dependencies install in a Git clone. It blocks staged `.env` files and browser artifact directories, then scans for known secret patterns. The CI tracked-path guard catches the same forbidden paths if a hook is bypassed. Secretlint is pattern-based; it cannot prove that arbitrary text contains no client data.
-- No application package, Playwright runtime image, migrations, live tests, or release configuration exist yet. Pin the official Playwright image to the package version when browser implementation begins.
+- Application code, `Dockerfile`, SQL migrations, and Playwright tests exist locally. Keep the official Playwright base image pinned to the `playwright` package version.
 
 ## Proposed MCP access
 

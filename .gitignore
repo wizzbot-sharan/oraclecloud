@@ -11,4 +11,9 @@ traces/
 videos/
 .DS_Store
 *.csv
-.diagnostics
+.diagnostics/
+.playwright-mcp/
+.auth/
+*.log
+tmp/
+.eslintcache

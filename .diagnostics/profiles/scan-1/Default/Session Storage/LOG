@@ -1,5 +1,0 @@
-2026/12/09-22:14:30.668 138394 Creating DB /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/Session Storage since it was missing.
-2026/12/09-22:14:30.675 138394 Reusing MANIFEST /Users/sharan/Desktop/oraclecloud/.diagnostics/profiles/scan-1/Default/Session Storage/MANIFEST-000001
-2026/12/09-22:16:40.340 138399 Level-0 table #5: started
-2026/12/09-22:16:40.344 138399 Level-0 table #5: 128664 bytes OK
-2026/12/09-22:16:40.345 138399 Delete type=0 #3

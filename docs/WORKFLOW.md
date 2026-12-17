@@ -2,16 +2,16 @@ Status: DRAFT
 
 # Engineering workflow
 
-This is a planning foundation. No application implementation is authorized by this document. See [roadmap](ROADMAP.md), [testing](TESTING.md), and [deployment](DEPLOYMENT.md).
+Active development runs on short feature branches promoted through `dev` to `main`. See [roadmap](ROADMAP.md), [testing](TESTING.md), and [deployment](DEPLOYMENT.md).
 
 ## Changes and review
 
-1. Create a short branch from `main` for one scoped change. Keep commits focused and describe the observable behavior or decision.
-2. Open a pull request with purpose, affected workflow phase, schema or secret changes, evidence, and rollback notes. Link any changed ADR. The owner reviews before merge.
-3. A reviewer checks the requested behavior, client-data boundaries, dry-run gate, queue/idempotency effects, and tests. A new decision gets an ADR; an unrelated idea goes to [BACKLOG.md](BACKLOG.md).
-4. Merge only after the applicable checks in [TESTING.md](TESTING.md) pass and the owner approves. The local hook and CI workflow are configured; hosted CI and branch protection remain unproven until GitHub setup.
-
-The workspace currently has **no Git repository**. Initialization, first hosted CI run, and branch protection remain owner tasks. The local hook was proven only in disposable Git.
+1. Create a short `feat/<name>` or `chore/<name>` branch from `dev` (or `main` when hotfixing) for one scoped change. Keep commits focused and describe the observable behavior or decision.
+2. Run `corepack pnpm verify` plus the applicable isolated browser or selected live dry-run check from [TESTING.md](TESTING.md).
+3. Merge verified feature work into `dev` and push `origin/dev` so GitHub Actions runs on every integrated feature.
+4. Open a pull request from `dev` to `main` with purpose, affected workflow phase, schema or secret changes, evidence, and rollback notes. Link any changed ADR. The owner reviews before merge.
+5. A reviewer checks the requested behavior, client-data boundaries, dry-run gate, queue/idempotency effects, and tests. A new decision gets an ADR; an unrelated idea goes to [BACKLOG.md](BACKLOG.md).
+6. Merge to `main` only after CI passes and the owner approves. Git and GitHub CI are configured; hosted branch protection rulesets remain an owner step.
 
 ## Definition of done for a behavior change
 
