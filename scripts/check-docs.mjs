@@ -4,7 +4,20 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
-const ignored = new Set(['.git', 'node_modules', 'coverage', '.pnpm-store']);
+const ignored = new Set([
+  '.git',
+  'node_modules',
+  'coverage',
+  '.pnpm-store',
+  '.diagnostics',
+  '.playwright-mcp',
+  '.auth',
+  'artifacts',
+  'captures',
+  'screenshots',
+  'traces',
+  'videos',
+]);
 
 /** @param {string} dir
  * @returns {string[]}

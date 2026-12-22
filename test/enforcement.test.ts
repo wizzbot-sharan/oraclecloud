@@ -12,7 +12,18 @@ afterEach(() => {
 });
 
 describe('repository guardrails', () => {
-  it.each(['.env', '.env.local', 'nested/.env.production', 'captures/page.png', 'traces/run.zip'])(
+  it.each([
+    '.env',
+    '.env.local',
+    'nested/.env.production',
+    'captures/page.png',
+    'traces/run.zip',
+    '.diagnostics/scans/map.json',
+    '.playwright-mcp/page.yml',
+    '.auth/user.json',
+    'oracle_jobs.csv',
+    '.DS_Store',
+  ])(
     'denies %s from a staged commit', (path) => {
       expect(unsafeStagedPath(path)).not.toBeNull();
     },

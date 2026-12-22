@@ -4,7 +4,7 @@ Status: DRAFT
 
 Use one fresh builder chat per approved task and one fresh reviewer chat per PR. The repo is the handoff: `AGENTS.md` → `STATE.md` → `docs/INTERVIEW_LOG.md` → the task and linked docs. Carry only the task path, branch/worktree, and current status into a new chat. Keep client data and secrets out of prompts.
 
-Two or three builders may work at once **after Git is initialized** when tasks are independent and each uses a separate worktree and branch. Assign overlapping files, shared interfaces, and database migrations to one builder at a time. Each builder updates its own task file; one integrator updates `STATE.md` after reviewed work is merged. Until Git exists, edit tasks sequentially. Owner approval and the foundation no-code gate still apply.
+Two or three builders may work at once when tasks are independent and each uses a separate worktree and branch. Assign overlapping files, shared interfaces, and database migrations to one builder at a time. Each builder updates its own task file; one integrator updates `STATE.md` after reviewed work is merged. Owner approval still applies.
 
 ## Builder starter prompt
 
